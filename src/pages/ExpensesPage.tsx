@@ -93,6 +93,9 @@ export const ExpensesPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);
+  const [confirmDeleteCatId, setConfirmDeleteCatId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [lightboxItems, setLightboxItems] = useState<LightboxImageItem[] | null>(null);
 
   useEffect(() => {
@@ -100,9 +103,14 @@ export const ExpensesPage: React.FC = () => {
     setPaymentFilter('all');
     setPayingExpenseId(null);
     setQuickPayAmount('');
+    setConfirmDeleteId(null);
+    setConfirmDeleteCatId(null);
+    setEditingExpense(null);
+    setModalOpen(false);
     setCatError(null);
+    setActionError(null);
     setEditingCatId(null);
-  }, [mode]);
+  }, [mode, activeBusiness?.id]);
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
   const defaultCurrency = settings?.currencyCode || 'BDT';
@@ -253,14 +261,18 @@ export const ExpensesPage: React.FC = () => {
   const handleDeleteCategory = async (catId: string, catKey: string) => {
     if (!user) return;
     setCatError(null);
+    setCatSaving(true);
     try {
       await dbService.deleteExpenseCategory(user, catId);
+      setConfirmDeleteCatId((prev) => (prev === catId ? null : prev));
       if (editingCatId === catId) setEditingCatId(null);
       if (categoryFilter === catKey) {
         setCategoryFilter('all');
       }
     } catch (err) {
       setCatError(err instanceof Error ? err.message : 'Unable to delete category.');
+    } finally {
+      setCatSaving(false);
     }
   };
 
@@ -357,6 +369,7 @@ export const ExpensesPage: React.FC = () => {
 
   const handleMarkFullPaid = async (exp: Expense) => {
     if (!user) return;
+    setActionError(null);
     setUpdatingPaymentId(exp.id);
     try {
       await dbService.updateExpensePayment(user, exp, exp.amount);
@@ -364,6 +377,8 @@ export const ExpensesPage: React.FC = () => {
         setPayingExpenseId(null);
         setQuickPayAmount('');
       }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to mark expense as paid.');
     } finally {
       setUpdatingPaymentId(null);
     }
@@ -375,30 +390,52 @@ export const ExpensesPage: React.FC = () => {
     if (Number.isNaN(addVal) || addVal <= 0) return;
     const current = resolveExpensePayment(exp);
     const nextPaid = Math.min(exp.amount, Math.round((current.paidAmount + addVal) * 100) / 100);
+    setActionError(null);
     setUpdatingPaymentId(exp.id);
     try {
       await dbService.updateExpensePayment(user, exp, nextPaid);
       setPayingExpenseId(null);
       setQuickPayAmount('');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update payment.');
     } finally {
       setUpdatingPaymentId(null);
     }
   };
 
+  const handleDeleteExpense = async (exp: Expense) => {
+    if (!user) return;
+    setActionError(null);
+    setDeletingExpenseId(exp.id);
+    try {
+      await dbService.deleteExpense(user, exp);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete expense.');
+    } finally {
+      setDeletingExpenseId((prev) => (prev === exp.id ? null : prev));
+    }
+  };
+
   const openReceiptsLightbox = async (expense: Expense) => {
     if (!user) return;
-    const receipts = await dbService.fetchExpenseReceipts(expense.id, user);
-    if (receipts.length === 0) return;
-    setLightboxItems(
-      receipts.map((r) => ({
-        id: r.id,
-        fileName: r.fileName,
-        caption: `${expense.title} · ${expense.date}`,
-        dataUrl: r.dataUrl,
-        width: r.width,
-        height: r.height,
-      }))
-    );
+    setActionError(null);
+    try {
+      const receipts = await dbService.fetchExpenseReceipts(expense.id, user);
+      if (receipts.length === 0) return;
+      setLightboxItems(
+        receipts.map((r) => ({
+          id: r.id,
+          fileName: r.fileName,
+          caption: `${expense.title} · ${expense.date}`,
+          dataUrl: r.dataUrl,
+          width: r.width,
+          height: r.height,
+        }))
+      );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to load receipt images.');
+    }
   };
 
   const renderCategoryContext = (exp: Expense): string => {
@@ -449,6 +486,18 @@ export const ExpensesPage: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            >
+              {t.common.close}
+            </button>
+          </div>
+        )}
         {/* Business Payment & Due KPI Summary */}
         {mode === 'business' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -1039,15 +1088,35 @@ export const ExpensesPage: React.FC = () => {
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCategory(cat.id, cat.key)}
-                          aria-label={`${t.expenses.deleteCategoryTitle} ${cat.label}`}
-                          title={t.expenses.deleteCategoryTitle}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-red-400 rounded cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {confirmDeleteCatId === cat.id ? (
+                          <div className="inline-flex items-center gap-1.5 bg-red-500/10 border border-red-500/30 rounded px-2 py-1">
+                            <button
+                              type="button"
+                              disabled={catSaving}
+                              onClick={() => void handleDeleteCategory(cat.id, cat.key)}
+                              className="text-[11px] font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                            >
+                              {t.common.delete}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteCatId(null)}
+                              className="text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                            >
+                              {t.common.no}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteCatId(cat.id)}
+                            aria-label={`${t.expenses.deleteCategoryTitle} ${cat.label}`}
+                            title={t.expenses.deleteCategoryTitle}
+                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-red-400 rounded cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -1307,11 +1376,9 @@ export const ExpensesPage: React.FC = () => {
                             <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deleteExpense(user, exp);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                disabled={deletingExpenseId === exp.id}
+                                onClick={() => void handleDeleteExpense(exp)}
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
@@ -1560,20 +1627,18 @@ export const ExpensesPage: React.FC = () => {
                             <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deleteExpense(user, exp);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                disabled={deletingExpenseId === exp.id}
+                                onClick={() => void handleDeleteExpense(exp)}
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
-                                Delete
+                                {t.common.delete}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                               >
-                                No
+                                {t.common.no}
                               </button>
                             </div>
                           ) : (

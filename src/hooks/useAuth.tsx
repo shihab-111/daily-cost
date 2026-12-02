@@ -6,10 +6,8 @@ import { auth } from '../lib/firebase/client';
 import {
   changeUserPassword,
   hasPasswordProvider,
-  isUserVerified,
   registerWithUserEmail,
   sendUserPasswordResetEmail,
-  sendVerificationToUser,
   signInWithUserEmail,
   signOutUser,
   updateUserAuthProfile,
@@ -32,14 +30,21 @@ function savePendingProfile(uid: string, defaults: PendingProfileDefaults) {
   }
 }
 
-function consumePendingProfile(uid: string): PendingProfileDefaults | undefined {
+function peekPendingProfile(uid: string): PendingProfileDefaults | undefined {
   try {
     const raw = window.localStorage.getItem(`${PENDING_PROFILE_PREFIX}${uid}`);
     if (!raw) return undefined;
-    window.localStorage.removeItem(`${PENDING_PROFILE_PREFIX}${uid}`);
     return JSON.parse(raw) as PendingProfileDefaults;
   } catch {
     return undefined;
+  }
+}
+
+function clearPendingProfile(uid: string) {
+  try {
+    window.localStorage.removeItem(`${PENDING_PROFILE_PREFIX}${uid}`);
+  } catch {
+    // ignore storage errors
   }
 }
 
@@ -87,20 +92,14 @@ interface AuthContextValue {
   verifyingTenant: boolean;
   isAuthorized: boolean;
   isAdmin: boolean;
-  denialReason: 'unverified_email' | null;
   authError: string | null;
-  verificationSent: boolean;
-  verificationNotice: string | null;
-  setVerificationNotice: (notice: string | null) => void;
   loginWithEmail: (email: string, password: string, rememberMe: boolean) => Promise<void>;
   registerWithEmail: (
     email: string,
     password: string,
     displayName: string,
     businessName: string
-  ) => Promise<{ verificationSent: boolean; verificationError?: string }>;
-  resendVerification: () => Promise<void>;
-  refreshVerificationStatus: () => Promise<boolean>;
+  ) => Promise<void>;
   updateMyProfile: (input: {
     displayName: string;
     photoFile?: File | null;
@@ -123,10 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [verifyingTenant, setVerifyingTenant] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [denialReason, setDenialReason] = useState<'unverified_email' | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [verificationSent, setVerificationSent] = useState(false);
-  const [verificationNotice, setVerificationNotice] = useState<string | null>(null);
   const pendingOnlineSyncRef = useRef<{
     user: User;
     defaults?: PendingProfileDefaults;
@@ -136,66 +132,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (nextUser: User, defaults?: PendingProfileDefaults) => {
       setVerifyingTenant(true);
       try {
-        const wasVerified = isUserVerified(nextUser);
         const isOnline = typeof navigator === 'undefined' || navigator.onLine;
-        if (!wasVerified && isOnline) {
-          try {
-            await nextUser.reload();
-          } catch {
-            // Ignore transient reload failures
-          }
-        }
-        const verified = isUserVerified(nextUser);
-        setIsAuthorized(verified);
-        setDenialReason(verified ? null : 'unverified_email');
-        if (verified) {
-          const resolvedDefaults = defaults || consumePendingProfile(nextUser.uid);
+        setIsAuthorized(true);
+        const resolvedDefaults = defaults || peekPendingProfile(nextUser.uid);
 
-          if (!isOnline) {
-            pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
-            const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
-            setIsAdmin(adminStatus);
-            setAuthError(null);
-            return;
-          }
-
-          if (!wasVerified) {
-            await nextUser.getIdToken(true);
-          }
-
-          try {
-            await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
-            pendingOnlineSyncRef.current = null;
-          } catch (err) {
-            const msg = err instanceof Error ? err.message : '';
-            if (msg.toLowerCase().includes('permission')) {
-              await nextUser.getIdToken(true);
-              await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
-              pendingOnlineSyncRef.current = null;
-            } else if (isNetworkOrOfflineError(err)) {
-              pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
-            } else {
-              throw err;
-            }
-          }
-
+        if (!isOnline) {
+          pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
           const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
-          if (!pendingOnlineSyncRef.current) {
-            void dbService.recordUserLogin(nextUser, resolvedDefaults).catch(() => undefined);
-          }
           setIsAdmin(adminStatus);
           setAuthError(null);
-        } else {
-          pendingOnlineSyncRef.current = null;
-          setIsAdmin(false);
+          return;
         }
+
+        try {
+          await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
+          clearPendingProfile(nextUser.uid);
+          pendingOnlineSyncRef.current = null;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          if (msg.toLowerCase().includes('permission')) {
+            await nextUser.getIdToken(true);
+            await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
+            clearPendingProfile(nextUser.uid);
+            pendingOnlineSyncRef.current = null;
+          } else if (isNetworkOrOfflineError(err)) {
+            pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
+          } else {
+            throw err;
+          }
+        }
+
+        const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
+        if (!pendingOnlineSyncRef.current) {
+          void dbService.recordUserLogin(nextUser, resolvedDefaults).catch(() => undefined);
+        }
+        setIsAdmin(adminStatus);
+        setAuthError(null);
       } catch (err) {
-        if (isNetworkOrOfflineError(err) && isUserVerified(nextUser)) {
+        if (isNetworkOrOfflineError(err)) {
           pendingOnlineSyncRef.current = { user: nextUser, defaults };
           const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
           setIsAuthorized(true);
           setIsAdmin(adminStatus);
-          setDenialReason(null);
           setAuthError(null);
         } else {
           setIsAuthorized(false);
@@ -220,6 +198,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       void (async () => {
         try {
           await dbService.bootstrapWorkspace(pending.user, pending.defaults);
+          clearPendingProfile(pending.user.uid);
           pendingOnlineSyncRef.current = null;
           const adminStatus = await dbService.checkIsAdmin(pending.user).catch(() => false);
           setIsAdmin(adminStatus);
@@ -237,7 +216,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
-      setDenialReason(null);
 
       if (!nextUser) {
         pendingOnlineSyncRef.current = null;
@@ -246,8 +224,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAdmin(false);
         setAuthLoading(false);
         setVerifyingTenant(false);
-        setVerificationSent(false);
-        setVerificationNotice(null);
         return;
       }
 
@@ -328,10 +304,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const registerWithEmail = useCallback(
     async (email: string, password: string, displayName: string, businessName: string) => {
       setAuthError(null);
-      setVerificationSent(false);
-      setVerificationNotice(null);
+      dbService.markFreshLoginAttempt();
       try {
-        const { cred, verificationSent: sent, verificationError } = await registerWithUserEmail(
+        const cred = await registerWithUserEmail(
           email,
           password,
           displayName,
@@ -342,42 +317,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             });
           }
         );
-        setVerificationSent(sent);
-        if (verificationError) {
-          setVerificationNotice(verificationError);
-        }
-        if (cred.user.emailVerified) {
-          await hydrateTenant(cred.user, {
-            businessName,
-            ownerName: displayName,
-          });
-        }
-        return { verificationSent: sent, verificationError };
+        await hydrateTenant(cred.user, {
+          businessName,
+          ownerName: displayName,
+        });
       } catch (err) {
+        dbService.clearSessionLoginMarker();
         setAuthError(mapAuthError(err, t.authErrors.registerFailed));
         throw err;
       }
     },
     [hydrateTenant, mapAuthError, t.authErrors.registerFailed]
   );
-
-  const resendVerification = useCallback(async () => {
-    if (!auth.currentUser) return;
-    await sendVerificationToUser(auth.currentUser);
-    setVerificationSent(true);
-  }, []);
-
-  const refreshVerificationStatus = useCallback(async (): Promise<boolean> => {
-    if (!auth.currentUser) return false;
-    await auth.currentUser.reload();
-    const updated = auth.currentUser;
-    if (updated.emailVerified) {
-      await updated.getIdToken(true);
-      await hydrateTenant(updated);
-      return true;
-    }
-    return false;
-  }, [hydrateTenant]);
 
   const updateMyProfile = useCallback(
     async (input: { displayName: string; photoFile?: File | null; photoUrl?: string }) => {
@@ -519,8 +470,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(async () => {
     const currentUid = auth.currentUser?.uid;
     setAuthError(null);
-    setVerificationSent(false);
-    setVerificationNotice(null);
     setIsAdmin(false);
     setUserProfile(null);
     dbService.clearSessionLoginMarker(currentUid);
@@ -550,15 +499,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         verifyingTenant,
         isAuthorized,
         isAdmin,
-        denialReason,
         authError,
-        verificationSent,
-        verificationNotice,
-        setVerificationNotice,
         loginWithEmail,
         registerWithEmail,
-        resendVerification,
-        refreshVerificationStatus,
         updateMyProfile,
         changeMyPassword,
         sendPasswordReset,

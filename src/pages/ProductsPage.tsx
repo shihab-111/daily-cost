@@ -42,7 +42,16 @@ export const ProductsPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [busyProductId, setBusyProductId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [lightboxItems, setLightboxItems] = useState<LightboxImageItem[] | null>(null);
+
+  React.useEffect(() => {
+    setConfirmDeleteId(null);
+    setEditingProduct(null);
+    setModalOpen(false);
+    setActionError(null);
+  }, [activeBusiness?.id]);
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
   const defaultCurrency = settings?.currencyCode || 'BDT';
@@ -71,24 +80,51 @@ export const ProductsPage: React.FC = () => {
 
   const openProductLightbox = async (product: Product) => {
     if (!user) return;
-    const photos = await dbService.fetchProductPhotos(product.id, user);
-    if (photos.length === 0) return;
-    setLightboxItems(
-      photos.map((p) => ({
-        id: p.id,
-        fileName: p.fileName,
-        caption: p.caption || `${product.name} (${product.sku})`,
-        dataUrl: p.dataUrl,
-        width: p.width,
-        height: p.height,
-      }))
-    );
+    setActionError(null);
+    try {
+      const photos = await dbService.fetchProductPhotos(product.id, user);
+      if (photos.length === 0) return;
+      setLightboxItems(
+        photos.map((p) => ({
+          id: p.id,
+          fileName: p.fileName,
+          caption: p.caption || `${product.name} (${product.sku})`,
+          dataUrl: p.dataUrl,
+          width: p.width,
+          height: p.height,
+        }))
+      );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to load product photos.');
+    }
   };
 
   const handleQuickStock = async (product: Product, delta: number) => {
     if (!user) return;
     const nextQty = Math.max(0, product.stockQty + delta);
-    await dbService.adjustProductStock(user, product, nextQty);
+    setActionError(null);
+    setBusyProductId(product.id);
+    try {
+      await dbService.adjustProductStock(user, product, nextQty);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update stock.');
+    } finally {
+      setBusyProductId((prev) => (prev === product.id ? null : prev));
+    }
+  };
+
+  const handleDeleteProduct = async (product: Product) => {
+    if (!user) return;
+    setActionError(null);
+    setBusyProductId(product.id);
+    try {
+      await dbService.deleteProduct(user, product);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete product.');
+    } finally {
+      setBusyProductId((prev) => (prev === product.id ? null : prev));
+    }
   };
 
   return (
@@ -121,6 +157,18 @@ export const ProductsPage: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            >
+              {t.common.close}
+            </button>
+          </div>
+        )}
         {/* Filter Toolbar */}
         <Card className="p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 min-w-0">
@@ -321,11 +369,9 @@ export const ProductsPage: React.FC = () => {
                             <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deleteProduct(user, prod);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                disabled={busyProductId === prod.id}
+                                onClick={() => void handleDeleteProduct(prod)}
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
@@ -474,20 +520,18 @@ export const ProductsPage: React.FC = () => {
                               <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                                 <button
                                   type="button"
-                                  onClick={async () => {
-                                    if (user) await dbService.deleteProduct(user, prod);
-                                    setConfirmDeleteId(null);
-                                  }}
-                                  className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                  disabled={busyProductId === prod.id}
+                                  onClick={() => void handleDeleteProduct(prod)}
+                                  className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                                 >
-                                  Delete
+                                  {t.common.delete}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
                                   className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                                 >
-                                  No
+                                  {t.common.no}
                                 </button>
                               </div>
                             ) : (

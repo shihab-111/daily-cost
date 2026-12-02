@@ -135,7 +135,27 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
 
   useEffect(() => {
     setMobileMoreOpen(false);
+    setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    setConfirmDeleteBizId(null);
+    setBizError(null);
+  }, [mode, activeBusinessId]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -899,6 +919,9 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                       </button>
                     </div>
                   </div>
+                )}
+                {bizError && !mobileOpen && (
+                  <p className="text-[11px] text-red-400 px-0.5">{bizError}</p>
                 )}
               </div>
             )}

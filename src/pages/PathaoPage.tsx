@@ -43,10 +43,19 @@ export const PathaoPage: React.FC = () => {
 
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
   const [sendingId, setSendingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
+
+  useEffect(() => {
+    setConfirmDeleteId(null);
+    setSelectedCustomer(null);
+    setEditingParcel(null);
+    setModalOpen(false);
+    setFeedback(null);
+  }, [activeBusinessId]);
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
 
@@ -213,6 +222,23 @@ export const PathaoPage: React.FC = () => {
     }
   };
 
+  const handleDeleteParcel = async (parcel: PathaoParcel) => {
+    if (!user) return;
+    setFeedback(null);
+    setDeletingId(parcel.id);
+    try {
+      await dbService.deletePathaoParcel(user, parcel);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Unable to delete parcel.',
+      });
+    } finally {
+      setDeletingId((prev) => (prev === parcel.id ? null : prev));
+    }
+  };
+
   return (
     <DashboardShell
       businessName={businessName}
@@ -367,8 +393,12 @@ export const PathaoPage: React.FC = () => {
               >
                 <option value="">{t.pathao.pickCustomerPlaceholder}</option>
                 {businessCustomers.map((c) => {
+                  const itemSubtotal = (c.quantity || 1) * (c.unitPrice || 0);
+                  const deliveryFee = Math.max(0, c.deliveryCharge || 0);
                   const total =
-                    (c.quantity || 1) * (c.unitPrice || 0) || c.totalSpent || 0;
+                    (c.unitPrice || 0) > 0 || deliveryFee > 0
+                      ? Math.round((itemSubtotal + deliveryFee) * 100) / 100
+                      : c.totalSpent || 0;
                   return (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.phone}) — {c.district}
@@ -562,11 +592,9 @@ export const PathaoPage: React.FC = () => {
                             <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deletePathaoParcel(user, p);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 cursor-pointer"
+                                disabled={deletingId === p.id}
+                                onClick={() => void handleDeleteParcel(p)}
+                                className="text-xs font-semibold text-red-400 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
@@ -715,11 +743,9 @@ export const PathaoPage: React.FC = () => {
                                 <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                                   <button
                                     type="button"
-                                    onClick={async () => {
-                                      if (user) await dbService.deletePathaoParcel(user, p);
-                                      setConfirmDeleteId(null);
-                                    }}
-                                    className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                    disabled={deletingId === p.id}
+                                    onClick={() => void handleDeleteParcel(p)}
+                                    className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                                   >
                                     {t.common.delete}
                                   </button>

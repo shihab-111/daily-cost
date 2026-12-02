@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
+  CalendarCheck,
   CheckCircle2,
   Clock,
   Download,
@@ -19,7 +21,12 @@ import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useCustomers, usePathaoParcels, useSettings } from '../hooks/useBusinessData';
 import { dbService } from '../lib/firebase/db';
-import { exportCustomersOrdersCsv, formatMoney } from '../lib/utils';
+import {
+  exportCustomersOrdersCsv,
+  formatMoney,
+  getTodayDhakaDate,
+  resolveCustomerPayment,
+} from '../lib/utils';
 import { Customer, CustomerOrderStatus, PathaoParcel } from '../types';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { CustomerModal } from '../components/customers/CustomerModal';
@@ -28,12 +35,16 @@ import { Button, Card } from '../components/ui';
 
 function getOrderStatusSelectStyle(status: CustomerOrderStatus): string {
   switch (status) {
+    case 'booked':
+      return 'border-sky-500/60 bg-sky-500/15 text-sky-300';
     case 'received':
       return 'border-[#22c55e]/50 bg-[#22c55e]/10 text-[#4ade80]';
+    case 'due':
+      return 'border-amber-500/60 bg-amber-500/15 text-amber-300';
     case 'rejected':
       return 'border-red-500/50 bg-red-500/10 text-red-400';
     case 'no_call':
-      return 'border-amber-500/50 bg-amber-500/10 text-amber-300';
+      return 'border-orange-500/50 bg-orange-500/10 text-orange-300';
     default:
       return 'border-[#27272a] bg-[#09090b] text-zinc-300';
   }
@@ -51,12 +62,17 @@ export const CustomersPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CustomerOrderStatus>('all');
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(null);
+  const [payDueId, setPayDueId] = useState<string | null>(null);
+  const [payDueInput, setPayDueInput] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pathaoModalOpen, setPathaoModalOpen] = useState(false);
   const [pathaoCustomer, setPathaoCustomer] = useState<Customer | null>(null);
   const [pathaoNotice, setPathaoNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
@@ -126,14 +142,18 @@ export const CustomersPage: React.FC = () => {
   const statusCounts = useMemo(() => {
     const counts = {
       all: businessCustomers.length,
+      booked: 0,
       received: 0,
+      due: 0,
       rejected: 0,
       no_call: 0,
       pending: 0,
     };
     for (const c of businessCustomers) {
       const s = c.orderStatus || 'pending';
-      if (s === 'received') counts.received += 1;
+      if (s === 'booked') counts.booked += 1;
+      else if (s === 'received') counts.received += 1;
+      else if (s === 'due') counts.due += 1;
       else if (s === 'rejected') counts.rejected += 1;
       else if (s === 'no_call') counts.no_call += 1;
       else counts.pending += 1;
@@ -151,10 +171,22 @@ export const CustomersPage: React.FC = () => {
       if (!q) return true;
       const serialStr = String(serialById[c.id] ?? '');
       const orderDateStr = (c.orderDate || c.lastOrderDate || '').toLowerCase();
+      const bookedDateStr = (c.bookedDate || '').toLowerCase();
+      const payment = resolveCustomerPayment(c);
+      const paymentSearchText = payment.isFullPaid
+        ? 'paid full paid'
+        : payment.hasDue
+        ? payment.paidAmount > 0
+          ? 'partial due'
+          : 'due'
+        : '';
       return (
         serialStr === q.replace(/^#/, '') ||
         `#${serialStr}`.includes(q) ||
         orderDateStr.includes(q) ||
+        bookedDateStr.includes(q) ||
+        (currentStatus === 'booked' && 'booked'.includes(q)) ||
+        paymentSearchText.includes(q) ||
         c.name.toLowerCase().includes(q) ||
         c.phone.toLowerCase().includes(q) ||
         (c.numberOption || '').toLowerCase().includes(q) ||
@@ -176,26 +208,132 @@ export const CustomersPage: React.FC = () => {
     nextStatus: CustomerOrderStatus
   ) => {
     if (!user || (customer.orderStatus || 'pending') === nextStatus) return;
+    setActionError(null);
     setUpdatingStatusId(customer.id);
     try {
-      await dbService.updateCustomerOrderStatus(user, customer, nextStatus);
+      await dbService.updateCustomerOrderStatus(
+        user,
+        customer,
+        nextStatus,
+        nextStatus === 'booked' ? customer.bookedDate || getTodayDhakaDate() : undefined
+      );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update order status.');
     } finally {
       setUpdatingStatusId((prev) => (prev === customer.id ? null : prev));
     }
   };
 
+  const handleQuickBookedDateChange = async (customer: Customer, nextDate: string) => {
+    if (!user || !nextDate || customer.bookedDate === nextDate) return;
+    setActionError(null);
+    setUpdatingStatusId(customer.id);
+    try {
+      await dbService.updateCustomerBookedDate(user, customer, nextDate);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update booked date.');
+    } finally {
+      setUpdatingStatusId((prev) => (prev === customer.id ? null : prev));
+    }
+  };
+
+  const handleMarkFullPaid = async (customer: Customer) => {
+    if (!user) return;
+    const payment = resolveCustomerPayment(customer);
+    setActionError(null);
+    setUpdatingPaymentId(customer.id);
+    try {
+      await dbService.updateCustomerPayment(user, customer, payment.billTotal, 0);
+      if (payDueId === customer.id) {
+        setPayDueId(null);
+        setPayDueInput('');
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update payment.');
+    } finally {
+      setUpdatingPaymentId((prev) => (prev === customer.id ? null : prev));
+    }
+  };
+
+  const handleApplyPayDue = async (customer: Customer) => {
+    if (!user) return;
+    const addAmount = Number(payDueInput);
+    if (Number.isNaN(addAmount) || addAmount <= 0) return;
+    const payment = resolveCustomerPayment(customer);
+    const nextPaid = Math.min(
+      payment.billTotal > 0 ? payment.billTotal : payment.paidAmount + addAmount,
+      Math.round((payment.paidAmount + addAmount) * 100) / 100
+    );
+    setActionError(null);
+    setUpdatingPaymentId(customer.id);
+    try {
+      await dbService.updateCustomerPayment(user, customer, nextPaid);
+      setPayDueId(null);
+      setPayDueInput('');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to apply payment.');
+    } finally {
+      setUpdatingPaymentId((prev) => (prev === customer.id ? null : prev));
+    }
+  };
+
+  const handleDeleteCustomer = async (customer: Customer) => {
+    if (!user) return;
+    setActionError(null);
+    setDeletingId(customer.id);
+    try {
+      await dbService.deleteCustomer(user, customer);
+      setConfirmDeleteId(null);
+      setSelectedIds((prev) => {
+        if (!prev.has(customer.id)) return prev;
+        const next = new Set(prev);
+        next.delete(customer.id);
+        return next;
+      });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete customer.');
+    } finally {
+      setDeletingId((prev) => (prev === customer.id ? null : prev));
+    }
+  };
+
   const metrics = useMemo(() => {
-    const totalOrders = businessCustomers.reduce((sum, c) => sum + (c.totalOrders || 0), 0);
-    const totalSpent = businessCustomers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
+    let totalOrders = 0;
+    let totalSpent = 0;
+    let totalPaidTk = 0;
+    let totalDueTk = 0;
+    let fullPaidCount = 0;
+    let dueCount = 0;
+
+    for (const c of businessCustomers) {
+      totalOrders += c.totalOrders || 0;
+      totalSpent += c.totalSpent || 0;
+      const payment = resolveCustomerPayment(c);
+      totalPaidTk += payment.paidAmount;
+      totalDueTk += payment.dueAmount;
+      if (payment.isFullPaid) fullPaidCount += 1;
+      if (payment.hasDue) dueCount += 1;
+    }
+
     return {
       totalCustomers: businessCustomers.length,
       totalOrders,
-      totalSpent,
+      totalSpent: Math.round(totalSpent * 100) / 100,
+      totalPaidTk: Math.round(totalPaidTk * 100) / 100,
+      totalDueTk: Math.round(totalDueTk * 100) / 100,
+      fullPaidCount,
+      dueCount,
     };
   }, [businessCustomers]);
 
   useEffect(() => {
     setSelectedIds(new Set());
+    setConfirmDeleteId(null);
+    setPayDueId(null);
+    setPayDueInput('');
+    setEditingCustomer(null);
+    setModalOpen(false);
+    setActionError(null);
   }, [activeBusiness?.id]);
 
   const selectedCustomers = useMemo(
@@ -278,6 +416,18 @@ export const CustomersPage: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            >
+              {t.common.close}
+            </button>
+          </div>
+        )}
         {pathaoNotice && (
           <div className="rounded-xl border border-[#22c55e]/30 bg-[#22c55e]/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#4ade80]">
             <span>{pathaoNotice}</span>
@@ -296,7 +446,7 @@ export const CustomersPage: React.FC = () => {
           </div>
         )}
         {/* Customer Metrics */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" aria-label="Customer Metrics">
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Customer Metrics">
           <Card className="p-4 sm:p-5">
             <p className="text-xs font-medium text-zinc-400">{t.customers.savedCustomers}</p>
             <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2">
@@ -311,15 +461,37 @@ export const CustomersPage: React.FC = () => {
           </Card>
           <Card className="p-4 sm:p-5">
             <p className="text-xs font-medium text-zinc-400">{t.customers.lifetimeValue}</p>
-            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5 sm:mt-2">
+            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2">
               {formatMoney(metrics.totalSpent, 'BDT')}
+            </p>
+          </Card>
+          <Card className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-zinc-400">{t.customers.totalPaidTk}</p>
+            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5 sm:mt-2">
+              {formatMoney(metrics.totalPaidTk, 'BDT')}
+            </p>
+            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1">
+              {metrics.fullPaidCount} {t.customers.fullPaidBadge}
+            </p>
+          </Card>
+          <Card className="p-4 sm:p-5 col-span-2 sm:col-span-1">
+            <p className="text-xs font-medium text-zinc-400">{t.customers.totalDueTk}</p>
+            <p
+              className={`text-xl sm:text-2xl font-semibold font-mono tabular-nums mt-1.5 sm:mt-2 ${
+                metrics.totalDueTk > 0 ? 'text-amber-300' : 'text-zinc-300'
+              }`}
+            >
+              {formatMoney(metrics.totalDueTk, 'BDT')}
+            </p>
+            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1">
+              {metrics.dueCount} {t.customers.statusDue}
             </p>
           </Card>
         </section>
 
         {/* Order Outcome Category Counters & Filters */}
         <section
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
+          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3"
           aria-label="Order Status Categories"
         >
           {(
@@ -333,12 +505,28 @@ export const CustomersPage: React.FC = () => {
                 activeBorder: 'border-zinc-400 bg-zinc-800/40',
               },
               {
+                key: 'booked' as const,
+                label: t.customers.statusBooked,
+                count: statusCounts.booked,
+                icon: CalendarCheck,
+                accent: 'text-sky-300',
+                activeBorder: 'border-sky-500 bg-sky-500/15',
+              },
+              {
                 key: 'received' as const,
                 label: t.customers.statusReceived,
                 count: statusCounts.received,
                 icon: CheckCircle2,
                 accent: 'text-[#4ade80]',
                 activeBorder: 'border-[#22c55e] bg-[#22c55e]/10',
+              },
+              {
+                key: 'due' as const,
+                label: t.customers.statusDue,
+                count: statusCounts.due,
+                icon: AlertCircle,
+                accent: 'text-amber-300',
+                activeBorder: 'border-amber-500 bg-amber-500/15',
               },
               {
                 key: 'rejected' as const,
@@ -353,8 +541,8 @@ export const CustomersPage: React.FC = () => {
                 label: t.customers.statusNoCall,
                 count: statusCounts.no_call,
                 icon: PhoneMissed,
-                accent: 'text-amber-300',
-                activeBorder: 'border-amber-500 bg-amber-500/10',
+                accent: 'text-orange-300',
+                activeBorder: 'border-orange-500 bg-orange-500/10',
               },
               {
                 key: 'pending' as const,
@@ -374,7 +562,7 @@ export const CustomersPage: React.FC = () => {
                 type="button"
                 onClick={() => setStatusFilter(cat.key)}
                 className={`text-left p-3 sm:p-3.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-1.5 min-h-[76px] ${
-                  cat.key === 'all' ? 'col-span-2 sm:col-span-1' : ''
+                  cat.key === 'all' ? 'col-span-2 lg:col-span-1' : ''
                 } ${
                   active
                     ? cat.activeBorder
@@ -522,6 +710,7 @@ export const CustomersPage: React.FC = () => {
                   const serialNo = serialById[c.id] ?? 1;
                   const displayOrderDate = c.orderDate || c.lastOrderDate || '—';
                   const isSelected = selectedIds.has(c.id);
+                  const payment = resolveCustomerPayment(c);
 
                   return (
                     <div
@@ -618,49 +807,159 @@ export const CustomersPage: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] text-xs">
-                        <div>
-                          <span className="block text-[11px] text-zinc-400">{t.customers.orders}</span>
-                          <span className="font-mono tabular-nums text-zinc-100 font-medium">
-                            {c.totalOrders || 0}
-                          </span>
+                      <div className="p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2 text-xs">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <span className="block text-[11px] text-zinc-400">{t.customers.orders}</span>
+                            <span className="font-mono tabular-nums text-zinc-100 font-medium">
+                              {c.totalOrders || 0}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <span className="block text-[11px] text-zinc-400">
+                              {t.customers.totalSpent}
+                            </span>
+                            <span className="font-mono tabular-nums text-zinc-100 font-semibold">
+                              {formatMoney(c.totalSpent || 0, 'BDT')}
+                            </span>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className="block text-[11px] text-zinc-400">
-                            {t.customers.totalSpent}
-                          </span>
-                          <span className="font-mono tabular-nums text-[#4ade80] font-semibold">
-                            {formatMoney(c.totalSpent || 0, 'BDT')}
-                          </span>
+
+                        <div className="pt-2 border-t border-[#27272a]/70 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {payment.isFullPaid ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#22c55e]/15 border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80]">
+                                {t.customers.fullPaidBadge}
+                              </span>
+                            ) : payment.hasDue ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[11px] font-semibold text-amber-300">
+                                {payment.paidAmount > 0
+                                  ? t.customers.partialDueBadge
+                                  : t.customers.duePendingBadge}
+                              </span>
+                            ) : null}
+                            <span className="font-mono tabular-nums text-[11px] text-[#4ade80]">
+                              {t.customers.paidTkLabel.replace(' (৳)', '')}: {formatMoney(payment.paidAmount, 'BDT')}
+                            </span>
+                            <span className="text-zinc-600">·</span>
+                            <span
+                              className={`font-mono tabular-nums text-[11px] ${
+                                payment.hasDue ? 'text-amber-300 font-semibold' : 'text-zinc-400'
+                              }`}
+                            >
+                              {t.customers.dueTkLabel.replace(' (৳)', '')}: {formatMoney(payment.dueAmount, 'BDT')}
+                            </span>
+                          </div>
+
+                          {payment.hasDue && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={updatingPaymentId === c.id}
+                                onClick={() => {
+                                  setPayDueId((prev) => (prev === c.id ? null : c.id));
+                                  setPayDueInput(String(payment.dueAmount));
+                                }}
+                                className="px-2 py-1 min-h-[32px] text-[11px] font-medium rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                              >
+                                {t.customers.payDueBtn}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingPaymentId === c.id}
+                                onClick={() => void handleMarkFullPaid(c)}
+                                className="px-2 py-1 min-h-[32px] text-[11px] font-semibold rounded-md border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
+                              >
+                                {t.customers.markPaidBtn}
+                              </button>
+                            </div>
+                          )}
                         </div>
+
+                        {payDueId === c.id && payment.hasDue && (
+                          <div className="flex items-center gap-1.5 pt-1">
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={payDueInput}
+                              onChange={(e) => setPayDueInput(e.target.value)}
+                              placeholder={t.customers.addPaidPlaceholder}
+                              className="flex-1 min-w-0 px-2.5 py-1.5 min-h-[36px] text-base sm:text-xs font-mono bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                            />
+                            <button
+                              type="button"
+                              disabled={updatingPaymentId === c.id}
+                              onClick={() => void handleApplyPayDue(c)}
+                              className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg bg-[#22c55e] text-zinc-950 cursor-pointer"
+                            >
+                              {t.customers.applyPayBtn}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPayDueId(null);
+                                setPayDueInput('');
+                              }}
+                              className="px-2 py-1.5 min-h-[36px] text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                            >
+                              {t.common.close}
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={`mobile-order-status-${c.id}`}
-                          className="text-[11px] font-medium text-zinc-400 shrink-0"
-                        >
-                          {t.customers.orderStatusLabel}
-                        </label>
-                        <select
-                          id={`mobile-order-status-${c.id}`}
-                          value={c.orderStatus || 'pending'}
-                          disabled={updatingStatusId === c.id}
-                          onChange={(e) =>
-                            void handleQuickStatusChange(
-                              c,
-                              e.target.value as CustomerOrderStatus
-                            )
-                          }
-                          className={`flex-1 max-w-[210px] px-2.5 py-1.5 min-h-[40px] text-base sm:text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
-                            c.orderStatus || 'pending'
-                          )}`}
-                        >
-                          <option value="pending">{t.customers.statusPending}</option>
-                          <option value="received">{t.customers.statusReceived}</option>
-                          <option value="rejected">{t.customers.statusRejected}</option>
-                          <option value="no_call">{t.customers.statusNoCall}</option>
-                        </select>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor={`mobile-order-status-${c.id}`}
+                            className="text-[11px] font-medium text-zinc-400 shrink-0"
+                          >
+                            {t.customers.orderStatusLabel}
+                          </label>
+                          <select
+                            id={`mobile-order-status-${c.id}`}
+                            value={c.orderStatus || 'pending'}
+                            disabled={updatingStatusId === c.id}
+                            onChange={(e) =>
+                              void handleQuickStatusChange(
+                                c,
+                                e.target.value as CustomerOrderStatus
+                              )
+                            }
+                            className={`flex-1 max-w-[210px] px-2.5 py-1.5 min-h-[40px] text-base sm:text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
+                              c.orderStatus || 'pending'
+                            )}`}
+                          >
+                            <option value="pending">{t.customers.statusPending}</option>
+                            <option value="booked">{t.customers.statusBooked}</option>
+                            <option value="received">{t.customers.statusReceived}</option>
+                            <option value="due">{t.customers.statusDue}</option>
+                            <option value="rejected">{t.customers.statusRejected}</option>
+                            <option value="no_call">{t.customers.statusNoCall}</option>
+                          </select>
+                        </div>
+
+                        {(c.orderStatus || 'pending') === 'booked' && (
+                          <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-sky-500/10 border border-sky-500/30">
+                            <label
+                              htmlFor={`mobile-booked-date-${c.id}`}
+                              className="text-[11px] font-medium text-sky-300 shrink-0"
+                            >
+                              {t.customers.bookedDateLabel}
+                            </label>
+                            <input
+                              id={`mobile-booked-date-${c.id}`}
+                              type="date"
+                              value={c.bookedDate || getTodayDhakaDate()}
+                              disabled={updatingStatusId === c.id}
+                              onChange={(e) =>
+                                void handleQuickBookedDateChange(c, e.target.value)
+                              }
+                              className="px-2 py-1 min-h-[36px] text-base sm:text-xs font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded-lg focus:outline-none focus:border-sky-400"
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -707,11 +1006,9 @@ export const CustomersPage: React.FC = () => {
                             <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deleteCustomer(user, c);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                disabled={deletingId === c.id}
+                                onClick={() => void handleDeleteCustomer(c)}
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
@@ -761,6 +1058,7 @@ export const CustomersPage: React.FC = () => {
                     <th className="py-3 px-4">{t.customers.districtAddress}</th>
                     <th className="py-3 px-4">{t.customers.orderProductCol}</th>
                     <th className="py-3 px-4">{t.customers.orderStatusLabel}</th>
+                    <th className="py-3 px-4">{t.customers.paymentCol}</th>
                     <th className="py-3 px-4 text-right">{t.customers.orders}</th>
                     <th className="py-3 px-4 text-right">{t.customers.totalSpent}</th>
                     <th className="py-3 px-4 text-right">{t.common.actions}</th>
@@ -776,6 +1074,7 @@ export const CustomersPage: React.FC = () => {
                     const productTotal = Math.round(qty * unitPrice * 100) / 100;
                     const orderTotal = Math.round((productTotal + deliveryCharge) * 100) / 100;
                     const isSelected = selectedIds.has(c.id);
+                    const payment = resolveCustomerPayment(c);
 
                     return (
                     <tr
@@ -850,25 +1149,132 @@ export const CustomersPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <select
-                          aria-label={`${t.customers.orderStatusLabel} for ${c.name}`}
-                          value={c.orderStatus || 'pending'}
-                          disabled={updatingStatusId === c.id}
-                          onChange={(e) =>
-                            void handleQuickStatusChange(
-                              c,
-                              e.target.value as CustomerOrderStatus
-                            )
-                          }
-                          className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
-                            c.orderStatus || 'pending'
-                          )}`}
-                        >
-                          <option value="pending">{t.customers.statusPending}</option>
-                          <option value="received">{t.customers.statusReceived}</option>
-                          <option value="rejected">{t.customers.statusRejected}</option>
-                          <option value="no_call">{t.customers.statusNoCall}</option>
-                        </select>
+                        <div className="space-y-1.5">
+                          <select
+                            aria-label={`${t.customers.orderStatusLabel} for ${c.name}`}
+                            value={c.orderStatus || 'pending'}
+                            disabled={updatingStatusId === c.id}
+                            onChange={(e) =>
+                              void handleQuickStatusChange(
+                                c,
+                                e.target.value as CustomerOrderStatus
+                              )
+                            }
+                            className={`w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
+                              c.orderStatus || 'pending'
+                            )}`}
+                          >
+                            <option value="pending">{t.customers.statusPending}</option>
+                            <option value="booked">{t.customers.statusBooked}</option>
+                            <option value="received">{t.customers.statusReceived}</option>
+                            <option value="due">{t.customers.statusDue}</option>
+                            <option value="rejected">{t.customers.statusRejected}</option>
+                            <option value="no_call">{t.customers.statusNoCall}</option>
+                          </select>
+                          {(c.orderStatus || 'pending') === 'booked' && (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-medium text-sky-300 whitespace-nowrap">
+                                {t.customers.bookedDateLabel}:
+                              </span>
+                              <input
+                                type="date"
+                                aria-label={`${t.customers.bookedDateLabel} for ${c.name}`}
+                                value={c.bookedDate || getTodayDhakaDate()}
+                                disabled={updatingStatusId === c.id}
+                                onChange={(e) =>
+                                  void handleQuickBookedDateChange(c, e.target.value)
+                                }
+                                className="px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded focus:outline-none focus:border-sky-400"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-xs whitespace-nowrap">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            {payment.isFullPaid ? (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#22c55e]/15 border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80]">
+                                {t.customers.fullPaidBadge}
+                              </span>
+                            ) : payment.hasDue ? (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[11px] font-semibold text-amber-300">
+                                {payment.paidAmount > 0
+                                  ? t.customers.partialDueBadge
+                                  : t.customers.duePendingBadge}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-zinc-500">—</span>
+                            )}
+                          </div>
+                          <p className="font-mono tabular-nums text-[11px] text-[#4ade80]">
+                            {t.customers.paidTkLabel.replace(' (৳)', '')}: {formatMoney(payment.paidAmount, 'BDT')}
+                          </p>
+                          <p
+                            className={`font-mono tabular-nums text-[11px] ${
+                              payment.hasDue ? 'text-amber-300 font-semibold' : 'text-zinc-500'
+                            }`}
+                          >
+                            {t.customers.dueTkLabel.replace(' (৳)', '')}: {formatMoney(payment.dueAmount, 'BDT')}
+                          </p>
+                          {payment.hasDue && (
+                            <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                              {payDueId === c.id ? (
+                                <div className="flex items-center gap-1">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={payDueInput}
+                                    onChange={(e) => setPayDueInput(e.target.value)}
+                                    placeholder={t.customers.addPaidPlaceholder}
+                                    className="w-20 px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded focus:outline-none focus:border-[#22c55e]"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={updatingPaymentId === c.id}
+                                    onClick={() => void handleApplyPayDue(c)}
+                                    className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-[#22c55e] text-zinc-950 cursor-pointer"
+                                  >
+                                    {t.customers.applyPayBtn}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPayDueId(null);
+                                      setPayDueInput('');
+                                    }}
+                                    className="px-1 py-0.5 text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={updatingPaymentId === c.id}
+                                    onClick={() => {
+                                      setPayDueId(c.id);
+                                      setPayDueInput(String(payment.dueAmount));
+                                    }}
+                                    className="px-1.5 py-0.5 text-[10px] font-medium rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                                  >
+                                    {t.customers.payDueBtn}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={updatingPaymentId === c.id}
+                                    onClick={() => void handleMarkFullPaid(c)}
+                                    className="px-1.5 py-0.5 text-[10px] font-semibold rounded border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
+                                  >
+                                    {t.customers.markPaidBtn}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-200 whitespace-nowrap">
                         {c.totalOrders || 0}
@@ -923,20 +1329,18 @@ export const CustomersPage: React.FC = () => {
                             <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                               <button
                                 type="button"
-                                onClick={async () => {
-                                  if (user) await dbService.deleteCustomer(user, c);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                disabled={deletingId === c.id}
+                                onClick={() => void handleDeleteCustomer(c)}
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
-                                Delete
+                                {t.common.delete}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                               >
-                                No
+                                {t.common.no}
                               </button>
                             </div>
                           ) : (

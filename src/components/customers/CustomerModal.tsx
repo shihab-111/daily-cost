@@ -14,6 +14,7 @@ import {
   formatMoney,
   getTodayDhakaDate,
   PRODUCT_SIZE_PRESETS,
+  resolveCustomerPayment,
 } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
 
@@ -59,6 +60,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [quantity, setQuantity] = useState('1');
   const [unitPrice, setUnitPrice] = useState('');
   const [deliveryCharge, setDeliveryCharge] = useState('');
+  const [paidAmount, setPaidAmount] = useState('');
+  const [dueAmount, setDueAmount] = useState('');
+  const [bookedDate, setBookedDate] = useState('');
   const [orderDetails, setOrderDetails] = useState('');
   const [orderStatus, setOrderStatus] = useState<CustomerOrderStatus>('pending');
   const [notes, setNotes] = useState('');
@@ -120,6 +124,18 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           ? String(editingCustomer.deliveryCharge)
           : ''
       );
+      const payment = resolveCustomerPayment(editingCustomer);
+      setPaidAmount(
+        payment.paidAmount > 0 || editingCustomer.paidAmount !== undefined
+          ? String(payment.paidAmount)
+          : ''
+      );
+      setDueAmount(
+        payment.dueAmount > 0 || editingCustomer.dueAmount !== undefined
+          ? String(payment.dueAmount)
+          : ''
+      );
+      setBookedDate(editingCustomer.bookedDate || '');
       setOrderDetails(editingCustomer.orderDetails || '');
       setOrderStatus(editingCustomer.orderStatus || 'pending');
       setNotes(editingCustomer.notes);
@@ -143,6 +159,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setQuantity('1');
       setUnitPrice('');
       setDeliveryCharge('');
+      setPaidAmount('');
+      setDueAmount('');
+      setBookedDate('');
       setOrderDetails('');
       setOrderStatus('pending');
       setNotes('');
@@ -154,6 +173,155 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const numericDeliveryCharge = Math.max(0, Number(deliveryCharge) || 0);
   const computedProductSubtotal = Math.round(numericQty * numericUnitPrice * 100) / 100;
   const computedOrderTotal = Math.round((computedProductSubtotal + numericDeliveryCharge) * 100) / 100;
+  const effectiveBillTotal =
+    computedOrderTotal > 0 ? computedOrderTotal : Math.max(0, editingCustomer?.totalSpent || 0);
+
+  const syncPaymentForOrderTotal = (
+    nextTotal: number,
+    nextStatus: CustomerOrderStatus,
+    currentPaidStr: string
+  ) => {
+    const bill = nextTotal > 0 ? nextTotal : Math.max(0, editingCustomer?.totalSpent || 0);
+    if (nextStatus === 'received') {
+      setPaidAmount(bill > 0 ? String(bill) : '0');
+      setDueAmount('0');
+      return;
+    }
+    if (nextStatus === 'due') {
+      const parsedPaid = Math.max(0, Number(currentPaidStr) || 0);
+      const clampedPaid = bill > 0 ? Math.min(bill, Math.round(parsedPaid * 100) / 100) : parsedPaid;
+      const nextDue = Math.max(0, Math.round((bill - clampedPaid) * 100) / 100);
+      setPaidAmount(String(clampedPaid));
+      setDueAmount(String(nextDue));
+      return;
+    }
+    if (currentPaidStr !== '' && Number(currentPaidStr) > 0) {
+      const clampedPaid =
+        bill > 0
+          ? Math.min(bill, Math.round(Number(currentPaidStr) * 100) / 100)
+          : Math.round(Number(currentPaidStr) * 100) / 100;
+      setPaidAmount(String(clampedPaid));
+      setDueAmount(String(Math.max(0, Math.round((bill - clampedPaid) * 100) / 100)));
+    }
+  };
+
+  const computeTotalFromInputs = (qStr: string, upStr: string, delStr: string) =>
+    Math.round(
+      (Math.max(0, Number(qStr) || 0) * Math.max(0, Number(upStr) || 0) +
+        Math.max(0, Number(delStr) || 0)) *
+        100
+    ) / 100;
+
+  const handleQuantityChange = (val: string) => {
+    setQuantity(val);
+    syncPaymentForOrderTotal(
+      computeTotalFromInputs(val, unitPrice, deliveryCharge),
+      orderStatus,
+      paidAmount
+    );
+  };
+
+  const handleUnitPriceChange = (val: string) => {
+    setUnitPrice(val);
+    syncPaymentForOrderTotal(
+      computeTotalFromInputs(quantity, val, deliveryCharge),
+      orderStatus,
+      paidAmount
+    );
+  };
+
+  const handleDeliveryChargeChange = (val: string) => {
+    setDeliveryCharge(val);
+    syncPaymentForOrderTotal(
+      computeTotalFromInputs(quantity, unitPrice, val),
+      orderStatus,
+      paidAmount
+    );
+  };
+
+  const handleOrderStatusChange = (nextStatus: CustomerOrderStatus) => {
+    setOrderStatus(nextStatus);
+    if (nextStatus === 'booked' && !bookedDate) {
+      setBookedDate(getTodayDhakaDate());
+    } else if (nextStatus === 'received') {
+      setPaidAmount(effectiveBillTotal > 0 ? String(effectiveBillTotal) : '0');
+      setDueAmount('0');
+    } else if (nextStatus === 'due') {
+      const currentPaidNum = Math.max(0, Number(paidAmount) || 0);
+      const keepPartial = currentPaidNum > 0 && currentPaidNum < effectiveBillTotal;
+      const nextPaid = keepPartial ? Math.round(currentPaidNum * 100) / 100 : 0;
+      const nextDue = Math.max(0, Math.round((effectiveBillTotal - nextPaid) * 100) / 100);
+      setPaidAmount(String(nextPaid));
+      setDueAmount(String(nextDue));
+    } else if (nextStatus === 'rejected' || nextStatus === 'no_call') {
+      setDueAmount('0');
+    }
+  };
+
+  const handleQuickPaymentPreset = (preset: 'full_paid' | 'partial' | 'full_due') => {
+    if (preset === 'full_paid') {
+      setPaidAmount(effectiveBillTotal > 0 ? String(effectiveBillTotal) : '0');
+      setDueAmount('0');
+      setOrderStatus('received');
+    } else if (preset === 'full_due') {
+      setPaidAmount('0');
+      setDueAmount(effectiveBillTotal > 0 ? String(effectiveBillTotal) : '0');
+      setOrderStatus('due');
+    } else {
+      const currentPaidNum = Number(paidAmount);
+      const isAlreadyPartial =
+        !Number.isNaN(currentPaidNum) && currentPaidNum > 0 && currentPaidNum < effectiveBillTotal;
+      if (!isAlreadyPartial) {
+        setPaidAmount('');
+        setDueAmount(effectiveBillTotal > 0 ? String(effectiveBillTotal) : '0');
+      }
+      setOrderStatus('due');
+    }
+  };
+
+  const handlePaidAmountChange = (val: string) => {
+    setPaidAmount(val);
+    if (val.trim() === '') {
+      if (effectiveBillTotal > 0) {
+        setDueAmount(String(effectiveBillTotal));
+        setOrderStatus('due');
+      } else {
+        setDueAmount('');
+      }
+      return;
+    }
+    const parsedPaid = Number(val);
+    if (Number.isNaN(parsedPaid) || parsedPaid < 0) return;
+    if (effectiveBillTotal > 0) {
+      const clampedPaid = Math.min(effectiveBillTotal, Math.round(parsedPaid * 100) / 100);
+      const nextDue = Math.max(0, Math.round((effectiveBillTotal - clampedPaid) * 100) / 100);
+      setDueAmount(String(nextDue));
+      setOrderStatus(nextDue <= 0.001 ? 'received' : 'due');
+    }
+  };
+
+  const handleDueAmountChange = (val: string) => {
+    setDueAmount(val);
+    if (val.trim() === '') {
+      if (effectiveBillTotal > 0) {
+        setPaidAmount(String(effectiveBillTotal));
+        setOrderStatus('received');
+      } else {
+        setPaidAmount('');
+      }
+      return;
+    }
+    const parsedDue = Number(val);
+    if (Number.isNaN(parsedDue) || parsedDue < 0) return;
+    if (effectiveBillTotal > 0) {
+      const clampedDue = Math.min(effectiveBillTotal, Math.round(parsedDue * 100) / 100);
+      const nextPaid = Math.max(0, Math.round((effectiveBillTotal - clampedDue) * 100) / 100);
+      setPaidAmount(String(nextPaid));
+      setOrderStatus(clampedDue <= 0.001 ? 'received' : 'due');
+    } else if (parsedDue > 0) {
+      setOrderStatus('due');
+    }
+  };
 
   const handleInventoryPick = (productId: string) => {
     if (!productId) return;
@@ -165,10 +333,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       picked.currency,
       settings?.usdToBdtRate || 120
     );
-    setUnitPrice(String(Math.round(priceInBdt * 100) / 100));
+    const nextPriceStr = String(Math.round(priceInBdt * 100) / 100);
+    setUnitPrice(nextPriceStr);
+    const nextQtyStr = !quantity || Number(quantity) <= 0 ? '1' : quantity;
     if (!quantity || Number(quantity) <= 0) {
       setQuantity('1');
     }
+    syncPaymentForOrderTotal(
+      computeTotalFromInputs(nextQtyStr, nextPriceStr, deliveryCharge),
+      orderStatus,
+      paidAmount
+    );
   };
 
   const saveCustomerRecord = async (sendToPathao: boolean) => {
@@ -194,6 +369,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       quantity: quantity === '' ? 1 : quantity,
       unitPrice: unitPrice === '' ? 0 : unitPrice,
       deliveryCharge: deliveryCharge === '' ? 0 : deliveryCharge,
+      paidAmount: paidAmount === '' ? 0 : paidAmount,
+      dueAmount: dueAmount === '' ? 0 : dueAmount,
+      bookedDate: orderStatus === 'booked' ? bookedDate || getTodayDhakaDate() : bookedDate,
       orderDetails,
       orderStatus,
       notes,
@@ -245,6 +423,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           quantity: parsed.data.quantity,
           unitPrice: parsed.data.unitPrice,
           deliveryCharge: parsed.data.deliveryCharge,
+          paidAmount: parsed.data.paidAmount,
+          dueAmount: parsed.data.dueAmount,
+          bookedDate: parsed.data.bookedDate,
           orderDetails: parsed.data.orderDetails,
           orderStatus: parsed.data.orderStatus,
           notes: parsed.data.notes,
@@ -268,6 +449,16 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     e.preventDefault();
     await saveCustomerRecord(false);
   };
+
+  const previewPaid = Math.max(0, Number(paidAmount) || 0);
+  const previewDue = Math.max(0, Number(dueAmount) || 0);
+  const isFullPaidSelected =
+    orderStatus === 'received' ||
+    (effectiveBillTotal > 0 && previewDue <= 0.001 && previewPaid > 0.001);
+  const isFullDueSelected =
+    orderStatus === 'due' && previewPaid <= 0.001 && (previewDue > 0 || effectiveBillTotal > 0);
+  const isPartialSelected =
+    previewDue > 0.001 && previewPaid > 0.001;
 
   return (
     <Modal
@@ -496,7 +687,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               min="0"
               step="1"
               value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
+              onChange={(e) => handleQuantityChange(e.target.value)}
               placeholder="1"
               className="font-mono"
             />
@@ -506,7 +697,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               min="0"
               step="0.01"
               value={unitPrice}
-              onChange={(e) => setUnitPrice(e.target.value)}
+              onChange={(e) => handleUnitPriceChange(e.target.value)}
               placeholder="e.g. 1000"
               className="font-mono"
             />
@@ -519,7 +710,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               min="0"
               step="1"
               value={deliveryCharge}
-              onChange={(e) => setDeliveryCharge(e.target.value)}
+              onChange={(e) => handleDeliveryChargeChange(e.target.value)}
               placeholder="e.g. 70 (Inside Dhaka) or 130 (Outside Dhaka)"
               className="font-mono"
             />
@@ -533,7 +724,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   <button
                     key={fee}
                     type="button"
-                    onClick={() => setDeliveryCharge(String(fee))}
+                    onClick={() => handleDeliveryChargeChange(String(fee))}
                     className={`px-2.5 py-1 min-h-[34px] sm:min-h-0 text-[11px] font-mono font-medium rounded-md border transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
@@ -544,6 +735,82 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Paid Tk & Due Tk Payment Details */}
+          <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-zinc-200">
+                {t.customers.paymentDetailsTitle}
+              </span>
+              {effectiveBillTotal > 0 && (
+                <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+                  {t.customers.orderTotalLabel}:{' '}
+                  <strong className="text-zinc-100">
+                    {formatMoney(effectiveBillTotal, 'BDT')}
+                  </strong>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => handleQuickPaymentPreset('full_paid')}
+                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  isFullPaidSelected
+                    ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
+                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                }`}
+              >
+                {t.customers.fullPaidBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPaymentPreset('partial')}
+                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  isPartialSelected
+                    ? 'bg-amber-500/15 border-amber-500 text-amber-300'
+                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                }`}
+              >
+                {t.customers.partialPaidBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickPaymentPreset('full_due')}
+                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                  isFullDueSelected
+                    ? 'bg-red-500/15 border-red-500 text-red-400'
+                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                }`}
+              >
+                {t.customers.fullDueBtn}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label={t.customers.paidTkLabel}
+                type="number"
+                min="0"
+                step="0.01"
+                value={paidAmount}
+                onChange={(e) => handlePaidAmountChange(e.target.value)}
+                placeholder="0"
+                className="font-mono"
+              />
+              <Input
+                label={t.customers.dueTkLabel}
+                type="number"
+                min="0"
+                step="0.01"
+                value={dueAmount}
+                onChange={(e) => handleDueAmountChange(e.target.value)}
+                placeholder="0"
+                className="font-mono"
+              />
             </div>
           </div>
 
@@ -566,14 +833,29 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             <Select
               label={t.customers.orderStatusLabel}
               value={orderStatus}
-              onChange={(e) => setOrderStatus(e.target.value as CustomerOrderStatus)}
+              onChange={(e) => handleOrderStatusChange(e.target.value as CustomerOrderStatus)}
             >
               <option value="pending">{t.customers.statusPending}</option>
+              <option value="booked">{t.customers.statusBooked}</option>
               <option value="received">{t.customers.statusReceived}</option>
+              <option value="due">{t.customers.statusDue}</option>
               <option value="rejected">{t.customers.statusRejected}</option>
               <option value="no_call">{t.customers.statusNoCall}</option>
             </Select>
           </div>
+
+          {orderStatus === 'booked' && (
+            <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
+              <Input
+                label={t.customers.bookedDateLabel}
+                type="date"
+                required
+                value={bookedDate || getTodayDhakaDate()}
+                onChange={(e) => setBookedDate(e.target.value)}
+                className="font-mono"
+              />
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-zinc-300">

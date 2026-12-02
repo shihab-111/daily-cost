@@ -178,7 +178,19 @@ export interface BusinessDataAdapter {
   updateCustomerOrderStatus(
     user: User,
     customer: Customer,
-    orderStatus: CustomerOrderStatus
+    orderStatus: CustomerOrderStatus,
+    bookedDate?: string
+  ): Promise<void>;
+  updateCustomerBookedDate(
+    user: User,
+    customer: Customer,
+    bookedDate: string
+  ): Promise<void>;
+  updateCustomerPayment(
+    user: User,
+    customer: Customer,
+    nextPaidAmount: number,
+    nextDueAmount?: number
   ): Promise<void>;
   deleteCustomer(user: User, customer: Customer): Promise<void>;
   subscribeBusinessPartners(
@@ -312,6 +324,8 @@ class FirestoreBusinessAdapter implements BusinessDataAdapter {
   saveCustomer = customerService.saveCustomer;
   incrementCustomerOrderMetrics = customerService.incrementCustomerOrderMetrics;
   updateCustomerOrderStatus = customerService.updateCustomerOrderStatus;
+  updateCustomerBookedDate = customerService.updateCustomerBookedDate;
+  updateCustomerPayment = customerService.updateCustomerPayment;
   deleteCustomer = customerService.deleteCustomer;
   subscribeBusinessPartners = partnerService.subscribeBusinessPartners;
   saveBusinessPartner = partnerService.saveBusinessPartner;

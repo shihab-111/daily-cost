@@ -38,6 +38,15 @@ export const PartnersPage: React.FC = () => {
   const [editingPartner, setEditingPartner] = useState<BusinessPartner | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [settlingId, setSettlingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setConfirmDeleteId(null);
+    setEditingPartner(null);
+    setModalOpen(false);
+    setActionError(null);
+  }, [activeBusiness?.id]);
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
   const usdRate = settings?.usdToBdtRate || 120;
@@ -80,6 +89,7 @@ export const PartnersPage: React.FC = () => {
 
   const handleClearDue = async (partner: BusinessPartner) => {
     if (!user || partner.dueAmount <= 0) return;
+    setActionError(null);
     setSettlingId(partner.id);
     try {
       await dbService.saveBusinessPartner(
@@ -96,8 +106,24 @@ export const PartnersPage: React.FC = () => {
         partner,
         partner.businessId
       );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to clear partner due.');
     } finally {
       setSettlingId(null);
+    }
+  };
+
+  const handleDeletePartner = async (partner: BusinessPartner) => {
+    if (!user) return;
+    setActionError(null);
+    setDeletingId(partner.id);
+    try {
+      await dbService.deleteBusinessPartner(user, partner);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete partner.');
+    } finally {
+      setDeletingId((prev) => (prev === partner.id ? null : prev));
     }
   };
 
@@ -132,6 +158,18 @@ export const PartnersPage: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            >
+              {t.common.close}
+            </button>
+          </div>
+        )}
         {/* Partner Metrics */}
         <section
           className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
@@ -331,11 +369,9 @@ export const PartnersPage: React.FC = () => {
                           <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                             <button
                               type="button"
-                              onClick={async () => {
-                                if (user) await dbService.deleteBusinessPartner(user, p);
-                                setConfirmDeleteId(null);
-                              }}
-                              className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                              disabled={deletingId === p.id}
+                              onClick={() => void handleDeletePartner(p)}
+                              className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                             >
                               {t.common.delete}
                             </button>
@@ -443,11 +479,9 @@ export const PartnersPage: React.FC = () => {
                                 <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                                   <button
                                     type="button"
-                                    onClick={async () => {
-                                      if (user) await dbService.deleteBusinessPartner(user, p);
-                                      setConfirmDeleteId(null);
-                                    }}
-                                    className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                                    disabled={deletingId === p.id}
+                                    onClick={() => void handleDeletePartner(p)}
+                                    className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                                   >
                                     {t.common.delete}
                                   </button>

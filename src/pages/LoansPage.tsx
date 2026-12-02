@@ -53,6 +53,7 @@ export const LoansPage: React.FC = () => {
   const [repayLoanId, setRepayLoanId] = useState<string | null>(null);
   const [repayAmount, setRepayAmount] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const businessName = settings?.businessName || 'EkTally';
   const usdRate = settings?.usdToBdtRate || 120;
@@ -176,6 +177,7 @@ export const LoansPage: React.FC = () => {
 
   const handleMarkSettled = async (loan: PersonalLoan) => {
     if (!user) return;
+    setActionError(null);
     setUpdatingId(loan.id);
     try {
       await dbService.savePersonalLoan(
@@ -194,6 +196,8 @@ export const LoansPage: React.FC = () => {
         loan
       );
       setRepayLoanId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to mark loan as settled.');
     } finally {
       setUpdatingId(null);
     }
@@ -204,6 +208,7 @@ export const LoansPage: React.FC = () => {
     const addAmt = Number(repayAmount);
     if (Number.isNaN(addAmt) || addAmt <= 0) return;
     const nextPaid = Math.min(loan.amount, Math.round(((loan.paidAmount || 0) + addAmt) * 100) / 100);
+    setActionError(null);
     setUpdatingId(loan.id);
     try {
       await dbService.savePersonalLoan(
@@ -223,8 +228,24 @@ export const LoansPage: React.FC = () => {
       );
       setRepayLoanId(null);
       setRepayAmount('');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to record repayment.');
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleDeleteLoan = async (loan: PersonalLoan) => {
+    if (!user) return;
+    setActionError(null);
+    setUpdatingId(loan.id);
+    try {
+      await dbService.deletePersonalLoan(user, loan);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to delete loan.');
+    } finally {
+      setUpdatingId((prev) => (prev === loan.id ? null : prev));
     }
   };
 
@@ -262,6 +283,19 @@ export const LoansPage: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        {actionError && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
+            >
+              {t.common.close}
+            </button>
+          </div>
+        )}
+
         {/* Personal Loan KPI Cards */}
         <section
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
@@ -616,17 +650,23 @@ export const LoansPage: React.FC = () => {
                           <Edit3 className="w-4 h-4" />
                         </button>
                         {confirmDeleteId === l.id ? (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              if (!user) return;
-                              await dbService.deletePersonalLoan(user, l);
-                              setConfirmDeleteId(null);
-                            }}
-                            className="px-2.5 min-h-[38px] text-xs font-medium text-red-400 bg-red-500/10 rounded-md cursor-pointer"
-                          >
-                            {t.common.delete}
-                          </button>
+                          <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[38px]">
+                            <button
+                              type="button"
+                              disabled={updatingId === l.id}
+                              onClick={() => void handleDeleteLoan(l)}
+                              className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                            >
+                              {t.common.delete}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                            >
+                              {t.common.no}
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"
@@ -794,17 +834,23 @@ export const LoansPage: React.FC = () => {
                                   <Edit3 className="w-4 h-4" />
                                 </button>
                                 {confirmDeleteId === l.id ? (
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      if (!user) return;
-                                      await dbService.deletePersonalLoan(user, l);
-                                      setConfirmDeleteId(null);
-                                    }}
-                                    className="px-2 py-1 text-xs font-medium text-red-400 bg-red-500/10 rounded cursor-pointer"
-                                  >
-                                    {t.common.delete}
-                                  </button>
+                                  <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
+                                    <button
+                                      type="button"
+                                      disabled={updatingId === l.id}
+                                      onClick={() => void handleDeleteLoan(l)}
+                                      className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                                    >
+                                      {t.common.delete}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                                    >
+                                      {t.common.no}
+                                    </button>
+                                  </div>
                                 ) : (
                                   <button
                                     type="button"

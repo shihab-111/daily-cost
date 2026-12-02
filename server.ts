@@ -8,7 +8,11 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT || 3000);
+const rawPort = process.env.PORT?.trim();
+const isSocketPipe = Boolean(rawPort && Number.isNaN(Number(rawPort)));
+const PORT: number | string = rawPort ? (isSocketPipe ? rawPort : Number(rawPort)) : 3000;
+const isProduction =
+  process.env.NODE_ENV === 'production' || path.basename(__filename) === 'server.js';
 const DEFAULT_PATHAO_BASE_URL = (
   process.env.PATHAO_BASE_URL || 'https://api-hermes.pathao.com'
 ).replace(/\/+$/, '');
@@ -483,7 +487,7 @@ async function startServer() {
 
   const server = http.createServer(app);
 
-  if (process.env.NODE_ENV === 'production') {
+  if (isProduction) {
     const distDir = path.resolve(__dirname, 'dist');
     const assetsDir = path.join(distDir, 'assets');
     if (fs.existsSync(assetsDir)) {
@@ -536,9 +540,15 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on http://0.0.0.0:${PORT}`);
-  });
+  if (typeof PORT === 'string') {
+    server.listen(PORT, () => {
+      console.log(`Server running on socket ${PORT}`);
+    });
+  } else {
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log(`Server running on http://0.0.0.0:${PORT}`);
+    });
+  }
 
   const shutdown = () => {
     server.close(() => {

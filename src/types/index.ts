@@ -162,7 +162,13 @@ export type CustomerNumberOption =
   | 'Rocket'
   | 'Alternate';
 
-export type CustomerOrderStatus = 'pending' | 'received' | 'rejected' | 'no_call';
+export type CustomerOrderStatus =
+  | 'pending'
+  | 'booked'
+  | 'received'
+  | 'due'
+  | 'rejected'
+  | 'no_call';
 
 export interface Customer {
   id: string;
@@ -170,6 +176,7 @@ export interface Customer {
   businessId?: string;
   serialNumber?: number;
   orderDate?: string;
+  bookedDate?: string;
   name: string;
   phone: string;
   numberOption?: CustomerNumberOption;
@@ -187,6 +194,8 @@ export interface Customer {
   quantity?: number;
   unitPrice?: number;
   deliveryCharge?: number;
+  paidAmount?: number;
+  dueAmount?: number;
   orderDetails?: string;
   orderStatus?: CustomerOrderStatus;
   notes: string;
@@ -401,15 +410,6 @@ export interface UserDirectoryEntry {
   lastLoginAt?: Timestamp;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
-}
-
-export interface AdminUser {
-  id: string;
-  userId: string;
-  email: string;
-  role: 'admin';
-  addedBy: string;
-  createdAt?: Timestamp;
 }
 
 export interface UserProfileData {

@@ -193,7 +193,7 @@ export const CUSTOMER_NUMBER_OPTIONS = [
 
 export const PRODUCT_SIZE_PRESETS = ['S', 'M', 'L', 'XL', 'XXL', 'Free Size'] as const;
 
-export const BD_CARRIER_PHONE_REGEX = /^(?:\+?88)?01[3-9]\d{8}$/;
+const BD_CARRIER_PHONE_REGEX = /^(?:\+?88)?01[3-9]\d{8}$/;
 
 export function normalizeBdPhone(raw: string): string {
   const compact = raw.replace(/[\s\-()]/g, '');
@@ -669,9 +669,101 @@ export function exportPathaoBulkCsv(parcels: PathaoParcel[]) {
   );
 }
 
+export function formatCustomerOrderStatusLabel(
+  status?: Customer['orderStatus']
+): string {
+  switch (status) {
+    case 'booked':
+      return 'Booked';
+    case 'received':
+      return 'Paid';
+    case 'due':
+      return 'Due';
+    case 'rejected':
+      return 'Rejected / Not Received';
+    case 'no_call':
+      return 'Not Received Call';
+    default:
+      return 'Pending';
+  }
+}
+
+export function resolveCustomerPayment(
+  customer: Pick<
+    Customer,
+    | 'quantity'
+    | 'unitPrice'
+    | 'deliveryCharge'
+    | 'totalSpent'
+    | 'paidAmount'
+    | 'dueAmount'
+    | 'orderStatus'
+  >
+): {
+  billTotal: number;
+  paidAmount: number;
+  dueAmount: number;
+  isFullPaid: boolean;
+  hasDue: boolean;
+} {
+  const qty = Math.max(0, Number(customer.quantity) || 0);
+  const unitPrice = Math.max(0, Number(customer.unitPrice) || 0);
+  const deliveryCharge = Math.max(0, Number(customer.deliveryCharge) || 0);
+  const currentOrderTotal = Math.round((qty * unitPrice + deliveryCharge) * 100) / 100;
+  const spentTotal = Math.max(0, Math.round((Number(customer.totalSpent) || 0) * 100) / 100);
+  const baseTotal = currentOrderTotal > 0 ? currentOrderTotal : spentTotal;
+
+  const hasExplicitPaid =
+    customer.paidAmount !== undefined && !Number.isNaN(Number(customer.paidAmount));
+  const hasExplicitDue =
+    customer.dueAmount !== undefined && !Number.isNaN(Number(customer.dueAmount));
+
+  let paidAmount = 0;
+  let dueAmount = 0;
+
+  if (hasExplicitPaid || hasExplicitDue) {
+    paidAmount = hasExplicitPaid
+      ? Math.max(0, Math.round(Number(customer.paidAmount) * 100) / 100)
+      : 0;
+    dueAmount = hasExplicitDue
+      ? Math.max(0, Math.round(Number(customer.dueAmount) * 100) / 100)
+      : Math.max(0, Math.round((baseTotal - paidAmount) * 100) / 100);
+
+    // If an older or dropdown-updated record has status 'received' / 'due' with both 0, derive from baseTotal
+    if (paidAmount === 0 && dueAmount === 0 && baseTotal > 0) {
+      if (customer.orderStatus === 'received') {
+        paidAmount = baseTotal;
+      } else if (customer.orderStatus === 'due') {
+        dueAmount = baseTotal;
+      }
+    }
+  } else if (customer.orderStatus === 'received') {
+    paidAmount = baseTotal;
+    dueAmount = 0;
+  } else if (customer.orderStatus === 'due') {
+    paidAmount = 0;
+    dueAmount = baseTotal;
+  }
+
+  const billTotal = Math.max(baseTotal, Math.round((paidAmount + dueAmount) * 100) / 100);
+  const hasDue = dueAmount > 0.001;
+  const isFullPaid =
+    !hasDue && (paidAmount > 0.001 || (customer.orderStatus === 'received' && billTotal === 0));
+
+  return {
+    billTotal,
+    paidAmount,
+    dueAmount,
+    isFullPaid,
+    hasDue,
+  };
+}
+
 const CUSTOMER_ORDERS_CSV_HEADERS = [
   'SerialNumber',
   'OrderDate',
+  'OrderStatus',
+  'BookedDate',
   'ItemType',
   'StoreName',
   'MerchantOrderId',
@@ -683,6 +775,8 @@ const CUSTOMER_ORDERS_CSV_HEADERS = [
   'RecipientArea',
   'DeliveryCharge',
   'AmountToCollect(*)',
+  'PaidTk',
+  'DueTk',
   'TotalSpent',
   'ItemQuantity',
   'ItemWeight',
@@ -697,6 +791,8 @@ export function exportCustomersOrdersCsv(
 ) {
   let totalDeliveryChargeSum = 0;
   let totalAmountToCollectSum = 0;
+  let totalPaidTkSum = 0;
+  let totalDueTkSum = 0;
   let totalSpentSum = 0;
   let totalQuantitySum = 0;
 
@@ -705,6 +801,7 @@ export function exportCustomersOrdersCsv(
       serialById[c.id] ||
       (c.serialNumber && c.serialNumber > 0 ? c.serialNumber : idx + 1);
     const orderDate = c.orderDate?.trim() || c.lastOrderDate?.trim() || '';
+    const bookedDate = c.bookedDate?.trim() || '';
     const qty = Math.max(1, Math.round(Number(c.quantity) || 1));
     const unitPrice = Math.max(0, Number(c.unitPrice) || 0);
     const deliveryCharge = Math.max(0, Number(c.deliveryCharge) || 0);
@@ -715,9 +812,12 @@ export function exportCustomersOrdersCsv(
     const customerTotalSpent = Math.round(
       (Number(c.totalSpent) > 0 ? Number(c.totalSpent) : amountToCollect) * 100
     ) / 100;
+    const payment = resolveCustomerPayment(c);
 
     totalDeliveryChargeSum += Math.round(deliveryCharge);
     totalAmountToCollectSum += amountToCollect;
+    totalPaidTkSum += payment.paidAmount;
+    totalDueTkSum += payment.dueAmount;
     totalSpentSum += customerTotalSpent;
     totalQuantitySum += qty;
 
@@ -733,6 +833,8 @@ export function exportCustomersOrdersCsv(
     return [
       serialNumber,
       orderDate,
+      formatCustomerOrderStatusLabel(c.orderStatus),
+      bookedDate,
       c.itemType === 'document' ? 'document' : 'parcel',
       c.storeName?.trim() || parcel?.storeName || '',
       c.merchantOrderId?.trim() || parcel?.merchantOrderId || '',
@@ -744,6 +846,8 @@ export function exportCustomersOrdersCsv(
       c.area?.trim() || '',
       Math.round(deliveryCharge),
       amountToCollect,
+      Math.round(payment.paidAmount * 100) / 100,
+      Math.round(payment.dueAmount * 100) / 100,
       customerTotalSpent,
       qty,
       c.itemWeight && c.itemWeight > 0 ? c.itemWeight : 0.5,
@@ -759,6 +863,8 @@ export function exportCustomersOrdersCsv(
       '',
       '',
       '',
+      '',
+      '',
       'TOTAL SPENT SUM',
       '',
       '',
@@ -767,6 +873,8 @@ export function exportCustomersOrdersCsv(
       '',
       Math.round(totalDeliveryChargeSum),
       Math.round(totalAmountToCollectSum),
+      Math.round(totalPaidTkSum * 100) / 100,
+      Math.round(totalDueTkSum * 100) / 100,
       Math.round(totalSpentSum * 100) / 100,
       totalQuantitySum,
       '',

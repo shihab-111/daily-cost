@@ -146,8 +146,17 @@ export const customerSchema = z.object({
   quantity: z.coerce.number().min(0, 'Quantity cannot be negative.').max(99999).default(1),
   unitPrice: z.coerce.number().min(0, 'Tk per product cannot be negative.').max(999999999).default(0),
   deliveryCharge: z.coerce.number().min(0, 'Delivery charge cannot be negative.').max(999999999).default(0),
+  paidAmount: z.coerce.number().min(0, 'Paid Tk cannot be negative.').max(999999999).default(0),
+  dueAmount: z.coerce.number().min(0, 'Due Tk cannot be negative.').max(999999999).default(0),
+  bookedDate: z
+    .string()
+    .trim()
+    .refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Use YYYY-MM-DD booked date format.')
+    .default(''),
   orderDetails: z.string().trim().max(500).default(''),
-  orderStatus: z.enum(['pending', 'received', 'rejected', 'no_call']).default('pending'),
+  orderStatus: z
+    .enum(['pending', 'booked', 'received', 'due', 'rejected', 'no_call'])
+    .default('pending'),
   notes: z.string().trim().max(1000).default(''),
 });
 
@@ -272,7 +281,7 @@ export const pathaoParcelSchema = z.object({
   specialInstruction: z.string().trim().max(300).default(''),
 });
 
-export const receiptLineItemSchema = z.object({
+const receiptLineItemSchema = z.object({
   name: z.string().trim().min(1, 'Item name is required.').max(160),
   sku: z.string().trim().max(60).default(''),
   qty: z.coerce.number().min(1, 'Quantity must be at least 1.').max(99999),
@@ -374,8 +383,6 @@ export const changePasswordSchema = z
     path: ['newPassword'],
   });
 
-export type LoginFormValues = z.infer<typeof loginSchema>;
-export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;
 export type ProductFormValues = z.infer<typeof productSchema>;
 export type CustomerFormValues = z.infer<typeof customerSchema>;
@@ -385,5 +392,3 @@ export type PathaoParcelFormValues = z.infer<typeof pathaoParcelSchema>;
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
 export type ReceiptTemplateFormValues = z.infer<typeof receiptTemplateSchema>;
 export type CustomerReceiptFormValues = z.infer<typeof customerReceiptSchema>;
-export type UserProfileFormValues = z.infer<typeof userProfileSchema>;
-export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

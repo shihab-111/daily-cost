@@ -277,13 +277,32 @@ export interface TranslationStrings {
     orderStatusLabel: string;
     filterAllOrders: string;
     statusPending: string;
+    statusBooked: string;
+    bookedDateLabel: string;
     statusReceived: string;
+    statusDue: string;
     statusRejected: string;
     statusNoCall: string;
     serialNoCol: string;
     serialNoLabel: string;
     orderDateCol: string;
     orderDateLabel: string;
+    totalPaidTk: string;
+    totalDueTk: string;
+    paymentDetailsTitle: string;
+    paidTkLabel: string;
+    dueTkLabel: string;
+    fullPaidBadge: string;
+    partialDueBadge: string;
+    duePendingBadge: string;
+    fullPaidBtn: string;
+    partialPaidBtn: string;
+    fullDueBtn: string;
+    paymentCol: string;
+    payDueBtn: string;
+    markPaidBtn: string;
+    addPaidPlaceholder: string;
+    applyPayBtn: string;
   };
   partners: {
     pageTitle: string;
@@ -674,12 +693,12 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       highlight2Title: 'BD Ready',
       highlight2Desc: 'BDT ৳, bKash, Nagad, Rocket & A4/80mm receipts',
       highlight3Title: 'UID Isolated',
-      highlight3Desc: 'Scoped strictly to your verified account',
+      highlight3Desc: 'Scoped strictly to your private account',
       workspaceTag: 'EkTally Workspace',
       signInTitle: 'Sign In to Your Ledger',
       registerTitle: 'Create Private Workspace',
       authSubtitle:
-        'Your receipts, inventory, customers, and personal budgets remain strictly private to your verified account.',
+        'Your receipts, inventory, customers, and personal budgets remain strictly private to your account.',
       preparingWorkspace: 'Preparing your isolated workspace...',
       checkingSession: 'Checking session...',
       connectingDb: 'Connecting to secured database',
@@ -893,13 +912,32 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       orderStatusLabel: 'Order Category / Status',
       filterAllOrders: 'All Orders',
       statusPending: 'Pending',
-      statusReceived: 'Order Received',
+      statusBooked: 'Booked',
+      bookedDateLabel: 'Booked Date',
+      statusReceived: 'Paid',
+      statusDue: 'Due',
       statusRejected: 'Rejected / Not Received',
       statusNoCall: 'Not Received Call',
       serialNoCol: 'SL',
       serialNoLabel: 'Serial No. (#) *',
       orderDateCol: 'Order Date',
       orderDateLabel: 'Order Date *',
+      totalPaidTk: 'Total Paid Tk',
+      totalDueTk: 'Total Due Tk',
+      paymentDetailsTitle: 'Payment Details (Paid Tk & Due Tk)',
+      paidTkLabel: 'Paid Tk (৳)',
+      dueTkLabel: 'Due Tk (৳)',
+      fullPaidBadge: 'Full Paid',
+      partialDueBadge: 'Partial Paid',
+      duePendingBadge: 'Due',
+      fullPaidBtn: 'Full Paid',
+      partialPaidBtn: 'Partial / Due',
+      fullDueBtn: 'Full Due',
+      paymentCol: 'Paid / Due Tk',
+      payDueBtn: 'Pay Due',
+      markPaidBtn: 'Mark Paid',
+      addPaidPlaceholder: 'Add Tk',
+      applyPayBtn: 'Apply',
     },
     partners: {
       pageTitle: 'Business Partners & Investment',
@@ -1148,10 +1186,10 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       displayNameLabel: 'Full Name *',
       displayNamePlaceholder: 'e.g., Tanvir Ahmed',
       emailLabel: 'Account Email',
-      emailReadOnlyHint: 'Verified sign-in email cannot be edited directly.',
+      emailReadOnlyHint: 'Your login email address cannot be edited directly.',
       saveProfile: 'Save Profile',
       profileSaved: 'Profile photo and name updated successfully.',
-      verifiedBadge: 'Email Verified',
+      verifiedBadge: 'Active Account',
       roleAdmin: 'Administrator',
       roleOwner: 'Workspace Owner',
       passwordSectionTitle: 'Change Password',
@@ -1226,7 +1264,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     },
     authErrors: {
       initFailed: 'Unable to initialize your private workspace.',
-      permissionDenied: 'Permission denied by database rules. Verify your email or try signing in again.',
+      permissionDenied: 'Permission denied by database rules. Please try signing out and signing in again.',
       operationNotAllowed: 'Email/Password sign-in is not enabled in Firebase Authentication.',
       emailInUse: 'An account with this email already exists. Try signing in instead.',
       invalidEmail: 'Enter a valid email address.',
@@ -1303,7 +1341,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       highlight2Title: 'বাংলাদেশ উপযোগী',
       highlight2Desc: 'BDT ৳, বিকাশ, নগদ, রকেট ও A4/80mm রসিদ',
       highlight3Title: 'সম্পূর্ণ সুরক্ষিত',
-      highlight3Desc: 'শুধুমাত্র আপনার ভেরিফায়েড অ্যাকাউন্টে সীমাবদ্ধ',
+      highlight3Desc: 'শুধুমাত্র আপনার নিজস্ব অ্যাকাউন্টে সীমাবদ্ধ',
       workspaceTag: 'EkTally ওয়ার্কস্পেস',
       signInTitle: 'আপনার হিসাবে সাইন ইন করুন',
       registerTitle: 'প্রাইভেট ওয়ার্কস্পেস তৈরি করুন',
@@ -1521,13 +1559,32 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       orderStatusLabel: 'অর্ডারের অবস্থা / ক্যাটাগরি',
       filterAllOrders: 'সব অর্ডার',
       statusPending: 'অপেক্ষমাণ',
-      statusReceived: 'অর্ডার রিসিভড',
+      statusBooked: 'বুকড (Booked)',
+      bookedDateLabel: 'বুকিং তারিখ',
+      statusReceived: 'পেইড (পরিশোধিত)',
+      statusDue: 'বকেয়া (Due)',
       statusRejected: 'রিজেক্টেড / রিসিভ করেনি',
       statusNoCall: 'কল রিসিভ করেনি',
       serialNoCol: 'ক্রমিক',
       serialNoLabel: 'ক্রমিক নম্বর (SL #) *',
       orderDateCol: 'অর্ডারের তারিখ',
       orderDateLabel: 'অর্ডারের তারিখ *',
+      totalPaidTk: 'মোট পরিশোধিত টাকা',
+      totalDueTk: 'মোট বকেয়া টাকা',
+      paymentDetailsTitle: 'পেমেন্ট বিবরণ (Paid টাকা ও Due টাকা)',
+      paidTkLabel: 'জমা / পরিশোধিত (৳)',
+      dueTkLabel: 'বকেয়া টাকা (৳)',
+      fullPaidBadge: 'সম্পূর্ণ পেইড',
+      partialDueBadge: 'আংশিক পেইড',
+      duePendingBadge: 'বকেয়া',
+      fullPaidBtn: 'সম্পূর্ণ পেইড',
+      partialPaidBtn: 'আংশিক / বকেয়া',
+      fullDueBtn: 'সম্পূর্ণ বকেয়া',
+      paymentCol: 'পেইড / বকেয়া',
+      payDueBtn: 'বকেয়া দিন',
+      markPaidBtn: 'পেইড করুন',
+      addPaidPlaceholder: 'জমা টাকা',
+      applyPayBtn: 'জমা করুন',
     },
     partners: {
       pageTitle: 'বিজনেস পার্টনার ও বিনিয়োগ',
@@ -1776,10 +1833,10 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       displayNameLabel: 'আপনার নাম *',
       displayNamePlaceholder: 'যেমন: তানভীর আহমেদ',
       emailLabel: 'অ্যাকাউন্ট ইমেইল',
-      emailReadOnlyHint: 'ভেরিফায়েড সাইন-ইন ইমেইল এখান থেকে পরিবর্তন করা যায় না।',
+      emailReadOnlyHint: 'লগইন ইমেইল ঠিকানা এখান থেকে পরিবর্তন করা যায় না।',
       saveProfile: 'প্রোফাইল সংরক্ষণ করুন',
       profileSaved: 'আপনার প্রোফাইল ছবি ও নাম সফলভাবে সংরক্ষণ হয়েছে।',
-      verifiedBadge: 'ইমেইল ভেরিফায়েড',
+      verifiedBadge: 'সক্রিয় অ্যাকাউন্ট',
       roleAdmin: 'অ্যাডমিনিস্ট্রেটর',
       roleOwner: 'ওয়ার্কস্পেস মালিক',
       passwordSectionTitle: 'পাসওয়ার্ড পরিবর্তন',
@@ -1854,7 +1911,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     },
     authErrors: {
       initFailed: 'আপনার প্রাইভেট ওয়ার্কস্পেস চালু করা যায়নি।',
-      permissionDenied: 'ডেটাবেজ নিরাপত্তার কারণে অনুমতি পাওয়া যায়নি। আপনার ইমেইল ভেরিফাই করুন বা পুনরায় সাইন ইন করুন।',
+      permissionDenied: 'ডেটাবেজ নিরাপত্তার কারণে অনুমতি পাওয়া যায়নি। অনুগ্রহ করে আবার সাইন ইন করুন।',
       operationNotAllowed: 'Firebase Authentication-এ Email/Password সাইন-ইন চালু করা নেই।',
       emailInUse: 'এই ইমেইল দিয়ে ইতোমধ্যেই একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে সাইন ইন করুন।',
       invalidEmail: 'সঠিক ইমেইল ঠিকানা লিখুন।',

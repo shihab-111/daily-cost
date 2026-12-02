@@ -40,8 +40,8 @@ export function clearSessionLoginMarker(uid?: string): void {
 }
 
 export async function checkIsAdmin(user: User): Promise<boolean> {
-  if (!user || !user.emailVerified) return false;
-  if (isBootstrappedAdminEmail(user.email)) return true;
+  if (!user) return false;
+  if (isBootstrappedAdminEmail(user.email) && user.emailVerified) return true;
 
   const path = `admins/${user.uid}`;
   try {
@@ -67,103 +67,117 @@ async function resolveTokenEmail(user: User): Promise<string> {
   return (user.email || '').trim();
 }
 
+const inFlightLoginRecords = new Map<string, Promise<void>>();
+
 export async function recordUserLogin(
   user: User,
   defaults?: { businessName?: string; ownerName?: string }
 ): Promise<void> {
-  if (!user || !user.emailVerified) return;
+  if (!user) return;
 
-  let shouldRecord = true;
-  let forceIncrement = false;
-  try {
-    forceIncrement = window.sessionStorage.getItem(FORCE_NEXT_LOGIN_KEY) === '1';
-    if (forceIncrement) {
-      window.sessionStorage.removeItem(FORCE_NEXT_LOGIN_KEY);
-    } else if (window.sessionStorage.getItem(`${SESSION_LOGIN_PREFIX}${user.uid}`) === '1') {
-      shouldRecord = false;
-    }
-  } catch {
-    // default to recording when storage unavailable
+  const active = inFlightLoginRecords.get(user.uid);
+  if (active) {
+    return active;
   }
 
-  if (!shouldRecord) return;
-
-  const path = `userDirectory/${user.uid}`;
-  const dirRef = doc(db, 'userDirectory', user.uid);
-  const email = await resolveTokenEmail(user);
-  if (!email) return;
-
-  let existingSnap;
-  try {
-    existingSnap = await getDoc(dirRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
-    return;
-  }
-
-  let resolvedBusinessName = defaults?.businessName?.trim() || '';
-  let resolvedOwnerName = defaults?.ownerName?.trim() || user.displayName?.trim() || '';
-
-  if (!resolvedBusinessName || !resolvedOwnerName) {
+  const task = (async () => {
+    let shouldRecord = true;
+    let forceIncrement = false;
     try {
-      const settingsSnap = await getDoc(doc(db, 'settings', user.uid));
-      if (settingsSnap.exists()) {
-        const sData = settingsSnap.data() as Partial<UserSettings>;
-        if (!resolvedBusinessName && sData.businessName?.trim()) {
-          resolvedBusinessName = sData.businessName.trim();
-        }
-        if (!resolvedOwnerName && sData.ownerName?.trim()) {
-          resolvedOwnerName = sData.ownerName.trim();
-        }
+      forceIncrement = window.sessionStorage.getItem(FORCE_NEXT_LOGIN_KEY) === '1';
+      if (forceIncrement) {
+        window.sessionStorage.removeItem(FORCE_NEXT_LOGIN_KEY);
+      } else if (window.sessionStorage.getItem(`${SESSION_LOGIN_PREFIX}${user.uid}`) === '1') {
+        shouldRecord = false;
       }
     } catch {
-      // ignore if settings unavailable
+      // default to recording when storage unavailable
     }
-  }
 
-  const displayName = (resolvedOwnerName || email.split('@')[0] || 'User').slice(0, 120);
-  const businessName = (resolvedBusinessName || 'EkTally').slice(0, 140);
+    if (!shouldRecord) return;
 
-  if (!existingSnap.exists()) {
+    const path = `userDirectory/${user.uid}`;
+    const dirRef = doc(db, 'userDirectory', user.uid);
+    const email = await resolveTokenEmail(user);
+    if (!email) return;
+
+    let existingSnap;
     try {
-      await setDoc(dirRef, {
-        userId: user.uid,
-        email: email.slice(0, 254),
-        displayName,
-        businessName,
-        loginCount: 1,
-        firstLoginAt: serverTimestamp(),
-        lastLoginAt: serverTimestamp(),
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      existingSnap = await getDoc(dirRef);
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, path);
+      handleFirestoreError(error, OperationType.GET, path);
+      return;
     }
-  } else {
-    const existing = existingSnap.data() as Partial<UserDirectoryEntry>;
-    const currentCount = typeof existing.loginCount === 'number' && existing.loginCount >= 1
-      ? existing.loginCount
-      : 1;
-    try {
-      await updateDoc(dirRef, {
-        email: email.slice(0, 254),
-        displayName,
-        businessName: businessName || existing.businessName || 'EkTally',
-        loginCount: Math.min(1000000, currentCount + 1),
-        lastLoginAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, path);
-    }
-  }
 
-  try {
-    window.sessionStorage.setItem(`${SESSION_LOGIN_PREFIX}${user.uid}`, '1');
-  } catch {
-    // ignore storage errors
-  }
+    let resolvedBusinessName = defaults?.businessName?.trim() || '';
+    let resolvedOwnerName = defaults?.ownerName?.trim() || user.displayName?.trim() || '';
+
+    if (!resolvedBusinessName || !resolvedOwnerName) {
+      try {
+        const settingsSnap = await getDoc(doc(db, 'settings', user.uid));
+        if (settingsSnap.exists()) {
+          const sData = settingsSnap.data() as Partial<UserSettings>;
+          if (!resolvedBusinessName && sData.businessName?.trim()) {
+            resolvedBusinessName = sData.businessName.trim();
+          }
+          if (!resolvedOwnerName && sData.ownerName?.trim()) {
+            resolvedOwnerName = sData.ownerName.trim();
+          }
+        }
+      } catch {
+        // ignore if settings unavailable
+      }
+    }
+
+    const displayName = (resolvedOwnerName || email.split('@')[0] || 'User').slice(0, 120);
+    const businessName = (resolvedBusinessName || 'EkTally').slice(0, 140);
+
+    if (!existingSnap.exists()) {
+      try {
+        await setDoc(dirRef, {
+          userId: user.uid,
+          email: email.slice(0, 254),
+          displayName,
+          businessName,
+          loginCount: 1,
+          firstLoginAt: serverTimestamp(),
+          lastLoginAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+      }
+    } else {
+      const existing = existingSnap.data() as Partial<UserDirectoryEntry>;
+      const currentCount = typeof existing.loginCount === 'number' && existing.loginCount >= 1
+        ? existing.loginCount
+        : 1;
+      try {
+        await updateDoc(dirRef, {
+          email: email.slice(0, 254),
+          displayName,
+          businessName: businessName || existing.businessName || 'EkTally',
+          loginCount: Math.min(1000000, currentCount + 1),
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    }
+
+    try {
+      window.sessionStorage.setItem(`${SESSION_LOGIN_PREFIX}${user.uid}`, '1');
+    } catch {
+      // ignore storage errors
+    }
+  })().finally(() => {
+    inFlightLoginRecords.delete(user.uid);
+  });
+
+  inFlightLoginRecords.set(user.uid, task);
+  return task;
 }
 
 export function subscribeAllUserDirectory(

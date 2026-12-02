@@ -113,6 +113,16 @@ export const SettingsPage: React.FC = () => {
     setPhone(settings.phone);
   }, [settings]);
 
+  useEffect(() => {
+    setConfirmDeleteBizId(null);
+    setEditingBizId(null);
+    setSettingsMsg(null);
+  }, [mode]);
+
+  useEffect(() => {
+    setConfirmDeleteBizId(null);
+  }, [activeBusinessId]);
+
   const handleAddBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
     setBizMsg(null);

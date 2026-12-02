@@ -6,8 +6,6 @@ import {
   Lock,
   LogIn,
   LogOut,
-  MailCheck,
-  RefreshCw,
   ShieldCheck,
   UserPlus,
   X,
@@ -32,15 +30,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
     authLoading,
     verifyingTenant,
     isAuthorized,
-    denialReason,
     authError,
-    verificationSent,
-    verificationNotice,
-    setVerificationNotice,
     loginWithEmail,
     registerWithEmail,
-    resendVerification,
-    refreshVerificationStatus,
     sendPasswordReset,
     logout,
     clearError,
@@ -60,27 +52,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [sendingReset, setSendingReset] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [checkingVerify, setCheckingVerify] = useState(false);
-  const [resendingVerify, setResendingVerify] = useState(false);
   const [mobileAuthOpen, setMobileAuthOpen] = useState(initialMode === 'register');
 
-  const needsVerificationPanel =
-    verifyingTenant || Boolean(user && !isAuthorized && denialReason === 'unverified_email');
-  const showMobilePanel = mobileAuthOpen || needsVerificationPanel;
-
-  // Automatically detect when user completes email verification in another tab/app
-  useEffect(() => {
-    if (!user || isAuthorized || denialReason !== 'unverified_email') return;
-    const intervalId = window.setInterval(() => {
-      refreshVerificationStatus().catch(() => {
-        // ignore transient polling errors
-      });
-    }, 4000);
-    return () => window.clearInterval(intervalId);
-  }, [user, isAuthorized, denialReason, refreshVerificationStatus]);
+  const isLockedAuthPanel =
+    verifyingTenant || Boolean(user && !isAuthorized && Boolean(authError));
+  const showMobilePanel = mobileAuthOpen || isLockedAuthPanel;
 
   useEffect(() => {
-    if (!mobileAuthOpen || needsVerificationPanel) return;
+    setMode(initialMode);
+    if (initialMode === 'register') {
+      setMobileAuthOpen(true);
+    }
+  }, [initialMode]);
+
+  useEffect(() => {
+    if (!showMobilePanel) return;
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [showMobilePanel]);
+
+  useEffect(() => {
+    if (!mobileAuthOpen || isLockedAuthPanel) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileAuthOpen(false);
@@ -88,7 +84,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileAuthOpen, needsVerificationPanel]);
+  }, [mobileAuthOpen, isLockedAuthPanel]);
 
   if (user && isAuthorized) {
     return <Navigate to="/" replace />;
@@ -182,43 +178,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
     }
   };
 
-  const handleSendVerification = async () => {
-    setVerificationNotice(null);
-    setResendingVerify(true);
-    try {
-      await resendVerification();
-      setVerificationNotice(t.login.verificationSentNotice);
-    } catch (err) {
-      const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/too-many-requests') {
-        setVerificationNotice(t.login.verificationTooManyNotice);
-      } else {
-        setVerificationNotice(
-          err instanceof Error ? err.message : t.authErrors.sendVerificationFailed
-        );
-      }
-    } finally {
-      setResendingVerify(false);
-    }
-  };
-
-  const handleCheckVerified = async () => {
-    setCheckingVerify(true);
-    setVerificationNotice(null);
-    try {
-      const ok = await refreshVerificationStatus();
-      if (!ok) {
-        setVerificationNotice(t.login.verificationNotYetNotice);
-      }
-    } catch (err) {
-      setVerificationNotice(
-        err instanceof Error ? err.message : t.authErrors.checkVerificationFailed
-      );
-    } finally {
-      setCheckingVerify(false);
-    }
-  };
-
   const handleOpenMobileAuth = () => {
     setFormError(null);
     clearError();
@@ -260,7 +219,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
           </div>
         </div>
 
-        <div className="mt-28 sm:mt-32 lg:my-auto lg:py-8 max-w-xl">
+        <div className="mt-14 sm:mt-24 lg:my-auto lg:py-8 max-w-xl">
           <p className="hidden lg:block text-xs font-mono text-[#4ade80] mb-2 tracking-wide">
             {t.login.kicker}
           </p>
@@ -283,7 +242,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
       {/* 2. Tenant Auth Panel (Mobile: Animated Overlay Modal | Desktop: Right Column) */}
       <div
         onClick={(e) => {
-          if (e.target === e.currentTarget && !needsVerificationPanel) {
+          if (e.target === e.currentTarget && !isLockedAuthPanel) {
             setMobileAuthOpen(false);
           }
         }}
@@ -304,7 +263,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
               : 'max-lg:translate-y-8 max-lg:scale-[0.92] max-lg:opacity-0 max-lg:blur-[2px]'
           }`}
         >
-          {!needsVerificationPanel && (
+          {!isLockedAuthPanel && (
             <button
               type="button"
               onClick={() => setMobileAuthOpen(false)}
@@ -337,72 +296,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
                 <p className="text-xs text-zinc-500">{t.login.connectingDb}</p>
               </div>
             </div>
-          ) : user && !isAuthorized && denialReason === 'unverified_email' ? (
-            <div className="border border-amber-500/30 bg-amber-500/5 rounded-lg p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <MailCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    {t.login.verifyEmailTitle}
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                    {t.login.verifyEmailDescPrefix}{' '}
-                    <span className="font-mono text-zinc-200 break-all">{user.email}</span>.{' '}
-                    {t.login.verifyEmailDescSuffix}
-                  </p>
-                  <p className="text-[11px] text-amber-300/90 mt-2 leading-relaxed">
-                    {t.login.checkSpamHint}
-                  </p>
-                </div>
-              </div>
-
-              {(verificationNotice || formError || authError) && (
-                <div className="text-xs text-amber-300 bg-[#09090b] border border-[#27272a] rounded-lg p-2.5 leading-relaxed">
-                  {verificationNotice || formError || authError}
-                </div>
-              )}
-
-              <div className="space-y-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={handleCheckVerified}
-                  disabled={checkingVerify || submitting}
-                  className="w-full"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${checkingVerify ? 'animate-spin' : ''}`} />
-                  {checkingVerify ? t.login.checkingStatus : t.login.iveVerified}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleSendVerification}
-                  disabled={resendingVerify || submitting}
-                  className="w-full"
-                >
-                  <MailCheck className="w-3.5 h-3.5 text-[#4ade80]" />
-                  {verificationSent ? t.login.resendVerification : t.login.sendVerification}
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  onClick={logout}
-                  disabled={submitting}
-                  className="w-full"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  {t.login.signOutSwitch}
-                </Button>
-              </div>
-
-              <p className="text-[11px] text-zinc-500 text-center">
-                {t.login.verificationAutoDetect}
-              </p>
-            </div>
           ) : (
             <div className="space-y-3 sm:space-y-5">
               {/* Sign In / Create Account Switcher */}
@@ -432,8 +325,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
               </div>
 
               {(formError || authError) && (
-                <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-2.5 sm:p-3 text-xs text-red-300 leading-relaxed">
-                  {formError || authError}
+                <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-2.5 sm:p-3 text-xs text-red-300 leading-relaxed space-y-2">
+                  <p>{formError || authError}</p>
+                  {user && !isAuthorized && authError && (
+                    <button
+                      type="button"
+                      onClick={logout}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-medium text-red-200 underline hover:text-white cursor-pointer"
+                    >
+                      <LogOut className="w-3 h-3" />
+                      <span>{t.login.signOutSwitch}</span>
+                    </button>
+                  )}
                 </div>
               )}
 

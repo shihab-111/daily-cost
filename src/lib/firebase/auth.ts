@@ -4,7 +4,6 @@ import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
   reauthenticateWithCredential,
-  sendEmailVerification,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
@@ -37,11 +36,7 @@ export async function registerWithUserEmail(
   password: string,
   displayName: string,
   onCreated?: (uid: string) => void
-): Promise<{
-  cred: UserCredential;
-  verificationSent: boolean;
-  verificationError?: string;
-}> {
+): Promise<UserCredential> {
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch {
@@ -58,31 +53,17 @@ export async function registerWithUserEmail(
     }
   }
 
-  let verificationSent = false;
-  let verificationError: string | undefined;
-  try {
-    await sendVerificationToUser(cred.user);
-    verificationSent = true;
-  } catch (err) {
-    verificationError =
-      err instanceof Error ? err.message : 'Unable to send verification email automatically.';
-  }
-
-  return { cred, verificationSent, verificationError };
+  return cred;
 }
 
-export async function sendVerificationToUser(user: User) {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    try {
-      await sendEmailVerification(user, {
-        url: `${window.location.origin}/login`,
-      });
-      return;
-    } catch {
-      // Fallback without continue URL if origin is not allowlisted for email action links
-    }
-  }
-  return sendEmailVerification(user);
+function isContinueUriFallbackError(err: unknown): boolean {
+  const code = ((err as { code?: string })?.code || '').toLowerCase();
+  return (
+    code === 'auth/unauthorized-continue-uri' ||
+    code === 'auth/invalid-continue-uri' ||
+    code === 'auth/missing-continue-uri' ||
+    code === 'auth/argument-error'
+  );
 }
 
 export async function updateUserAuthProfile(
@@ -137,8 +118,10 @@ export async function sendUserPasswordResetEmail(email: string): Promise<void> {
         url: `${window.location.origin}/login`,
       });
       return;
-    } catch {
-      // Fallback without continue URL if origin is not allowlisted for email action links
+    } catch (err) {
+      if (!isContinueUriFallbackError(err)) {
+        throw err;
+      }
     }
   }
   await sendPasswordResetEmail(auth, cleanEmail);
@@ -146,8 +129,4 @@ export async function sendUserPasswordResetEmail(email: string): Promise<void> {
 
 export async function signOutUser() {
   return signOut(auth);
-}
-
-export function isUserVerified(user: User): boolean {
-  return Boolean(user.emailVerified);
 }

@@ -257,12 +257,30 @@ export const ReceiptsPage: React.FC = () => {
         incoming.deliveryCharge !== undefined
           ? Math.max(0, incoming.deliveryCharge)
           : prev.deliveryCharge;
+      const subtotalGuess = nextItems.reduce((sum, it) => sum + it.total, 0);
+      const roughTotal = Math.max(
+        0,
+        subtotalGuess + nextDeliveryCharge - prev.discountAmount
+      );
+      const hasPaidOrDueMeta =
+        incoming.paidAmount !== undefined ||
+        incoming.dueAmount !== undefined ||
+        incoming.orderStatus === 'received' ||
+        incoming.orderStatus === 'due';
+      const resolvedIncomingPaid = hasPaidOrDueMeta
+        ? incoming.paidAmount !== undefined
+          ? Math.max(0, Number(incoming.paidAmount) || 0)
+          : incoming.orderStatus === 'received'
+          ? roughTotal
+          : 0
+        : prev.paidAmount;
+
       const totals = computeTotals(
         nextItems,
         nextDeliveryCharge,
         prev.discountAmount,
         prev.vatPercent,
-        prev.paidAmount
+        resolvedIncomingPaid
       );
       const mappedPayment: ReceiptPaymentMethod =
         incoming.numberOption === 'bKash' ||
@@ -280,11 +298,20 @@ export const ReceiptsPage: React.FC = () => {
         customerAddress: incoming.address,
         paymentMethod: mappedPayment,
         deliveryCharge: nextDeliveryCharge,
+        paidAmount: resolvedIncomingPaid,
         items: nextItems,
         subtotal: totals.subtotal,
         vatAmount: totals.vatAmount,
         grandTotal: totals.grandTotal,
         dueAmount: totals.dueAmount,
+        status:
+          hasPaidOrDueMeta
+            ? totals.dueAmount <= 0.001 && totals.grandTotal > 0
+              ? 'paid'
+              : resolvedIncomingPaid > 0
+              ? 'partial'
+              : 'unpaid'
+            : prev.status,
       };
     });
     setActiveTab('customer');
@@ -326,6 +353,14 @@ export const ReceiptsPage: React.FC = () => {
       setTemplateHydrated(true);
     }
   }, [template, settings, templateHydrated, editingReceipt, activeBusiness]);
+
+  // Reset stale editing/selection state when switching workspace mode or business
+  useEffect(() => {
+    setEditingReceipt(undefined);
+    setSelectedCustomerId('');
+    setSelectedProductId('');
+    setConfirmDeleteId(null);
+  }, [mode, activeBusinessId]);
 
   // Keep draft businessName synced when user switches active business (for fresh/new receipts)
   useEffect(() => {
@@ -640,6 +675,50 @@ export const ReceiptsPage: React.FC = () => {
       });
     } finally {
       setDownloadingPdf(false);
+    }
+  };
+
+  const handleDownloadSavedReceipt = async (
+    saved: CustomerReceipt,
+    format: 'pdf' | 'png'
+  ) => {
+    setFeedback(null);
+    const normalized: CustomerReceiptFormValues = {
+      ...saved,
+      issueTime: saved.issueTime || '',
+      memoTitle: saved.memoTitle || 'Money Receipt',
+      logoSize: saved.logoSize || 'md',
+      logoPosition: saved.logoPosition || 'left',
+      fontSizeScale: saved.fontSizeScale || 'md',
+      headerBgColor: saved.headerBgColor || '#f8fafc',
+      items:
+        saved.items.length > 0
+          ? saved.items
+          : [{ name: 'Item', sku: '', qty: 1, unitPrice: 0, total: 0 }],
+    };
+    if (format === 'pdf') setDownloadingPdf(true);
+    else setDownloadingPng(true);
+    try {
+      if (format === 'pdf') {
+        await downloadReceiptAsPdf(normalized);
+      } else {
+        await downloadReceiptAsPng(normalized);
+      }
+      setFeedback({
+        type: 'success',
+        text: `Downloaded ${normalized.receiptNumber}.${format}`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : `Unable to export ${format.toUpperCase()} receipt.`,
+      });
+    } finally {
+      if (format === 'pdf') setDownloadingPdf(false);
+      else setDownloadingPng(false);
     }
   };
 
@@ -1926,7 +2005,8 @@ export const ReceiptsPage: React.FC = () => {
                         variant="secondary"
                         size="sm"
                         className="min-h-[40px]"
-                        onClick={() => downloadReceiptAsPdf(r)}
+                        disabled={downloadingPdf || downloadingPng}
+                        onClick={() => void handleDownloadSavedReceipt(r, 'pdf')}
                         title="Download PDF"
                       >
                         <FileDown className="w-3.5 h-3.5 text-[#4ade80]" />
@@ -1936,7 +2016,8 @@ export const ReceiptsPage: React.FC = () => {
                         variant="secondary"
                         size="sm"
                         className="min-h-[40px]"
-                        onClick={() => downloadReceiptAsPng(r)}
+                        disabled={downloadingPdf || downloadingPng}
+                        onClick={() => void handleDownloadSavedReceipt(r, 'png')}
                         title="Download PNG"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -2020,7 +2101,8 @@ export const ReceiptsPage: React.FC = () => {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => downloadReceiptAsPdf(r)}
+                              disabled={downloadingPdf || downloadingPng}
+                              onClick={() => void handleDownloadSavedReceipt(r, 'pdf')}
                               title="Download PDF"
                             >
                               <FileDown className="w-3.5 h-3.5 text-[#4ade80]" />
@@ -2028,7 +2110,8 @@ export const ReceiptsPage: React.FC = () => {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => downloadReceiptAsPng(r)}
+                              disabled={downloadingPdf || downloadingPng}
+                              onClick={() => void handleDownloadSavedReceipt(r, 'png')}
                               title="Download PNG"
                             >
                               <Download className="w-3.5 h-3.5" />

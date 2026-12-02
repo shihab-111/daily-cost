@@ -27,13 +27,18 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
   const current = items[index];
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && index < items.length - 1) setIndex((i) => i + 1);
       if (e.key === 'ArrowLeft' && index > 0) setIndex((i) => i - 1);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [index, items.length, onClose]);
 
   if (!current) return null;
@@ -82,7 +87,12 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center relative my-3 sm:my-4 min-h-0">
+      <div
+        className="flex-1 flex items-center justify-center relative my-3 sm:my-4 min-h-0"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         {index > 0 && (
           <button
             type="button"
