@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 import { z } from 'zod';
 import {
-  AuthedRequest,
+  type AuthedRequest,
   clearSessionCookie,
   createSessionForUser,
   enforceCsrfHeader,
@@ -33,7 +33,7 @@ import {
   readDirectoryEntries,
   readTenantLedger,
   saveTenantBlob,
-  TenantLedgerData,
+  type TenantLedgerData,
 } from './storage.ts';
 
 const BUSINESS_EXPENSE_CATEGORIES: Record<string, string> = {

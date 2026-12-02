@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AuthedRequest, enforceCsrfHeader, requireAuth } from './server/auth.ts';
+import { type AuthedRequest, enforceCsrfHeader, requireAuth } from './server/auth.ts';
 import { createApiRouter } from './server/routes.ts';
 import { getDataRootDir, initializeStorageDirectories } from './server/storage.ts';
 
@@ -14,8 +14,12 @@ const __dirname = path.dirname(__filename);
 const rawPort = process.env.PORT?.trim();
 const isSocketPipe = Boolean(rawPort && Number.isNaN(Number(rawPort)));
 const PORT: number | string = rawPort ? (isSocketPipe ? rawPort : Number(rawPort)) : 3000;
+const distDirPath = path.resolve(__dirname, 'dist');
+const hasBuiltDist = fs.existsSync(path.join(distDirPath, 'index.html'));
 const isProduction =
-  process.env.NODE_ENV === 'production' || path.basename(__filename) === 'server.js';
+  process.env.NODE_ENV === 'production' ||
+  path.basename(__filename) === 'server.js' ||
+  (process.env.npm_lifecycle_event === 'start' && hasBuiltDist);
 const DEFAULT_PATHAO_BASE_URL = (
   process.env.PATHAO_BASE_URL || 'https://api-hermes.pathao.com'
 ).replace(/\/+$/, '');

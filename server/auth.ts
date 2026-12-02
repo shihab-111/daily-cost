@@ -7,7 +7,7 @@ import {
   mutateSessions,
   readAuthUsers,
   readSessions,
-  StoredAuthUser,
+  type StoredAuthUser,
 } from './storage.ts';
 
 export const SESSION_COOKIE_NAME = 'ektally_session';
