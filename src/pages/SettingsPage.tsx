@@ -7,6 +7,7 @@ import {
   Edit3,
   Plus,
   ShieldCheck,
+  SunMoon,
   Trash2,
   User as UserIcon,
   UserCircle,
@@ -33,6 +34,7 @@ import { settingsSchema } from '../lib/validators/schemas';
 import { BusinessProfile, CurrencyCode } from '../types';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { Button, Card, Input, Select } from '../components/ui';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
@@ -224,30 +226,48 @@ export const SettingsPage: React.FC = () => {
   return (
     <DashboardShell businessName={activeBusiness?.name || businessName}>
       <div className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+        {/* Appearance & Theme Mode */}
+        <Card className="p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <SunMoon className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {t.common.appearanceTitle}
+                </h2>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                  {t.common.appearanceDesc}
+                </p>
+              </div>
+            </div>
+            <ThemeToggle variant="segmented" className="w-full grid grid-cols-2 sm:inline-flex sm:w-auto shrink-0" />
+          </div>
+        </Card>
+
         {/* Multi-Business Manager (Business Mode Only) */}
         {mode === 'business' && (
         <Card className="p-4 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#27272a] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-[#27272a] pb-3">
             <div className="flex items-center gap-2 min-w-0">
-              <Building2 className="w-4 h-4 text-[#4ade80] shrink-0" />
+              <Building2 className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {t.business.manageBusinesses}
                 </h2>
-                <p className="text-xs text-zinc-400">{t.business.manageBusinessesDesc}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.business.manageBusinessesDesc}</p>
               </div>
             </div>
-            <span className="text-xs font-mono tabular-nums text-zinc-400 shrink-0">
+            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
               {businesses.length}
             </span>
           </div>
 
           {bizMsg && (
             <div
-              className={`text-xs px-3 py-2 rounded-lg bg-[#09090b] border ${
+              className={`text-xs px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#09090b] border ${
                 bizMsg.type === 'ok'
-                  ? 'border-[#22c55e]/30 text-[#4ade80]'
-                  : 'border-red-500/30 text-red-400'
+                  ? 'border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80]'
+                  : 'border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400'
               }`}
             >
               {bizMsg.text}
@@ -261,7 +281,7 @@ export const SettingsPage: React.FC = () => {
               value={newBusinessName}
               onChange={(e) => setNewBusinessName(e.target.value)}
               placeholder={t.business.yourBusinessName + ' (' + t.business.businessPlaceholder + ')'}
-              className="flex-1 px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
+              className="flex-1 px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
             />
             <Button
               type="submit"
@@ -273,9 +293,9 @@ export const SettingsPage: React.FC = () => {
             </Button>
           </form>
 
-          <div className="divide-y divide-[#27272a] border border-[#27272a] rounded-lg bg-[#09090b]">
+          <div className="divide-y divide-zinc-200 dark:divide-[#27272a] border border-zinc-200 dark:border-[#27272a] rounded-lg bg-zinc-50 dark:bg-[#09090b]">
             {businesses.length === 0 ? (
-              <div className="p-4 text-xs text-zinc-400">
+              <div className="p-4 text-xs text-zinc-600 dark:text-zinc-400">
                 {t.business.yourBusinessName}
               </div>
             ) : (
@@ -295,7 +315,7 @@ export const SettingsPage: React.FC = () => {
                             maxLength={140}
                             value={editingBizName}
                             onChange={(e) => setEditingBizName(e.target.value)}
-                            className="w-full sm:flex-1 px-2.5 py-2 sm:py-1.5 text-base sm:text-sm bg-[#121214] text-zinc-100 border border-[#22c55e]/60 rounded-lg focus:outline-none"
+                            className="w-full sm:flex-1 px-2.5 py-2 sm:py-1.5 text-base sm:text-sm bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-[#22c55e]/60 rounded-lg focus:outline-none"
                           />
                           <div className="flex items-center gap-2">
                             <Button
@@ -311,7 +331,7 @@ export const SettingsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setEditingBizId(null)}
-                              className="text-xs text-zinc-400 hover:text-zinc-200 px-2.5 min-h-[38px] sm:min-h-0 cursor-pointer"
+                              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 px-2.5 min-h-[38px] sm:min-h-0 cursor-pointer"
                             >
                               {t.expenses.cancelEdit}
                             </button>
@@ -326,19 +346,19 @@ export const SettingsPage: React.FC = () => {
                           >
                             <span
                               className={`w-2 h-2 rounded-full shrink-0 ${
-                                isSelected ? 'bg-[#22c55e]' : 'bg-zinc-600 group-hover:bg-zinc-400'
+                                isSelected ? 'bg-[#22c55e]' : 'bg-zinc-400 dark:bg-zinc-600 group-hover:bg-zinc-600 dark:group-hover:bg-zinc-400'
                               }`}
                             />
                             <span
                               className={`text-sm font-medium truncate ${
-                                isSelected ? 'text-[#4ade80]' : 'text-zinc-100'
+                                isSelected ? 'text-emerald-700 dark:text-[#4ade80]' : 'text-zinc-900 dark:text-zinc-100'
                               }`}
                             >
                               {biz.name}
                             </span>
                           </button>
                           {biz.isDefault && (
-                            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#18181b] border border-[#27272a] text-zinc-400 shrink-0">
+                            <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 shrink-0">
                               {t.business.primaryBusiness}
                             </span>
                           )}
@@ -368,24 +388,24 @@ export const SettingsPage: React.FC = () => {
                           }}
                           title={t.business.rename}
                           aria-label={`${t.business.rename} ${biz.name}`}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-[#4ade80] rounded-md cursor-pointer"
+                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] rounded-md cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
                         {confirmDeleteBizId === biz.id ? (
-                          <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded px-2.5 min-h-[38px] sm:min-h-0 py-1 sm:py-0.5">
+                          <div className="inline-flex items-center gap-2 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded px-2.5 min-h-[38px] sm:min-h-0 py-1 sm:py-0.5">
                             <button
                               type="button"
                               disabled={bizSaving}
                               onClick={() => handleDeleteBiz(biz)}
-                              className="text-xs font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                              className="text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 cursor-pointer"
                             >
                               {t.common.delete}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteBizId(null)}
-                              className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 cursor-pointer"
                             >
                               {t.common.no}
                             </button>
@@ -395,7 +415,7 @@ export const SettingsPage: React.FC = () => {
                             type="button"
                             onClick={() => setConfirmDeleteBizId(biz.id)}
                             aria-label={`${t.common.delete} ${biz.name}`}
-                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-red-400 rounded-md cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 rounded-md cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -412,20 +432,20 @@ export const SettingsPage: React.FC = () => {
 
         <Card className="p-4 sm:p-6">
           <form onSubmit={handleSaveSettings} className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#27272a] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 dark:border-[#27272a] pb-3">
               <div className="flex items-center gap-2 min-w-0">
                 {mode === 'business' ? (
-                  <Building2 className="w-4 h-4 text-[#4ade80] shrink-0" />
+                  <Building2 className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                 ) : (
-                  <UserIcon className="w-4 h-4 text-[#4ade80] shrink-0" />
+                  <UserIcon className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-zinc-100">
+                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {mode === 'business'
                       ? t.settings.businessSectionTitle
                       : t.settings.personalSectionTitle}
                   </h2>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     {mode === 'business'
                       ? t.settings.businessSectionDesc
                       : t.settings.personalSectionDesc}
@@ -436,10 +456,10 @@ export const SettingsPage: React.FC = () => {
 
             {settingsMsg && (
               <div
-                className={`text-xs px-3 py-2 rounded-lg bg-[#09090b] border ${
+                className={`text-xs px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#09090b] border ${
                   settingsMsg.type === 'ok'
-                    ? 'border-[#22c55e]/30 text-[#4ade80]'
-                    : 'border-red-500/30 text-red-400'
+                    ? 'border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80]'
+                    : 'border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400'
                 }`}
               >
                 {settingsMsg.text}
@@ -536,13 +556,13 @@ export const SettingsPage: React.FC = () => {
 
         {/* Multi-Tenant Isolation & Export */}
         <Card className="p-4 sm:p-6 space-y-5">
-          <div className="flex items-center gap-2 border-b border-[#27272a] pb-3">
-            <ShieldCheck className="w-4 h-4 text-[#4ade80] shrink-0" />
+          <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-[#27272a] pb-3">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {t.settings.privacyTitle}
               </h2>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
                 {mode === 'business'
                   ? t.settings.businessPrivacyDesc
                   : t.settings.personalPrivacyDesc}
@@ -551,30 +571,30 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-lg bg-[#09090b] border border-[#27272a] flex flex-col justify-between gap-3 min-w-0">
+            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] flex flex-col justify-between gap-3 min-w-0">
               <div className="space-y-1 min-w-0">
-                <p className="text-[11px] font-mono text-zinc-400 uppercase">
+                <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase">
                   {t.settings.verifiedAccount}
                 </p>
-                <p className="text-sm font-medium text-zinc-100 truncate">{user?.email}</p>
-                <p className="text-[11px] font-mono text-[#4ade80] truncate">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">{user?.email}</p>
+                <p className="text-[11px] font-mono text-emerald-600 dark:text-[#4ade80] truncate">
                   UID: {user?.uid}
                 </p>
               </div>
               <div>
                 <Link
                   to="/profile"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#18181b] text-zinc-100 border border-[#27272a] hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-white dark:bg-[#18181b] text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-[#27272a] hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors whitespace-nowrap"
                 >
-                  <UserCircle className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <UserCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   {t.profile.manageProfileBtn}
                 </Link>
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#09090b] border border-[#27272a] flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-zinc-300">
-                <Wallet className="w-3.5 h-3.5 text-[#4ade80]" />
+            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] flex flex-col justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+                <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                 <span>{t.settings.downloadBackups}</span>
               </div>
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
@@ -586,7 +606,7 @@ export const SettingsPage: React.FC = () => {
                   disabled={modeExpenses.length === 0}
                   onClick={() => exportExpensesCsv(modeExpenses, categoryLabels)}
                 >
-                  <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   {mode === 'business'
                     ? t.settings.businessExpensesCsv
                     : t.settings.personalExpensesCsv}
@@ -600,7 +620,7 @@ export const SettingsPage: React.FC = () => {
                     disabled={businessProducts.length === 0}
                     onClick={() => exportProductsCsv(businessProducts)}
                   >
-                    <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+                    <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                     {t.settings.inventoryCsv}
                   </Button>
                 ) : (
@@ -612,7 +632,7 @@ export const SettingsPage: React.FC = () => {
                     disabled={loans.length === 0}
                     onClick={() => exportPersonalLoansCsv(loans)}
                   >
-                    <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+                    <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                     {t.settings.personalLoansCsv}
                   </Button>
                 )}

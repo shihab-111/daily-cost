@@ -254,14 +254,14 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
           <div
             className={`rounded-lg border p-3 flex items-start gap-2.5 text-xs ${
               serverStatus.configured
-                ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-zinc-200'
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                ? 'bg-emerald-50 dark:bg-[#22c55e]/10 border-emerald-200 dark:border-[#22c55e]/30 text-zinc-800 dark:text-zinc-200'
+                : 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200'
             }`}
           >
             {serverStatus.configured ? (
-              <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0 mt-0.5" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             )}
             <div className="min-w-0">
               <p className="font-semibold">
@@ -273,7 +273,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
                 (serverStatus.merchantLabel ||
                   serverStatus.merchantId ||
                   serverStatus.defaultStoreId) && (
-                  <p className="text-[11px] font-mono text-[#4ade80] mt-0.5 break-words">
+                  <p className="text-[11px] font-mono text-emerald-700 dark:text-[#4ade80] mt-0.5 break-words">
                     {[
                       serverStatus.merchantLabel,
                       serverStatus.merchantId ? `Merchant #${serverStatus.merchantId}` : '',
@@ -293,7 +293,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
         )}
 
         {errorMsg && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+          <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
             {errorMsg}
           </div>
         )}
@@ -376,7 +376,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-zinc-300">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             {t.pathao.addressLabel}
           </label>
           <textarea
@@ -385,9 +385,9 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
             value={recipientAddress}
             onChange={(e) => setRecipientAddress(e.target.value)}
             placeholder="House 12, Road 4, Block B, Mirpur 10, Dhaka"
-            className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+            className="w-full px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
           />
-          <p className="text-[11px] text-zinc-400">{t.pathao.addressHint}</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{t.pathao.addressHint}</p>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -448,7 +448,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
           />
         </div>
 
-        <div className="pt-4 border-t border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="pt-4 border-t border-zinc-200 dark:border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="ghost"
@@ -465,7 +465,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
             onClick={() => handleDispatch('queued')}
             disabled={Boolean(submitting)}
           >
-            <Truck className="w-4 h-4 text-[#4ade80]" />
+            <Truck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80]" />
             <span>
               {submitting === 'queued'
                 ? t.common.saving

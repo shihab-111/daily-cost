@@ -178,7 +178,7 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
         )}
 
         {errorMsg && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+          <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
             {errorMsg}
           </div>
         )}
@@ -187,17 +187,17 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
           {rows.map((row, idx) => (
             <div
               key={row.key}
-              className="p-3.5 sm:p-4 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3"
+              className="p-3.5 sm:p-4 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3"
             >
               {!editingLoan && rows.length > 1 && (
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#27272a]">
-                  <span className="text-xs font-semibold text-[#4ade80] font-mono">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#27272a]">
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-[#4ade80] font-mono">
                     {t.loans.rowPrefix} #{idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeRow(idx)}
-                    className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-red-400 cursor-pointer py-1 px-2 rounded-md hover:bg-red-500/10 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer py-1 px-2 rounded-md hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{t.loans.removeRow}</span>
@@ -207,7 +207,7 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
 
               {/* Loan Type / Direction Toggle */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-zinc-300">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   {t.loans.directionLabel}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -216,8 +216,8 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
                     onClick={() => updateRow(idx, { direction: 'given' })}
                     className={`flex items-center justify-center gap-2 px-3 min-h-[42px] sm:min-h-0 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                       row.direction === 'given'
-                        ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                        : 'bg-[#121214] border-[#27272a] text-zinc-400 hover:text-zinc-100'
+                        ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
+                        : 'bg-white dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -228,8 +228,8 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
                     onClick={() => updateRow(idx, { direction: 'taken' })}
                     className={`flex items-center justify-center gap-2 px-3 min-h-[42px] sm:min-h-0 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                       row.direction === 'taken'
-                        ? 'bg-amber-500/15 border-amber-500 text-amber-300'
-                        : 'bg-[#121214] border-[#27272a] text-zinc-400 hover:text-zinc-100'
+                        ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300'
+                        : 'bg-white dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     <ArrowDownLeft className="w-3.5 h-3.5 shrink-0" />
@@ -333,16 +333,16 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
               onClick={addAnotherRow}
               disabled={saving || rows.length >= 20}
             >
-              <Plus className="w-3.5 h-3.5 text-[#4ade80]" />
+              <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
               <span>{t.loans.addAnotherRow}</span>
             </Button>
 
             {rows.length > 1 && (
-              <div className="text-xs font-mono tabular-nums text-zinc-300 flex flex-wrap items-center gap-3">
+              <div className="text-xs font-mono tabular-nums text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-3">
                 {batchSummary.givenBdt > 0 && (
                   <span>
                     {t.loans.filterGiven}:{' '}
-                    <strong className="text-[#4ade80]">
+                    <strong className="text-emerald-600 dark:text-[#4ade80]">
                       {formatMoney(batchSummary.givenBdt, 'BDT')}
                     </strong>
                   </span>
@@ -350,7 +350,7 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
                 {batchSummary.takenBdt > 0 && (
                   <span>
                     {t.loans.filterTaken}:{' '}
-                    <strong className="text-amber-400">
+                    <strong className="text-amber-600 dark:text-amber-400">
                       {formatMoney(batchSummary.takenBdt, 'BDT')}
                     </strong>
                   </span>
@@ -360,7 +360,7 @@ export const PersonalLoanModal: React.FC<PersonalLoanModalProps> = ({
           </div>
         )}
 
-        <div className="pt-4 border-t border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="pt-4 border-t border-zinc-200 dark:border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="secondary"

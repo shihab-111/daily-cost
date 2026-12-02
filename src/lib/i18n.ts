@@ -30,6 +30,13 @@ export interface TranslationStrings {
     errorTitle: string;
     errorDesc: string;
     reloadApp: string;
+    themeLabel: string;
+    lightMode: string;
+    darkMode: string;
+    switchToLight: string;
+    switchToDark: string;
+    appearanceTitle: string;
+    appearanceDesc: string;
   };
   nav: {
     overview: string;
@@ -679,6 +686,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       errorTitle: 'Something went wrong',
       errorDesc: 'An unexpected error occurred while rendering this view. Reload to recover.',
       reloadApp: 'Reload Application',
+      themeLabel: 'Appearance theme',
+      lightMode: 'White',
+      darkMode: 'Dark',
+      switchToLight: 'Switch to White Mode',
+      switchToDark: 'Switch to Dark Mode',
+      appearanceTitle: 'Appearance & Theme Mode',
+      appearanceDesc: 'Switch smoothly between Dark Mode and crisp White Mode across all PC & mobile screens.',
     },
     nav: {
       overview: 'Overview',
@@ -1347,6 +1361,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       errorTitle: 'একটি সমস্যা হয়েছে',
       errorDesc: 'পৃষ্ঠাটি লোড করতে গিয়ে একটি অনাকাঙ্ক্ষিত ত্রুটি ঘটেছে। পুনরায় লোড করুন।',
       reloadApp: 'অ্যাপ পুনরায় লোড করুন',
+      themeLabel: 'থিম মোড',
+      lightMode: 'সাদা',
+      darkMode: 'ডার্ক',
+      switchToLight: 'সাদা (লাইট) মোড চালু করুন',
+      switchToDark: 'ডার্ক মোড চালু করুন',
+      appearanceTitle: 'অ্যাপিয়ারেন্স ও থিম মোড',
+      appearanceDesc: 'পিসি এবং মোবাইল সব স্ক্রিনে ডার্ক মোড ও সাদা (হোয়াইট) মোডের মধ্যে পরিবর্তন করুন।',
     },
     nav: {
       overview: 'ওভারভিউ',

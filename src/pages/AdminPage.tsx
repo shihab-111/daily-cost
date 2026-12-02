@@ -388,13 +388,13 @@ export const AdminPage: React.FC = () => {
     return (
       <DashboardShell businessName={shellBusinessName}>
         <div className="max-w-xl mx-auto px-4 sm:px-6 py-16">
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-6 sm:p-8 text-center space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-6 sm:p-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-lg font-semibold text-zinc-100">{t.admin.accessDeniedTitle}</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">{t.admin.accessDeniedDesc}</p>
+              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{t.admin.accessDeniedTitle}</h2>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{t.admin.accessDeniedDesc}</p>
             </div>
             <div className="pt-2">
               <Link
@@ -419,46 +419,46 @@ export const AdminPage: React.FC = () => {
           type="button"
           onClick={handleExportCsv}
           disabled={filteredUsers.length === 0}
-          className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] md:min-h-0 py-1.5 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] md:min-h-0 py-1.5 text-xs font-medium bg-white dark:bg-[#09090b] hover:bg-zinc-50 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-lg disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shadow-xs dark:shadow-none"
         >
-          <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+          <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
           <span>{t.admin.exportUsersCsv}</span>
         </button>
       }
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5 sm:space-y-6">
         {/* Top Portal Header + Direct Link */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-[#121214] border border-[#27272a] rounded-xl p-4 sm:p-5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-4 sm:p-5">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#4ade80] shrink-0" />
-              <h2 className="text-base sm:text-lg font-semibold text-zinc-100">
+              <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
+              <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                 {t.admin.portalTitle}
               </h2>
-              <span className="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider bg-[#22c55e]/15 text-[#4ade80] border border-[#22c55e]/30 rounded shrink-0">
+              <span className="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border border-emerald-200 dark:border-[#22c55e]/30 rounded shrink-0">
                 {t.admin.adminBadge}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400">{t.admin.portalSubtitle}</p>
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">{t.admin.portalSubtitle}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="px-3 py-2 sm:py-1.5 bg-[#09090b] border border-[#27272a] rounded-lg text-xs font-mono text-zinc-300 truncate max-w-full">
+            <div className="px-3 py-2 sm:py-1.5 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg text-xs font-mono text-zinc-700 dark:text-zinc-300 truncate max-w-full">
               /admin
             </div>
             <button
               type="button"
               onClick={handleCopyAdminLink}
-              className="inline-flex items-center gap-1.5 px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#18181b] hover:bg-[#27272a] text-zinc-100 border border-[#27272a] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-medium bg-zinc-100 dark:bg-[#18181b] hover:bg-zinc-200 dark:hover:bg-[#27272a] text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-[#27272a] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#4ade80]" />
-                  <span className="text-[#4ade80]">{t.admin.linkCopied}</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+                  <span className="text-emerald-700 dark:text-[#4ade80]">{t.admin.linkCopied}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                  <Copy className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                   <span>{t.admin.copyLink}</span>
                 </>
               )}
@@ -468,58 +468,58 @@ export const AdminPage: React.FC = () => {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="truncate">{t.admin.totalUsers}</span>
-              <Users className="w-4 h-4 text-[#4ade80] shrink-0" />
+              <Users className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-100">
+            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
               {stats.totalUsers}
             </p>
           </div>
 
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="truncate">{t.admin.loggedInToday}</span>
-              <UserCheck className="w-4 h-4 text-[#4ade80] shrink-0" />
+              <UserCheck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#4ade80]">
+            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80]">
               {stats.activeToday}
             </p>
           </div>
 
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="truncate">{t.admin.totalLogins}</span>
-              <Activity className="w-4 h-4 text-zinc-400 shrink-0" />
+              <Activity className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-100">
+            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
               {stats.totalLogins}
             </p>
           </div>
 
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-3.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <span className="truncate">{t.admin.totalBusinesses}</span>
-              <Building2 className="w-4 h-4 text-zinc-400 shrink-0" />
+              <Building2 className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-100">
+            <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
               {stats.totalBusinesses}
             </p>
           </div>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="bg-[#121214] border border-[#27272a] rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-3.5 sm:p-4 space-y-3">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.admin.searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
+                className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
               />
             </div>
 
@@ -527,7 +527,7 @@ export const AdminPage: React.FC = () => {
               aria-label="Sort users"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="w-full md:w-auto px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs font-medium bg-[#09090b] text-zinc-200 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+              className="w-full md:w-auto px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs font-medium bg-zinc-50 dark:bg-[#09090b] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
             >
               <option value="latest_login">{t.admin.sortLatestLogin}</option>
               <option value="most_logins">{t.admin.sortMostLogins}</option>
@@ -553,7 +553,7 @@ export const AdminPage: React.FC = () => {
                   className={
                     activityFilter === tab.id
                       ? 'px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-md cursor-pointer whitespace-nowrap shrink-0'
-                      : 'px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#09090b] text-zinc-400 hover:text-zinc-100 border border-[#27272a] rounded-md cursor-pointer whitespace-nowrap shrink-0'
+                      : 'px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-medium bg-zinc-50 dark:bg-[#09090b] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200 dark:border-[#27272a] rounded-md cursor-pointer whitespace-nowrap shrink-0'
                   }
                 >
                   {tab.label}
@@ -561,28 +561,28 @@ export const AdminPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="text-xs text-zinc-400 font-mono tabular-nums shrink-0">
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums shrink-0">
               {t.admin.showingCount} {filteredUsers.length} {t.admin.usersWord}
             </div>
           </div>
         </div>
 
         {generatedResetBanner && (
-          <div className="bg-[#121214] border border-[#22c55e]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-[#121214] border border-emerald-300 dark:border-[#22c55e]/40 shadow-xs dark:shadow-none rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#4ade80]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-[#4ade80]">
                 <KeyRound className="w-4 h-4 shrink-0" />
                 <span>{t.admin.resetCodeBannerTitle}</span>
               </div>
-              <p className="text-xs text-zinc-300 truncate">
+              <p className="text-xs text-zinc-700 dark:text-zinc-300 truncate">
                 {generatedResetBanner.displayName} ({generatedResetBanner.email})
               </p>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {t.admin.resetCodeExpiresNote} ({generatedResetBanner.expiresInMinutes}m)
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="px-3 py-1.5 bg-[#09090b] border border-[#27272a] rounded-lg font-mono text-sm font-bold tracking-widest text-zinc-100 select-all">
+              <span className="px-3 py-1.5 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg font-mono text-sm font-bold tracking-widest text-zinc-900 dark:text-zinc-100 select-all">
                 {generatedResetBanner.code}
               </span>
               <button
@@ -597,7 +597,7 @@ export const AdminPage: React.FC = () => {
                 type="button"
                 onClick={() => setGeneratedResetBanner(null)}
                 aria-label={t.common.close}
-                className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -606,30 +606,30 @@ export const AdminPage: React.FC = () => {
         )}
 
         {error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-sm text-red-300">
+          <div className="p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl text-sm text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
 
         {/* Users & Login Times List */}
         {loading ? (
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-10 text-center text-sm text-zinc-400">
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
             {t.common.loading}
           </div>
         ) : filteredUsers.length === 0 ? (
-          <div className="bg-[#121214] border border-[#27272a] rounded-xl p-10 text-center space-y-2">
-            <Users className="w-8 h-8 text-zinc-600 mx-auto" />
-            <h3 className="text-sm font-semibold text-zinc-200">{t.admin.noUsersTitle}</h3>
-            <p className="text-xs text-zinc-400">{t.admin.noUsersDesc}</p>
+          <div className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-10 text-center space-y-2">
+            <Users className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto" />
+            <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.admin.noUsersTitle}</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">{t.admin.noUsersDesc}</p>
           </div>
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden md:block bg-[#121214] border border-[#27272a] rounded-xl overflow-hidden">
+            <div className="hidden md:block bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#27272a] bg-[#09090b]/60 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                    <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#09090b]/60 text-[11px] font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                       <th className="px-4 py-3">{t.admin.userColumn}</th>
                       <th className="px-4 py-3">{t.admin.emailColumn}</th>
                       <th className="px-4 py-3">{t.admin.businessesColumn}</th>
@@ -639,45 +639,45 @@ export const AdminPage: React.FC = () => {
                       <th className="px-4 py-3 text-right">{t.admin.resetCodeColumn}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#27272a] text-sm">
+                  <tbody className="divide-y divide-zinc-200 dark:divide-[#27272a] text-sm">
                     {filteredUsers.map((row) => (
-                      <tr key={row.userId} className="hover:bg-[#18181b]/60 transition-colors">
+                      <tr key={row.userId} className="hover:bg-zinc-50 dark:hover:bg-[#18181b]/60 transition-colors">
                         <td className="px-4 py-3.5 align-top">
-                          <div className="font-medium text-zinc-100">{row.displayName}</div>
+                          <div className="font-medium text-zinc-900 dark:text-zinc-100">{row.displayName}</div>
                           <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
                             {row.userId}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 align-top font-mono text-xs text-zinc-300">
+                        <td className="px-4 py-3.5 align-top font-mono text-xs text-zinc-700 dark:text-zinc-300">
                           {row.email}
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <div className="text-xs font-medium text-zinc-200">
+                          <div className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                             {row.primaryBusinessName}
                           </div>
                           {row.businessNames.length > 1 && (
-                            <div className="text-[11px] text-zinc-400 mt-0.5">
+                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                               +{row.businessNames.length - 1}:{' '}
                               {row.businessNames.slice(1).join(', ')}
                             </div>
                           )}
                         </td>
                         <td className="px-4 py-3.5 align-top">
-                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums text-zinc-100">
-                            <Clock className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                            <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                             <span>{row.lastLoginFormatted}</span>
                           </div>
                           {row.hasRecordedLogin && (
-                            <div className="text-[11px] text-[#4ade80] font-mono mt-0.5 pl-5">
+                            <div className="text-[11px] text-emerald-600 dark:text-[#4ade80] font-mono mt-0.5 pl-5">
                               {formatRelativeTime(row.lastLoginMs, t.admin.justNow)}
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 align-top text-xs font-mono tabular-nums text-zinc-400">
+                        <td className="px-4 py-3.5 align-top text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                           {row.firstSeenFormatted}
                         </td>
                         <td className="px-4 py-3.5 align-top text-right">
-                          <span className="inline-block px-2 py-0.5 text-xs font-mono font-semibold tabular-nums bg-[#09090b] border border-[#27272a] text-zinc-100 rounded">
+                          <span className="inline-block px-2 py-0.5 text-xs font-mono font-semibold tabular-nums bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] text-zinc-900 dark:text-zinc-100 rounded">
                             {row.loginCount}
                           </span>
                         </td>
@@ -686,9 +686,9 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => handleGenerateResetCode(row)}
                             disabled={generatingResetUid === row.userId}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-md disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-md disabled:opacity-50 cursor-pointer whitespace-nowrap"
                           >
-                            <KeyRound className="w-3 h-3 text-[#4ade80]" />
+                            <KeyRound className="w-3 h-3 text-emerald-600 dark:text-[#4ade80]" />
                             <span>
                               {generatingResetUid === row.userId
                                 ? t.admin.generatingResetCode
@@ -708,52 +708,52 @@ export const AdminPage: React.FC = () => {
               {filteredUsers.map((row) => (
                 <div
                   key={row.userId}
-                  className="bg-[#121214] border border-[#27272a] rounded-xl p-4 space-y-3"
+                  className="bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] shadow-xs dark:shadow-none rounded-xl p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-zinc-100 truncate">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                         {row.displayName}
                       </p>
-                      <p className="text-xs font-mono text-zinc-400 truncate">{row.email}</p>
+                      <p className="text-xs font-mono text-zinc-600 dark:text-zinc-400 truncate">{row.email}</p>
                       <p className="text-[11px] font-mono text-zinc-500 truncate mt-0.5">
                         {row.userId}
                       </p>
                     </div>
-                    <span className="px-2 py-0.5 text-xs font-mono font-semibold tabular-nums bg-[#09090b] border border-[#27272a] text-zinc-100 rounded shrink-0">
+                    <span className="px-2 py-0.5 text-xs font-mono font-semibold tabular-nums bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] text-zinc-900 dark:text-zinc-100 rounded shrink-0">
                       {row.loginCount}x
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[#27272a] text-xs">
+                  <div className="grid grid-cols-1 gap-2 pt-2 border-t border-zinc-200 dark:border-[#27272a] text-xs">
                     <div className="flex items-start justify-between gap-3">
-                      <span className="text-zinc-400 shrink-0">{t.admin.businessesColumn}:</span>
-                      <span className="text-zinc-200 font-medium text-right break-words min-w-0">
+                      <span className="text-zinc-500 dark:text-zinc-400 shrink-0">{t.admin.businessesColumn}:</span>
+                      <span className="text-zinc-800 dark:text-zinc-200 font-medium text-right break-words min-w-0">
                         {row.businessNames.join(', ')}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-zinc-400">{t.admin.lastLoginColumn}:</span>
-                      <span className="font-mono tabular-nums text-[#4ade80] text-right">
+                      <span className="text-zinc-500 dark:text-zinc-400">{t.admin.lastLoginColumn}:</span>
+                      <span className="font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] text-right">
                         {row.lastLoginFormatted}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-zinc-400">{t.admin.firstSeenColumn}:</span>
-                      <span className="font-mono tabular-nums text-zinc-400 text-right">
+                      <span className="text-zinc-500 dark:text-zinc-400">{t.admin.firstSeenColumn}:</span>
+                      <span className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 text-right">
                         {row.firstSeenFormatted}
                       </span>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#27272a] flex justify-end">
+                  <div className="pt-2 border-t border-zinc-200 dark:border-[#27272a] flex justify-end">
                     <button
                       type="button"
                       onClick={() => handleGenerateResetCode(row)}
                       disabled={generatingResetUid === row.userId}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-medium bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-lg disabled:opacity-50 cursor-pointer"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-[#4ade80]" />
+                      <KeyRound className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                       <span>
                         {generatingResetUid === row.userId
                           ? t.admin.generatingResetCode

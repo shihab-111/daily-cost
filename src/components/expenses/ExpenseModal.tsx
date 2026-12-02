@@ -566,16 +566,16 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">
         {errorMsg && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+          <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
             {errorMsg}
           </div>
         )}
 
         {/* Ledger Scope Switch */}
-        <div className="p-3 bg-[#09090b] border border-[#27272a] rounded-lg space-y-3">
+        <div className="p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-zinc-300">Ledger Scope</span>
-            <div className="inline-flex p-0.5 bg-[#18181b] border border-[#27272a] rounded-lg">
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Ledger Scope</span>
+            <div className="inline-flex p-0.5 bg-zinc-200/70 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
               {(['business', 'personal'] as const).map((m) => (
                 <button
                   key={m}
@@ -584,7 +584,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                   className={`px-3 min-h-[36px] sm:min-h-0 py-1 text-xs font-medium rounded-md capitalize cursor-pointer ${
                     entryMode === m
                       ? 'bg-[#22c55e] text-zinc-950 font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   {m}
@@ -594,10 +594,10 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           </div>
 
           {entryMode === 'business' && businesses.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pt-2 border-t border-[#27272a]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pt-2 border-t border-zinc-200 dark:border-[#27272a]">
               <label
                 htmlFor="expense-business-select"
-                className="text-xs font-medium text-zinc-300 shrink-0"
+                className="text-xs font-medium text-zinc-700 dark:text-zinc-300 shrink-0"
               >
                 {t.business.activeBusinessLabel}
               </label>
@@ -605,7 +605,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                 id="expense-business-select"
                 value={entryBusinessId || activeBusinessId}
                 onChange={(e) => setEntryBusinessId(e.target.value)}
-                className="w-full sm:max-w-[240px] px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                className="w-full sm:max-w-[240px] px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
               >
                 {businesses.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -632,13 +632,13 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           />
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="expense-category-select" className="block text-xs font-medium text-zinc-300">
+              <label htmlFor="expense-category-select" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Category *
               </label>
               <button
                 type="button"
                 onClick={() => setAddingCat((v) => !v)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#4ade80] hover:text-[#86efac] min-h-[34px] sm:min-h-0 py-1 px-1 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-[#4ade80] hover:text-emerald-700 dark:hover:text-[#86efac] min-h-[34px] sm:min-h-0 py-1 px-1 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 {addingCat ? 'Close' : t.expenses.addCategoryBtn}
@@ -650,14 +650,14 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                   src={selectedCategoryItem.photoUrl}
                   alt={selectedCategoryItem.label}
                   referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-lg object-cover border border-[#27272a] shrink-0"
+                  className="w-9 h-9 rounded-lg object-cover border border-zinc-200 dark:border-[#27272a] shrink-0"
                 />
               )}
               <select
                 id="expense-category-select"
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value as ExpenseCategory)}
-                className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
               >
                 {selectOptions.map((opt) => (
                   <option key={opt.key} value={opt.key}>
@@ -667,7 +667,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
               </select>
             </div>
             {addingCat && (
-              <div className="p-2.5 bg-[#18181b] border border-[#27272a] rounded-lg space-y-2 mt-1">
+              <div className="p-2.5 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg space-y-2 mt-1">
                 <input
                   ref={quickCatFileRef}
                   type="file"
@@ -677,7 +677,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                 />
                 <div className="flex items-center gap-2">
                   {newCatPhoto ? (
-                    <div className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-md overflow-hidden border border-[#27272a] shrink-0">
+                    <div className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-md overflow-hidden border border-zinc-200 dark:border-[#27272a] shrink-0">
                       <img
                         src={newCatPhoto}
                         alt="New category"
@@ -699,7 +699,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                       disabled={processingCatPhoto}
                       onClick={() => quickCatFileRef.current?.click()}
                       title={t.expenses.uploadPhoto}
-                      className="w-10 h-10 sm:w-9 sm:h-9 rounded-md border border-dashed border-[#27272a] hover:border-[#22c55e] bg-[#09090b] flex items-center justify-center text-zinc-400 hover:text-[#4ade80] shrink-0 cursor-pointer"
+                      className="w-10 h-10 sm:w-9 sm:h-9 rounded-md border border-dashed border-zinc-300 dark:border-[#27272a] hover:border-[#22c55e] bg-white dark:bg-[#09090b] flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] shrink-0 cursor-pointer"
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                     </button>
@@ -710,12 +710,12 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                     value={newCatLabel}
                     onChange={(e) => setNewCatLabel(e.target.value)}
                     placeholder={t.expenses.addCategoryPlaceholder}
-                    className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
+                    className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
                   />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-end">
                   <div>
-                    <label className="block text-[10px] text-zinc-400 mb-0.5">
+                    <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-0.5">
                       {t.expenses.quantity}
                     </label>
                     <input
@@ -725,11 +725,11 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                       value={newCatQty}
                       onChange={(e) => setNewCatQty(e.target.value)}
                       placeholder="0"
-                      className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-zinc-400 mb-0.5">
+                    <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-0.5">
                       {t.expenses.perPiecePrice}
                     </label>
                     <input
@@ -739,7 +739,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                       value={newCatUnitPrice}
                       onChange={(e) => setNewCatUnitPrice(e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
                   <Button
@@ -803,9 +803,9 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           </div>
 
           {Number(quantity) > 0 && Number(unitPrice) > 0 && (
-            <div className="sm:col-span-2 text-xs font-mono tabular-nums text-zinc-400 -mt-2">
+            <div className="sm:col-span-2 text-xs font-mono tabular-nums text-zinc-600 dark:text-zinc-400 -mt-2">
               {quantity} pcs × {formatMoney(Number(unitPrice), currency)} ={' '}
-              <span className="text-[#4ade80] font-semibold">
+              <span className="text-emerald-600 dark:text-[#4ade80] font-semibold">
                 {formatMoney(Number(quantity) * Number(unitPrice), currency)}
               </span>
             </div>
@@ -835,9 +835,9 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
 
           {/* Business Expense Payment & Due Tracking */}
           {entryMode === 'business' && (
-            <div className="sm:col-span-2 p-3.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-3">
+            <div className="sm:col-span-2 p-3.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-200">
+                <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                   {t.expenses.paymentDueSectionTitle}
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -846,8 +846,8 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                     onClick={() => handleSelectPaymentStatus('paid')}
                     className={`px-2.5 min-h-[36px] sm:min-h-[30px] text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                       paymentStatus === 'paid'
-                        ? 'bg-[#22c55e]/20 text-[#4ade80] border-[#22c55e]/50 font-semibold'
-                        : 'bg-[#121214] text-zinc-400 border-[#27272a] hover:text-zinc-200'
+                        ? 'bg-emerald-50 dark:bg-[#22c55e]/20 text-emerald-700 dark:text-[#4ade80] border-emerald-300 dark:border-[#22c55e]/50 font-semibold'
+                        : 'bg-white dark:bg-[#121214] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-[#27272a] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
                     {t.expenses.fullPaidBtn}
@@ -857,8 +857,8 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                     onClick={() => handleSelectPaymentStatus('partial')}
                     className={`px-2.5 min-h-[36px] sm:min-h-[30px] text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                       paymentStatus === 'partial'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 font-semibold'
-                        : 'bg-[#121214] text-zinc-400 border-[#27272a] hover:text-zinc-200'
+                        ? 'bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/50 font-semibold'
+                        : 'bg-white dark:bg-[#121214] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-[#27272a] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
                     {t.expenses.partialBtn}
@@ -868,8 +868,8 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                     onClick={() => handleSelectPaymentStatus('due')}
                     className={`px-2.5 min-h-[36px] sm:min-h-[30px] text-xs font-medium rounded-md border transition-colors cursor-pointer ${
                       paymentStatus === 'due'
-                        ? 'bg-red-500/20 text-red-400 border-red-500/50 font-semibold'
-                        : 'bg-[#121214] text-zinc-400 border-[#27272a] hover:text-zinc-200'
+                        ? 'bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-400 border-red-300 dark:border-red-500/50 font-semibold'
+                        : 'bg-white dark:bg-[#121214] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-[#27272a] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
                   >
                     {t.expenses.fullDueBtn}
@@ -903,15 +903,15 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
               </div>
 
               {Number(amount) > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#27272a]/70 text-xs font-mono tabular-nums">
-                  <span className="text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-[#27272a]/70 text-xs font-mono tabular-nums">
+                  <span className="text-zinc-600 dark:text-zinc-400">
                     {t.expenses.total}:{' '}
-                    <span className="text-zinc-100 font-semibold">
+                    <span className="text-zinc-900 dark:text-zinc-100 font-semibold">
                       {formatMoney(Number(amount) || 0, currency)}
                     </span>
                   </span>
                   <div className="flex items-center gap-3">
-                    <span className="text-[#4ade80]">
+                    <span className="text-emerald-600 dark:text-[#4ade80]">
                       {t.expenses.statusPaid}:{' '}
                       {formatMoney(
                         paidAmount.trim() === ''
@@ -925,7 +925,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                     <span
                       className={
                         (Number(dueAmount) || 0) > 0
-                          ? 'text-amber-400 font-semibold'
+                          ? 'text-amber-600 dark:text-amber-400 font-semibold'
                           : 'text-zinc-500'
                       }
                     >
@@ -948,7 +948,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
 
         {/* Dynamic Category-Specific Fields */}
         {entryMode === 'business' && category === 'facebook_ads' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#18181b] border border-[#27272a] rounded-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
             <Input
               label="Ad Account ID"
               maxLength={120}
@@ -968,7 +968,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
         )}
 
         {entryMode === 'business' && category === 'marketing_promo' && (
-          <div className="p-4 bg-[#18181b] border border-[#27272a] rounded-lg">
+          <div className="p-4 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
             <Input
               label="Influencer / Agency / Partner Name"
               maxLength={160}
@@ -980,7 +980,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
         )}
 
         {entryMode === 'business' && category === 'photoshoot_model' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-[#18181b] border border-[#27272a] rounded-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
             <Input
               label="Model Name"
               maxLength={120}
@@ -1009,7 +1009,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           (category === 'operations_packaging' ||
             category === 'raw_materials' ||
             category === 'rent_utilities') && (
-            <div className="p-4 bg-[#18181b] border border-[#27272a] rounded-lg">
+            <div className="p-4 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
               <Input
                 label="Supplier / Courier / Landlord (Steadfast, Pathao, RedX, Chawkbazar)"
                 maxLength={160}
@@ -1021,7 +1021,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           )}
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-zinc-300">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             Description &amp; Notes
           </label>
           <textarea
@@ -1034,14 +1034,14 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                 ? 'Invoice breakdown, booking rate, box quantities, or bKash TrxID...'
                 : 'Itemized bazaar notes, utility meter bill period, or TrxID...'
             }
-            className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+            className="w-full px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
           />
         </div>
 
         {/* Receipt / Invoice Upload */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-medium text-zinc-300">
+            <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
               Receipt / Voucher Photos ({receipts.length}/10)
             </label>
             <input
@@ -1060,7 +1060,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
               disabled={processingFile || receipts.length >= 10}
               onClick={() => fileInputRef.current?.click()}
             >
-              <ImagePlus className="w-3.5 h-3.5 text-[#4ade80]" />
+              <ImagePlus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
               {processingFile ? 'Processing...' : 'Upload Receipt'}
             </Button>
           </div>
@@ -1070,7 +1070,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
               {receipts.map((rcp, idx) => (
                 <div
                   key={`${rcp.fileName}-${idx}`}
-                  className="relative group bg-[#18181b] border border-[#27272a] rounded-lg overflow-hidden aspect-[4/3]"
+                  className="relative group bg-zinc-100 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg overflow-hidden aspect-[4/3]"
                 >
                   <img
                     src={rcp.dataUrl}
@@ -1097,7 +1097,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
           )}
         </div>
 
-        <div className="pt-4 border-t border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="pt-4 border-t border-zinc-200 dark:border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="secondary"

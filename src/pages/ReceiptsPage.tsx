@@ -867,7 +867,7 @@ export const ReceiptsPage: React.FC = () => {
             {downloadingPng ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
             )}
             <span>PNG</span>
           </Button>
@@ -891,10 +891,10 @@ export const ReceiptsPage: React.FC = () => {
         {/* Studio Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 no-print">
           <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-semibold text-zinc-100">
+            <h2 className="text-lg sm:text-xl font-semibold text-zinc-900 dark:text-zinc-100">
               BD Receipt &amp; Memo Studio
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
               Customize logo size &amp; position, header background, memo title, typography, BD delivery, and export PDF or PNG.
             </p>
           </div>
@@ -929,15 +929,15 @@ export const ReceiptsPage: React.FC = () => {
             className={cn(
               'px-4 py-3 rounded-xl border text-xs flex items-center justify-between gap-3 no-print',
               feedback.type === 'success'
-                ? 'bg-[#22c55e]/10 border-[#22c55e]/30 text-[#4ade80]'
-                : 'bg-red-500/10 border-red-500/30 text-red-400'
+                ? 'bg-emerald-50 dark:bg-[#22c55e]/10 border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80]'
+                : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400'
             )}
           >
             <span>{feedback.text}</span>
             <button
               type="button"
               onClick={() => setFeedback(null)}
-              className="text-zinc-400 hover:text-zinc-100 cursor-pointer text-xs shrink-0"
+              className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer text-xs shrink-0"
             >
               Dismiss
             </button>
@@ -949,7 +949,7 @@ export const ReceiptsPage: React.FC = () => {
           {/* Editor Column */}
           <Card className="xl:col-span-5 p-4 sm:p-5 space-y-5 no-print">
             {/* Segmented Tab Bar */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#09090b] border border-[#27272a] rounded-lg">
+            <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
               {(
                 [
                   { id: 'brand', label: t.receipts.brandStyleTab },
@@ -964,8 +964,8 @@ export const ReceiptsPage: React.FC = () => {
                   className={cn(
                     'min-h-[40px] sm:min-h-0 py-2 px-1.5 sm:px-2.5 rounded-md text-[11px] sm:text-xs font-medium transition-colors cursor-pointer text-center leading-tight',
                     activeTab === tab.id
-                      ? 'bg-[#22c55e]/15 text-[#4ade80] border border-[#22c55e]/30'
-                      : 'text-zinc-400 hover:text-zinc-100 border border-transparent'
+                      ? 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border border-emerald-200 dark:border-[#22c55e]/30'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 border border-transparent'
                   )}
                 >
                   {tab.label}
@@ -977,7 +977,7 @@ export const ReceiptsPage: React.FC = () => {
             {activeTab === 'brand' && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Memo / Document Title
                   </label>
                   <div className="flex flex-wrap gap-1.5 mb-2">
@@ -989,8 +989,8 @@ export const ReceiptsPage: React.FC = () => {
                         className={cn(
                           'px-2.5 py-1.5 sm:py-1 rounded-md border text-[11px] font-medium cursor-pointer',
                           draft.memoTitle === preset
-                            ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                            : 'bg-[#09090b] border-[#27272a] text-zinc-400 hover:text-zinc-100'
+                            ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
+                            : 'bg-zinc-50 dark:bg-[#09090b] border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                         )}
                       >
                         {preset}
@@ -1005,12 +1005,12 @@ export const ReceiptsPage: React.FC = () => {
                       setDraft((prev) => ({ ...prev, memoTitle: e.target.value }))
                     }
                     placeholder="Money Receipt"
-                    className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                    className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">Logo Type</label>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Logo Type</label>
                   <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                     {(
                       [
@@ -1031,8 +1031,8 @@ export const ReceiptsPage: React.FC = () => {
                         className={cn(
                           'px-1.5 sm:px-2.5 min-h-[40px] sm:min-h-0 py-2 rounded-lg border text-[11px] sm:text-xs font-medium transition-colors cursor-pointer leading-tight text-center',
                           draft.logoType === opt.id
-                            ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                            : 'bg-[#09090b] border-[#27272a] text-zinc-400 hover:text-zinc-100'
+                            ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
+                            : 'bg-zinc-50 dark:bg-[#09090b] border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                         )}
                       >
                         {opt.label}
@@ -1055,7 +1055,7 @@ export const ReceiptsPage: React.FC = () => {
 
                 {draft.logoType === 'uploaded' && (
                   <div className="space-y-2">
-                    <label className="block text-xs font-medium text-zinc-300">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       Brand Logo Image
                     </label>
                     <input
@@ -1065,20 +1065,20 @@ export const ReceiptsPage: React.FC = () => {
                       className="hidden"
                       onChange={(e) => handleLogoUpload(e.target.files)}
                     />
-                    <div className="flex items-center gap-3 p-3 bg-[#09090b] border border-[#27272a] rounded-lg">
+                    <div className="flex items-center gap-3 p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg">
                       {draft.logoDataUrl ? (
                         <img
                           src={isEkTallyLogo(draft.logoDataUrl) ? EKTALLY_LOGO_URL : draft.logoDataUrl}
                           alt="Uploaded brand logo"
                           className={cn(
-                            'h-11 rounded-md border border-[#27272a] shrink-0',
+                            'h-11 rounded-md border border-zinc-300 dark:border-[#27272a] shrink-0',
                             isEkTallyLogo(draft.logoDataUrl)
-                              ? 'w-auto max-w-[130px] object-contain bg-[#121214] px-2.5 py-1.5'
+                              ? 'w-auto max-w-[130px] object-contain bg-zinc-900 dark:bg-[#121214] px-2.5 py-1.5'
                               : 'w-11 object-cover'
                           )}
                         />
                       ) : (
-                        <div className="w-11 h-11 rounded-md bg-[#18181b] border border-dashed border-[#27272a] flex items-center justify-center text-zinc-500 shrink-0">
+                        <div className="w-11 h-11 rounded-md bg-zinc-100 dark:bg-[#18181b] border border-dashed border-zinc-300 dark:border-[#27272a] flex items-center justify-center text-zinc-500 shrink-0">
                           <ImagePlus className="w-4 h-4" />
                         </div>
                       )}
@@ -1220,7 +1220,7 @@ export const ReceiptsPage: React.FC = () => {
 
                 {/* Accent Color */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Primary Brand Accent Color
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1237,7 +1237,9 @@ export const ReceiptsPage: React.FC = () => {
                           }
                           className={cn(
                             'w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer transition-transform hover:scale-105',
-                            active ? 'border-white ring-2 ring-white/30' : 'border-zinc-700'
+                            active
+                              ? 'border-zinc-900 dark:border-white ring-2 ring-zinc-900/25 dark:ring-white/30'
+                              : 'border-zinc-300 dark:border-zinc-700'
                           )}
                           style={{ backgroundColor: preset.hex }}
                         >
@@ -1246,7 +1248,7 @@ export const ReceiptsPage: React.FC = () => {
                       );
                     })}
 
-                    <label className="flex items-center gap-2 px-2.5 py-1 bg-[#09090b] border border-[#27272a] rounded-lg cursor-pointer">
+                    <label className="flex items-center gap-2 px-2.5 py-1 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg cursor-pointer">
                       <input
                         type="color"
                         value={
@@ -1259,7 +1261,7 @@ export const ReceiptsPage: React.FC = () => {
                         }
                         className="w-5 h-5 bg-transparent border-0 cursor-pointer p-0"
                       />
-                      <span className="text-xs font-mono text-zinc-300 uppercase">
+                      <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 uppercase">
                         {draft.accentColor}
                       </span>
                     </label>
@@ -1268,7 +1270,7 @@ export const ReceiptsPage: React.FC = () => {
 
                 {/* Header Background Color */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Header Background Tint
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1285,7 +1287,9 @@ export const ReceiptsPage: React.FC = () => {
                           }
                           className={cn(
                             'w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer transition-transform hover:scale-105',
-                            active ? 'border-[#22c55e] ring-2 ring-[#22c55e]/40' : 'border-zinc-600'
+                            active
+                              ? 'border-[#22c55e] ring-2 ring-[#22c55e]/40'
+                              : 'border-zinc-300 dark:border-zinc-600'
                           )}
                           style={{ backgroundColor: preset.hex }}
                         >
@@ -1303,7 +1307,7 @@ export const ReceiptsPage: React.FC = () => {
                       );
                     })}
 
-                    <label className="flex items-center gap-2 px-2.5 py-1 bg-[#09090b] border border-[#27272a] rounded-lg cursor-pointer">
+                    <label className="flex items-center gap-2 px-2.5 py-1 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg cursor-pointer">
                       <input
                         type="color"
                         value={
@@ -1316,7 +1320,7 @@ export const ReceiptsPage: React.FC = () => {
                         }
                         className="w-5 h-5 bg-transparent border-0 cursor-pointer p-0"
                       />
-                      <span className="text-xs font-mono text-zinc-300 uppercase">
+                      <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300 uppercase">
                         {draft.headerBgColor}
                       </span>
                     </label>
@@ -1365,7 +1369,7 @@ export const ReceiptsPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Footer / Return Policy / Terms
                   </label>
                   <textarea
@@ -1375,7 +1379,7 @@ export const ReceiptsPage: React.FC = () => {
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, footerNote: e.target.value }))
                     }
-                    className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                    className="w-full px-3 py-2 text-base sm:text-sm bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                   />
                 </div>
 
@@ -1389,7 +1393,7 @@ export const ReceiptsPage: React.FC = () => {
                   {savingTemplate ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <BookmarkCheck className="w-4 h-4 text-[#4ade80]" />
+                    <BookmarkCheck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80]" />
                   )}
                   {t.receipts.saveBrandStyle}
                 </Button>
@@ -1400,14 +1404,14 @@ export const ReceiptsPage: React.FC = () => {
             {activeTab === 'customer' && (
               <div className="space-y-4">
                 {customers.length > 0 && (
-                  <div className="p-3 bg-[#09090b] border border-[#27272a] rounded-lg space-y-1.5">
-                    <label className="block text-xs font-medium text-zinc-300">
+                  <div className="p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg space-y-1.5">
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       Quick Fill from Saved BD Customers
                     </label>
                     <select
                       value={selectedCustomerId}
                       onChange={(e) => handleSelectSavedCustomer(e.target.value)}
-                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs bg-[#18181b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs bg-white dark:bg-[#18181b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                     >
                       <option value="">Select saved customer or enter manually below...</option>
                       {customers.map((c) => (
@@ -1422,7 +1426,7 @@ export const ReceiptsPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-zinc-300">
+                      <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                         Memo / Receipt # *
                       </label>
                       <button
@@ -1433,7 +1437,7 @@ export const ReceiptsPage: React.FC = () => {
                             receiptNumber: generateReceiptNumber(),
                           }))
                         }
-                        className="inline-flex items-center gap-1 text-[11px] text-[#4ade80] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Auto
@@ -1445,7 +1449,7 @@ export const ReceiptsPage: React.FC = () => {
                       onChange={(e) =>
                         setDraft((prev) => ({ ...prev, receiptNumber: e.target.value }))
                       }
-                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
 
@@ -1462,7 +1466,7 @@ export const ReceiptsPage: React.FC = () => {
 
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-medium text-zinc-300">
+                    <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       Issue Time (Asia/Dhaka BST)
                     </label>
                     <button
@@ -1471,7 +1475,7 @@ export const ReceiptsPage: React.FC = () => {
                         const { date, time } = getNowDhakaDateTime();
                         setDraft((prev) => ({ ...prev, issueDate: date, issueTime: time }));
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] text-[#4ade80] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
                     >
                       <Clock className="w-3 h-3" />
                       Set Dhaka Now
@@ -1484,7 +1488,7 @@ export const ReceiptsPage: React.FC = () => {
                       setDraft((prev) => ({ ...prev, issueTime: e.target.value }))
                     }
                     placeholder="10:30 AM BST"
-                    className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                    className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                   />
                 </div>
 
@@ -1587,7 +1591,7 @@ export const ReceiptsPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Delivery Zone (Auto-sets BD Courier Charge)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1605,8 +1609,8 @@ export const ReceiptsPage: React.FC = () => {
                         className={cn(
                           'px-2.5 min-h-[40px] sm:min-h-0 py-2 rounded-lg border text-xs sm:text-[11px] font-medium transition-colors cursor-pointer',
                           draft.deliveryZone === z.id
-                            ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                            : 'bg-[#09090b] border-[#27272a] text-zinc-400 hover:text-zinc-100'
+                            ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
+                            : 'bg-zinc-50 dark:bg-[#09090b] border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                         )}
                       >
                         {z.label}
@@ -1630,15 +1634,15 @@ export const ReceiptsPage: React.FC = () => {
             {/* TAB 3: ITEMS & TOTALS */}
             {activeTab === 'items' && (
               <div className="space-y-4">
-                <div className="p-3 bg-[#09090b] border border-[#27272a] rounded-lg space-y-2">
-                  <label className="block text-xs font-medium text-zinc-300">
+                <div className="p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg space-y-2">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     Quick Add from Product Inventory
                   </label>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                     <select
                       value={selectedProductId}
                       onChange={(e) => setSelectedProductId(e.target.value)}
-                      className="w-full sm:flex-1 min-w-0 px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs bg-[#18181b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                      className="w-full sm:flex-1 min-w-0 px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-xs bg-white dark:bg-[#18181b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                     >
                       <option value="">Select inventory SKU...</option>
                       {products.map((p) => (
@@ -1663,7 +1667,7 @@ export const ReceiptsPage: React.FC = () => {
 
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-zinc-300">
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                       Line Items ({draft.items.length}/30)
                     </span>
                     <Button
@@ -1682,7 +1686,7 @@ export const ReceiptsPage: React.FC = () => {
                     {draft.items.map((item, idx) => (
                       <div
                         key={idx}
-                        className="p-3 bg-[#09090b] border border-[#27272a] rounded-lg space-y-2"
+                        className="p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg space-y-2"
                       >
                         <div className="flex items-center gap-2">
                           <input
@@ -1691,14 +1695,14 @@ export const ReceiptsPage: React.FC = () => {
                             maxLength={160}
                             placeholder="Product or service name"
                             onChange={(e) => handleItemChange(idx, 'name', e.target.value)}
-                            className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-[#18181b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                            className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 text-base sm:text-xs bg-white dark:bg-[#18181b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                           />
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(idx)}
                             disabled={draft.items.length <= 1}
                             title="Remove item"
-                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 hover:text-red-400 disabled:opacity-30 cursor-pointer shrink-0"
+                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-30 cursor-pointer shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1713,7 +1717,7 @@ export const ReceiptsPage: React.FC = () => {
                               maxLength={60}
                               placeholder="SKU"
                               onChange={(e) => handleItemChange(idx, 'sku', e.target.value)}
-                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-white dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                             />
                           </div>
                           <div>
@@ -1726,7 +1730,7 @@ export const ReceiptsPage: React.FC = () => {
                               onChange={(e) =>
                                 handleItemChange(idx, 'qty', Number(e.target.value))
                               }
-                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-md tabular-nums focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-white dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#27272a] rounded-md tabular-nums focus:outline-none focus:border-[#22c55e]"
                             />
                           </div>
                           <div>
@@ -1741,7 +1745,7 @@ export const ReceiptsPage: React.FC = () => {
                               onChange={(e) =>
                                 handleItemChange(idx, 'unitPrice', Number(e.target.value))
                               }
-                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-md tabular-nums focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono bg-white dark:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-[#27272a] rounded-md tabular-nums focus:outline-none focus:border-[#22c55e]"
                             />
                           </div>
                         </div>
@@ -1751,7 +1755,7 @@ export const ReceiptsPage: React.FC = () => {
                 </div>
 
                 {/* Charges & Paid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#27272a]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-zinc-200 dark:border-[#27272a]">
                   <Select
                     label="Currency"
                     value={draft.currency}
@@ -1813,11 +1817,11 @@ export const ReceiptsPage: React.FC = () => {
                   />
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-medium text-zinc-300">Paid Amount</label>
+                      <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Paid Amount</label>
                       <button
                         type="button"
                         onClick={handleMarkPaidInFull}
-                        className="text-[11px] text-[#4ade80] hover:underline cursor-pointer"
+                        className="text-[11px] text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
                       >
                         Paid Full
                       </button>
@@ -1832,21 +1836,21 @@ export const ReceiptsPage: React.FC = () => {
                           paidAmount: Math.max(0, Number(e.target.value) || 0),
                         }))
                       }
-                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg tabular-nums focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm font-mono bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg tabular-nums focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-[#09090b] border border-[#27272a] rounded-lg grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className="p-3 bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-zinc-400">Grand Total:</span>
-                    <span className="font-mono font-semibold text-[#4ade80] tabular-nums">
+                    <span className="text-zinc-600 dark:text-zinc-400">Grand Total:</span>
+                    <span className="font-mono font-semibold text-emerald-600 dark:text-[#4ade80] tabular-nums">
                       {formatMoney(draft.grandTotal, draft.currency)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-zinc-400">Due:</span>
-                    <span className="font-mono font-semibold text-zinc-100 tabular-nums">
+                    <span className="text-zinc-600 dark:text-zinc-400">Due:</span>
+                    <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
                       {formatMoney(draft.dueAmount, draft.currency)}
                     </span>
                   </div>
@@ -1858,9 +1862,9 @@ export const ReceiptsPage: React.FC = () => {
           {/* Live Preview Column */}
           <div className="xl:col-span-7 space-y-3 sm:space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 no-print">
-              <div className="text-xs text-zinc-400">
+              <div className="text-xs text-zinc-600 dark:text-zinc-400">
                 {t.receipts.livePreview} ·{' '}
-                <span className="font-mono text-zinc-200">
+                <span className="font-mono text-zinc-800 dark:text-zinc-200">
                   {draft.paperStyle === 'pos_thermal'
                     ? 'POS 80mm Thermal'
                     : draft.paperStyle === 'dark_luxury'
@@ -1888,7 +1892,7 @@ export const ReceiptsPage: React.FC = () => {
                   {downloadingPng ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+                    <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   )}
                   {t.receipts.downloadPng}
                 </Button>
@@ -1908,7 +1912,7 @@ export const ReceiptsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-2.5 sm:p-6 bg-[#121214] border border-[#27272a] rounded-xl overflow-x-auto">
+            <div className="p-2.5 sm:p-6 bg-zinc-100/90 dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl overflow-x-auto">
               <ReceiptPreview receipt={draft} />
             </div>
           </div>
@@ -1916,83 +1920,83 @@ export const ReceiptsPage: React.FC = () => {
 
         {/* Saved Receipts History */}
         <Card className="overflow-hidden no-print">
-          <div className="px-4 py-4 sm:px-5 border-b border-[#27272a] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="px-4 py-4 sm:px-5 border-b border-zinc-200 dark:border-[#27272a] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 {t.receipts.savedReceipts} ({receipts.length})
               </h3>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                 Private to your account. Reload any receipt to edit, export PDF, or download PNG.
               </p>
             </div>
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search receipt #, customer, phone..."
-                className="w-full pl-8 pr-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 text-base sm:text-xs bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                className="w-full pl-8 pr-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 text-base sm:text-xs bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
               />
             </div>
           </div>
 
           {receiptsError && (
-            <div className="px-4 sm:px-5 py-3 text-xs text-red-400 bg-red-500/10 border-b border-red-500/20">
+            <div className="px-4 sm:px-5 py-3 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border-b border-red-200 dark:border-red-500/20">
               {receiptsError}
             </div>
           )}
 
           {receiptsLoading ? (
-            <div className="px-5 py-10 flex items-center justify-center gap-2 text-xs text-zinc-400">
+            <div className="px-5 py-10 flex items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
               <Loader2 className="w-4 h-4 animate-spin text-[#22c55e]" />
               Loading saved receipts...
             </div>
           ) : filteredReceipts.length === 0 ? (
-            <div className="px-5 py-10 text-center text-xs text-zinc-400">
+            <div className="px-5 py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No saved receipts yet. Customize a receipt above and click Save Receipt.
             </div>
           ) : (
             <>
               {/* Mobile Saved Receipts Cards */}
-              <div className="md:hidden divide-y divide-[#27272a]">
+              <div className="md:hidden divide-y divide-zinc-200 dark:divide-[#27272a]">
                 {filteredReceipts.map((r) => (
                   <div key={r.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-semibold text-zinc-100 truncate">
+                          <span className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                             {r.receiptNumber}
                           </span>
-                          <span className="text-[11px] font-mono uppercase text-zinc-400">
+                          <span className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">
                             · {r.status}
                           </span>
                         </div>
-                        <p className="text-[11px] font-mono text-zinc-400 tabular-nums mt-0.5">
+                        <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
                           {[r.issueDate, r.issueTime].filter(Boolean).join(' · ')}
                         </p>
                       </div>
-                      <span className="font-mono text-sm font-semibold text-[#4ade80] tabular-nums shrink-0">
+                      <span className="font-mono text-sm font-semibold text-emerald-600 dark:text-[#4ade80] tabular-nums shrink-0">
                         {formatMoney(r.grandTotal, r.currency)}
                       </span>
                     </div>
 
                     <div className="text-xs space-y-0.5">
-                      <p className="font-medium text-zinc-100">
+                      <p className="font-medium text-zinc-900 dark:text-zinc-100">
                         {r.customerName}
                         {r.customerPhone ? (
-                          <span className="font-mono text-zinc-400 ml-1.5">
+                          <span className="font-mono text-zinc-500 dark:text-zinc-400 ml-1.5">
                             · {r.customerPhone}
                           </span>
                         ) : null}
                       </p>
-                      <p className="text-zinc-400">
+                      <p className="text-zinc-600 dark:text-zinc-400">
                         {r.customerDistrict || 'Dhaka'}
                         {r.courierName ? ` · ${r.courierName}` : ''}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#27272a]/70">
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200 dark:border-[#27272a]/70">
                       <Button
                         variant="secondary"
                         size="sm"
@@ -2009,7 +2013,7 @@ export const ReceiptsPage: React.FC = () => {
                         onClick={() => void handleDownloadSavedReceipt(r, 'pdf')}
                         title="Download PDF"
                       >
-                        <FileDown className="w-3.5 h-3.5 text-[#4ade80]" />
+                        <FileDown className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                         <span>PDF</span>
                       </Button>
                       <Button
@@ -2040,7 +2044,7 @@ export const ReceiptsPage: React.FC = () => {
                           onClick={() => setConfirmDeleteId(r.id)}
                           title="Delete receipt"
                         >
-                          <Trash2 className="w-4 h-4 text-red-400" />
+                          <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400" />
                         </Button>
                       )}
                     </div>
@@ -2052,7 +2056,7 @@ export const ReceiptsPage: React.FC = () => {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#27272a] text-[11px] font-mono uppercase tracking-wider text-zinc-400 bg-[#09090b]/50">
+                    <tr className="border-b border-zinc-200 dark:border-[#27272a] text-[11px] font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-[#09090b]/50">
                       <th className="py-2.5 px-4">Receipt #</th>
                       <th className="py-2.5 px-4">Date &amp; Time</th>
                       <th className="py-2.5 px-4">Customer</th>
@@ -2062,31 +2066,31 @@ export const ReceiptsPage: React.FC = () => {
                       <th className="py-2.5 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#27272a] text-xs">
+                  <tbody className="divide-y divide-zinc-200 dark:divide-[#27272a] text-xs">
                     {filteredReceipts.map((r) => (
-                      <tr key={r.id} className="hover:bg-[#09090b]/40">
-                        <td className="py-3 px-4 font-mono font-semibold text-zinc-100 whitespace-nowrap">
+                      <tr key={r.id} className="hover:bg-zinc-50 dark:hover:bg-[#09090b]/40">
+                        <td className="py-3 px-4 font-mono font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
                           {r.receiptNumber}
                         </td>
-                        <td className="py-3 px-4 font-mono text-zinc-400 tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono text-zinc-500 dark:text-zinc-400 tabular-nums whitespace-nowrap">
                           {[r.issueDate, r.issueTime].filter(Boolean).join(' · ')}
                         </td>
                         <td className="py-3 px-4 min-w-[160px]">
-                          <p className="font-medium text-zinc-100">{r.customerName}</p>
+                          <p className="font-medium text-zinc-900 dark:text-zinc-100">{r.customerName}</p>
                           {r.customerPhone && (
-                            <p className="text-[11px] font-mono text-zinc-400 tabular-nums">
+                            <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
                               {r.customerPhone}
                             </p>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-zinc-300">
+                        <td className="py-3 px-4 text-zinc-700 dark:text-zinc-300">
                           {r.customerDistrict || 'Dhaka'}
                           {r.courierName ? ` · ${r.courierName}` : ''}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#4ade80] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-600 dark:text-[#4ade80] tabular-nums whitespace-nowrap">
                           {formatMoney(r.grandTotal, r.currency)}
                         </td>
-                        <td className="py-3 px-4 font-mono uppercase text-zinc-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono uppercase text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                           {r.status}
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -2105,7 +2109,7 @@ export const ReceiptsPage: React.FC = () => {
                               onClick={() => void handleDownloadSavedReceipt(r, 'pdf')}
                               title="Download PDF"
                             >
-                              <FileDown className="w-3.5 h-3.5 text-[#4ade80]" />
+                              <FileDown className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                             </Button>
                             <Button
                               variant="ghost"
@@ -2131,7 +2135,7 @@ export const ReceiptsPage: React.FC = () => {
                                 onClick={() => setConfirmDeleteId(r.id)}
                                 title="Delete receipt"
                               >
-                                <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                                <Trash2 className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
                               </Button>
                             )}
                           </div>

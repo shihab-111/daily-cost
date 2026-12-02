@@ -299,7 +299,7 @@ export const DashboardPage: React.FC = () => {
               className="flex-1 md:flex-none min-h-[40px] md:min-h-0"
               onClick={() => setProductModalOpen(true)}
             >
-              <Plus className="w-3.5 h-3.5 text-[#4ade80]" />
+              <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
               <span>{t.dashboard.addProduct}</span>
             </Button>
           )}
@@ -318,7 +318,7 @@ export const DashboardPage: React.FC = () => {
         {/* Date Range Filter & Export Bar */}
         <Card className="p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 min-w-0">
-            <div className="flex items-center gap-1 p-1 bg-[#09090b] border border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
+            <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
               {(
                 [
                   { id: 'all', label: t.common.allTime },
@@ -334,8 +334,8 @@ export const DashboardPage: React.FC = () => {
                   onClick={() => setDatePreset(preset.id)}
                   className={`px-3 min-h-[38px] sm:min-h-0 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     datePreset === preset.id
-                      ? 'bg-[#22c55e] text-zinc-950 font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-[#22c55e] text-zinc-950 font-semibold shadow-xs'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   {preset.label}
@@ -349,14 +349,14 @@ export const DashboardPage: React.FC = () => {
                   type="date"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono bg-[#09090b] border border-[#27272a] rounded-lg text-zinc-100"
+                  className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono bg-zinc-50 dark:bg-[#09090b] border border-zinc-300 dark:border-[#27272a] rounded-lg text-zinc-900 dark:text-zinc-100"
                 />
                 <span className="text-xs text-zinc-500 text-center sm:text-left">{t.common.to}</span>
                 <input
                   type="date"
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono bg-[#09090b] border border-[#27272a] rounded-lg text-zinc-100"
+                  className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono bg-zinc-50 dark:bg-[#09090b] border border-zinc-300 dark:border-[#27272a] rounded-lg text-zinc-900 dark:text-zinc-100"
                 />
               </div>
             )}
@@ -370,7 +370,7 @@ export const DashboardPage: React.FC = () => {
               disabled={filteredExpenses.length === 0}
               onClick={() => exportExpensesCsv(filteredExpenses, categoryLabels)}
             >
-              <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
               {mode === 'business' ? t.dashboard.businessCsv : t.dashboard.personalCsv}
             </Button>
             {mode === 'business' && (
@@ -381,7 +381,7 @@ export const DashboardPage: React.FC = () => {
                 disabled={businessProducts.length === 0}
                 onClick={() => exportProductsCsv(businessProducts)}
               >
-                <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+                <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                 {t.dashboard.inventoryCsv}
               </Button>
             )}
@@ -395,8 +395,8 @@ export const DashboardPage: React.FC = () => {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
           >
             <Card className="p-4 sm:p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.businessExpenses}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.businessExpenses}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-2">
                 {expLoading ? '—' : formatMoney(businessKpis.totalExpensesBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -405,8 +405,8 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.marketingAdsSpend}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.marketingAdsSpend}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] mt-2">
                 {expLoading ? '—' : formatMoney(businessKpis.marketingSpendBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -416,8 +416,8 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.inventoryCostValue}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.inventoryCostValue}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-2">
                 {prodLoading ? '—' : formatMoney(businessKpis.inventoryCostValueBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -426,13 +426,13 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.totalUnitsStocked}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.totalUnitsStocked}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-2">
                 {prodLoading ? '—' : businessKpis.totalUnits.toLocaleString('en-BD')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
                 {businessProducts.length} {t.dashboard.skus} ·{' '}
-                <span className={businessKpis.lowOrOutCount > 0 ? 'text-amber-400' : 'text-[#4ade80]'}>
+                <span className={businessKpis.lowOrOutCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-[#4ade80]'}>
                   {businessKpis.lowOrOutCount} {t.dashboard.lowOutAlert}
                 </span>
               </p>
@@ -444,8 +444,8 @@ export const DashboardPage: React.FC = () => {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
           >
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.thisMonthSpending}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.thisMonthSpending}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-2">
                 {expLoading ? '—' : formatMoney(personalKpis.thisMonthSpendBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -454,14 +454,14 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.monthlyBudgetCap}</p>
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.monthlyBudgetCap}</p>
               <p
                 className={`text-2xl font-semibold font-mono tabular-nums mt-2 ${
                   personalKpis.budgetRemainingBdt < 0
-                    ? 'text-red-400'
+                    ? 'text-red-600 dark:text-red-400'
                     : personalKpis.budgetPct >= 85
-                    ? 'text-amber-400'
-                    : 'text-[#4ade80]'
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-emerald-600 dark:text-[#4ade80]'
                 }`}
               >
                 {expLoading ? '—' : formatMoney(personalKpis.budgetRemainingBdt, 'BDT')}
@@ -475,8 +475,8 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.dailyAverageSpend}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.dailyAverageSpend}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-2">
                 {expLoading ? '—' : formatMoney(personalKpis.dailyAverageBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -485,8 +485,8 @@ export const DashboardPage: React.FC = () => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-xs font-medium text-zinc-400">{t.dashboard.todaysSpendDhaka}</p>
-              <p className="text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-2">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{t.dashboard.todaysSpendDhaka}</p>
+              <p className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] mt-2">
                 {expLoading ? '—' : formatMoney(personalKpis.todaySpendBdt, 'BDT')}
               </p>
               <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1.5">
@@ -504,8 +504,8 @@ export const DashboardPage: React.FC = () => {
                 <div
                   className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
                     businessKpis.netProfitLossBdt >= 0
-                      ? 'bg-[#22c55e]/15 border-[#22c55e]/30 text-[#4ade80]'
-                      : 'bg-red-500/15 border-red-500/30 text-red-400'
+                      ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-200 dark:border-[#22c55e]/30 text-emerald-600 dark:text-[#4ade80]'
+                      : 'bg-red-50 dark:bg-red-500/15 border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400'
                   }`}
                 >
                   {businessKpis.netProfitLossBdt >= 0 ? (
@@ -516,16 +516,16 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-zinc-100">
+                    <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                       {t.dashboard.pnlCardTitle}
                     </h2>
                     <span
                       className={`px-2 py-0.5 text-[10px] font-mono font-semibold uppercase rounded border ${
                         businessKpis.netProfitLossBdt > 0
-                          ? 'bg-[#22c55e]/15 text-[#4ade80] border-[#22c55e]/30'
+                          ? 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border-emerald-200 dark:border-[#22c55e]/30'
                           : businessKpis.netProfitLossBdt < 0
-                          ? 'bg-red-500/15 text-red-400 border-red-500/30'
-                          : 'bg-zinc-800 text-zinc-300 border-zinc-700'
+                          ? 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/30'
+                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
                       }`}
                     >
                       {businessKpis.netProfitLossBdt > 0
@@ -535,30 +535,30 @@ export const DashboardPage: React.FC = () => {
                         : t.dashboard.breakEvenBadge}
                     </span>
                   </div>
-                  <p className="text-xs text-zinc-400 mt-0.5">{t.dashboard.pnlCardDesc}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">{t.dashboard.pnlCardDesc}</p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <Link
                   to="/partners"
-                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
                 >
-                  <Handshake className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Handshake className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   <span>{t.nav.partners}</span>
                 </Link>
                 <Link
                   to="/customers"
-                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
                 >
-                  <Users className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   <span>{t.nav.customersBd}</span>
                 </Link>
                 <Link
                   to="/expenses"
-                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-zinc-50 dark:bg-[#09090b] hover:bg-zinc-100 dark:hover:bg-[#18181b] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-[#27272a] rounded-lg transition-colors whitespace-nowrap"
                 >
-                  <Receipt className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Receipt className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   <span>{t.nav.businessExpenses}</span>
                 </Link>
               </div>
@@ -566,14 +566,14 @@ export const DashboardPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {/* Total Invested from Partners & Invest */}
-              <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a]">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a]">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-zinc-400 truncate">
+                  <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 truncate">
                     {t.dashboard.totalInvestedLabel}
                   </p>
-                  <Handshake className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <Handshake className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
                 </div>
-                <p className="text-xl font-semibold font-mono tabular-nums text-sky-400 mt-1.5">
+                <p className="text-xl font-semibold font-mono tabular-nums text-sky-600 dark:text-sky-400 mt-1.5">
                   {partnersLoading ? '—' : formatMoney(businessKpis.totalInvestedBdt, 'BDT')}
                 </p>
                 <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1">
@@ -583,14 +583,14 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Customer Sales Revenue */}
-              <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a]">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a]">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-zinc-400 truncate">
+                  <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 truncate">
                     {t.dashboard.customerSalesLabel}
                   </p>
-                  <Users className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                  <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                 </div>
-                <p className="text-xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5">
+                <p className="text-xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] mt-1.5">
                   {customersLoading ? '—' : formatMoney(businessKpis.totalCustomerSalesBdt, 'BDT')}
                 </p>
                 <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1">
@@ -600,14 +600,14 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {/* Total Cost Items from Business Expenses */}
-              <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a]">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a]">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-zinc-400 truncate">
+                  <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 truncate">
                     {t.dashboard.totalBusinessCostLabel}
                   </p>
-                  <Receipt className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <Receipt className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                 </div>
-                <p className="text-xl font-semibold font-mono tabular-nums text-amber-400 mt-1.5">
+                <p className="text-xl font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1.5">
                   {expLoading ? '—' : formatMoney(businessKpis.totalBusinessCostBdt, 'BDT')}
                 </p>
                 <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1">
@@ -620,29 +620,29 @@ export const DashboardPage: React.FC = () => {
               <div
                 className={`p-3.5 rounded-xl border ${
                   businessKpis.netProfitLossBdt > 0
-                    ? 'bg-[#22c55e]/10 border-[#22c55e]/30'
+                    ? 'bg-emerald-50 dark:bg-[#22c55e]/10 border-emerald-200 dark:border-[#22c55e]/30'
                     : businessKpis.netProfitLossBdt < 0
-                    ? 'bg-red-500/10 border-red-500/30'
-                    : 'bg-[#09090b] border-[#27272a]'
+                    ? 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30'
+                    : 'bg-zinc-50 dark:bg-[#09090b] border-zinc-200 dark:border-[#27272a]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-zinc-300 truncate">
+                  <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate">
                     {t.dashboard.netProfitLossLabel}
                   </p>
                   {businessKpis.netProfitLossBdt >= 0 ? (
-                    <TrendingUp className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                   ) : (
-                    <TrendingDown className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <TrendingDown className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
                   )}
                 </div>
                 <p
                   className={`text-xl font-semibold font-mono tabular-nums mt-1.5 ${
                     businessKpis.netProfitLossBdt > 0
-                      ? 'text-[#4ade80]'
+                      ? 'text-emerald-600 dark:text-[#4ade80]'
                       : businessKpis.netProfitLossBdt < 0
-                      ? 'text-red-400'
-                      : 'text-zinc-100'
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-zinc-900 dark:text-zinc-100'
                   }`}
                 >
                   {expLoading || customersLoading
@@ -652,7 +652,7 @@ export const DashboardPage: React.FC = () => {
                         'BDT'
                       )}`}
                 </p>
-                <p className="text-xs font-mono tabular-nums text-zinc-400 mt-1">
+                <p className="text-xs font-mono tabular-nums text-zinc-600 dark:text-zinc-400 mt-1">
                   {businessKpis.roiPercent !== null
                     ? `${t.dashboard.roiLabel}: ${businessKpis.roiPercent > 0 ? '+' : ''}${
                         businessKpis.roiPercent
@@ -665,11 +665,11 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#27272a] text-xs font-mono tabular-nums text-zinc-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-[#27272a] text-xs font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
               <span>{t.dashboard.capitalBalanceLabel}</span>
               <span
                 className={`font-semibold ${
-                  businessKpis.capitalBalanceBdt >= 0 ? 'text-zinc-100' : 'text-red-400'
+                  businessKpis.capitalBalanceBdt >= 0 ? 'text-zinc-900 dark:text-zinc-100' : 'text-red-600 dark:text-red-400'
                 }`}
               >
                 {businessKpis.capitalBalanceBdt < 0 ? '-' : ''}
@@ -684,14 +684,14 @@ export const DashboardPage: React.FC = () => {
           <Card className="p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#22c55e]/15 border border-[#22c55e]/30 flex items-center justify-center shrink-0">
-                  <HandCoins className="w-4 h-4 text-[#4ade80]" />
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-[#22c55e]/15 border border-emerald-200 dark:border-[#22c55e]/30 flex items-center justify-center shrink-0">
+                  <HandCoins className="w-4 h-4 text-emerald-600 dark:text-[#4ade80]" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-100">
+                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {t.loans.overviewCardTitle}
                   </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">{t.loans.overviewCardDesc}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">{t.loans.overviewCardDesc}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -704,12 +704,12 @@ export const DashboardPage: React.FC = () => {
                     setLoanModalOpen(true);
                   }}
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   {t.loans.addLoan}
                 </Button>
                 <Link
                   to="/loans"
-                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#4ade80] border border-[#22c55e]/30 rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium bg-emerald-50 dark:bg-[#22c55e]/15 hover:bg-emerald-100 dark:hover:bg-[#22c55e]/25 text-emerald-700 dark:text-[#4ade80] border border-emerald-200 dark:border-[#22c55e]/30 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <span>{t.loans.manageLoansBtn}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -718,13 +718,13 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                     <span className="truncate">{t.loans.lentOutTitle}</span>
                   </div>
-                  <p className="text-xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5">
+                  <p className="text-xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] mt-1.5">
                     {loansLoading ? '—' : formatMoney(personalLoanSummary.givenRemainingBdt, 'BDT')}
                   </p>
                   <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1">
@@ -743,18 +743,18 @@ export const DashboardPage: React.FC = () => {
                     setLoanModalOpen(true);
                   }}
                 >
-                  <Plus className="w-3.5 h-3.5 text-[#4ade80]" />
+                  <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                   <span>{t.loans.filterGiven}</span>
                 </Button>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-                    <ArrowDownLeft className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                    <ArrowDownLeft className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span className="truncate">{t.loans.borrowedTitle}</span>
                   </div>
-                  <p className="text-xl font-semibold font-mono tabular-nums text-amber-400 mt-1.5">
+                  <p className="text-xl font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1.5">
                     {loansLoading ? '—' : formatMoney(personalLoanSummary.takenRemainingBdt, 'BDT')}
                   </p>
                   <p className="text-xs font-mono tabular-nums text-zinc-500 mt-1">
@@ -773,7 +773,7 @@ export const DashboardPage: React.FC = () => {
                     setLoanModalOpen(true);
                   }}
                 >
-                  <Plus className="w-3.5 h-3.5 text-amber-400" />
+                  <Plus className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>{t.loans.filterTaken}</span>
                 </Button>
               </div>

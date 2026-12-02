@@ -15,14 +15,12 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
   }
 
   const label = language === 'bn' ? 'অফলাইন অ্যাপ ইনস্টল' : 'Install Offline App';
+  const btnStyle =
+    'w-full flex items-center justify-center gap-2 px-3 min-h-[40px] lg:min-h-0 py-2 text-xs font-semibold bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] hover:bg-emerald-100 dark:hover:bg-[#22c55e]/25 border border-emerald-200 dark:border-[#22c55e]/30 rounded-lg transition-colors cursor-pointer whitespace-nowrap';
 
   if (isInstallable) {
     return (
-      <button
-        type="button"
-        onClick={install}
-        className={`w-full flex items-center justify-center gap-2 px-3 min-h-[40px] lg:min-h-0 py-2 text-xs font-semibold bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 border border-[#22c55e]/30 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${className}`}
-      >
+      <button type="button" onClick={install} className={`${btnStyle} ${className}`}>
         <Download className="w-3.5 h-3.5 shrink-0" />
         <span>{label}</span>
       </button>
@@ -35,21 +33,21 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`w-full flex items-center justify-center gap-2 px-3 min-h-[40px] lg:min-h-0 py-2 text-xs font-semibold bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 border border-[#22c55e]/30 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${className}`}
+          className={`${btnStyle} ${className}`}
         >
           <Smartphone className="w-3.5 h-3.5 shrink-0" />
           <span>{label}</span>
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-            <div className="w-full max-w-sm bg-[#121214] border border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 dark:bg-black/75 p-4">
+            <div className="w-full max-w-sm bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {language === 'bn' ? 'iPhone / iPad-এ ইনস্টল করুন' : 'Install on iPhone / iPad'}
                   </h3>
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                     {language === 'bn'
                       ? 'ইন্টারনেট ছাড়াও ব্যবহার করতে হোম স্ক্রিনে যোগ করুন।'
                       : 'Add EkTally to your home screen for offline access.'}
@@ -59,14 +57,14 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Close"
-                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <ol className="text-xs text-zinc-300 space-y-2 leading-relaxed">
+              <ol className="text-xs text-zinc-700 dark:text-zinc-300 space-y-2 leading-relaxed">
                 <li className="flex items-center gap-2">
-                  <Share className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+                  <Share className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                   <span>
                     {language === 'bn'
                       ? '১. Safari টুলবারে Share আইকনে ট্যাপ করুন।'
@@ -82,7 +80,7 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-[#4ade80] transition-colors cursor-pointer"
+                className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-emerald-500 dark:hover:bg-[#4ade80] transition-colors cursor-pointer"
               >
                 {language === 'bn' ? 'বুঝেছি' : 'Got It'}
               </button>
@@ -98,21 +96,21 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
       <button
         type="button"
         onClick={() => setShowBrowserGuide(true)}
-        className={`w-full flex items-center justify-center gap-2 px-3 min-h-[40px] lg:min-h-0 py-2 text-xs font-semibold bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 border border-[#22c55e]/30 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${className}`}
+        className={`${btnStyle} ${className}`}
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
         <span>{label}</span>
       </button>
 
       {showBrowserGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-sm bg-[#121214] border border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 dark:bg-black/75 p-4">
+          <div className="w-full max-w-sm bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {language === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install EkTally App'}
                 </h3>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                   {language === 'bn'
                     ? 'অফলাইনে দ্রুত ব্যবহারের জন্য আপনার ফোনের হোম স্ক্রিনে যোগ করুন।'
                     : 'Add EkTally to your home screen for quick offline access.'}
@@ -122,12 +120,12 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
                 type="button"
                 onClick={() => setShowBrowserGuide(false)}
                 aria-label="Close"
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <ol className="text-xs text-zinc-300 space-y-2 leading-relaxed">
+            <ol className="text-xs text-zinc-700 dark:text-zinc-300 space-y-2 leading-relaxed">
               <li>
                 {language === 'bn'
                   ? '১. আপনি যদি প্রিভিউ ফ্রেমের ভেতর থাকেন, তবে সরাসরি মোবাইল ব্রাউজারে (Chrome / Samsung Internet) অ্যাপটি খুলুন।'
@@ -142,7 +140,7 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
             <button
               type="button"
               onClick={() => setShowBrowserGuide(false)}
-              className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-[#4ade80] transition-colors cursor-pointer"
+              className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-emerald-500 dark:hover:bg-[#4ade80] transition-colors cursor-pointer"
             >
               {language === 'bn' ? 'বুঝেছি' : 'Got It'}
             </button>
@@ -182,8 +180,8 @@ export const OfflineIndicator: React.FC = () => {
       aria-live="polite"
       className={`fixed bottom-4 left-4 right-4 sm:right-auto z-50 no-print flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs font-medium shadow-xl ${
         !isOnline
-          ? 'bg-[#18181b] border-amber-500/40 text-amber-300'
-          : 'bg-[#18181b] border-[#22c55e]/40 text-[#4ade80]'
+          ? 'bg-amber-50 dark:bg-[#18181b] border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300'
+          : 'bg-emerald-50 dark:bg-[#18181b] border-emerald-300 dark:border-[#22c55e]/40 text-emerald-700 dark:text-[#4ade80]'
       }`}
     >
       {!isOnline ? (

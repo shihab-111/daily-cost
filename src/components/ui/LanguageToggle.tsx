@@ -23,14 +23,14 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
       aria-label={t.common.languageLabel}
       className={cn(
         !hasDisplayOverride && 'inline-flex',
-        'items-center p-0.5 rounded-lg bg-[#09090b]/90 border border-[#4ade80]/20 shrink-0',
+        'items-center p-0.5 rounded-lg bg-zinc-100/95 dark:bg-[#09090b]/90 border border-emerald-600/20 dark:border-[#4ade80]/20 shrink-0',
         compactMobile ? 'gap-0.5 sm:gap-1' : 'gap-1',
         className
       )}
     >
       <Languages
         className={cn(
-          'w-3.5 h-3.5 text-[#4ade80] ml-1.5 mr-0.5 shrink-0',
+          'w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] ml-1.5 mr-0.5 shrink-0',
           compactMobile && 'hidden sm:inline'
         )}
         aria-hidden="true"
@@ -45,7 +45,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             : 'px-2 py-1 text-xs',
           language === 'en'
             ? 'bg-[#22c55e] text-zinc-950 font-semibold'
-            : 'text-zinc-400 hover:text-zinc-100'
+            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
         )}
       >
         EN
@@ -60,7 +60,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             : 'px-2 py-1 text-xs',
           language === 'bn'
             ? 'bg-[#22c55e] text-zinc-950 font-semibold'
-            : 'text-zinc-400 hover:text-zinc-100'
+            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
         )}
       >
         বাংলা

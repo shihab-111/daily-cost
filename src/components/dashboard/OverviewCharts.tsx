@@ -137,34 +137,34 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       {/* Left: Expense & Cost Breakdown */}
       <Card className="lg:col-span-7 p-4 sm:p-6 space-y-5 sm:space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-b border-[#27272a] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-b border-zinc-200 dark:border-[#27272a] pb-4">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-zinc-100">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {mode === 'business'
                 ? 'Business Cost Breakdown (Ads vs. Inventory vs. Ops)'
                 : 'Personal Spending Breakdown by Category'}
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
               Normalized in BDT (1 USD = ৳{usdToBdtRate})
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-[#4ade80] shrink-0">
+          <span className="text-xs font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] shrink-0">
             Period Total: {formatMoney(totalExpenseBdt, 'BDT')}
           </span>
         </div>
 
         {/* Personal Monthly Budget Cap Bar */}
         {mode === 'personal' && monthlyBudgetBdt > 0 && (
-          <div className="p-3.5 sm:p-4 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2">
+          <div className="p-3.5 sm:p-4 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span className="font-medium text-zinc-300">
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">
                 This Month Budget Utilization ({budgetPct}%)
               </span>
-              <span className="font-mono tabular-nums text-zinc-200">
+              <span className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200">
                 {formatMoney(monthSpentBdt, 'BDT')} / {formatMoney(monthlyBudgetBdt, 'BDT')}
               </span>
             </div>
-            <div className="h-2.5 w-full bg-[#18181b] rounded-full overflow-hidden border border-[#27272a]">
+            <div className="h-2.5 w-full bg-zinc-200 dark:bg-[#18181b] rounded-full overflow-hidden border border-zinc-200 dark:border-[#27272a]">
               <div
                 className="h-full rounded-full transition-all duration-300"
                 style={{
@@ -184,12 +184,14 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
             return (
               <div key={row.label} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-zinc-300 font-medium truncate">{row.label}</span>
-                  <span className="font-mono tabular-nums text-zinc-100 shrink-0">
+                  <span className="text-zinc-700 dark:text-zinc-300 font-medium truncate">
+                    {row.label}
+                  </span>
+                  <span className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
                     {formatMoney(row.value, 'BDT')}
                   </span>
                 </div>
-                <div className="h-2.5 w-full bg-[#09090b] border border-[#27272a] rounded-full overflow-hidden">
+                <div className="h-2.5 w-full bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{ width: `${pct}%`, backgroundColor: row.color }}
@@ -201,9 +203,9 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
         </div>
 
         {/* Category Split + Payment Channel Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[#27272a]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-zinc-200 dark:border-[#27272a]">
           <div>
-            <h3 className="text-xs font-semibold text-zinc-400 mb-3">
+            <h3 className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-3">
               {mode === 'business' ? 'Business Categories' : 'Personal Categories'}
             </h3>
             <div className="space-y-2">
@@ -212,7 +214,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                 const share = totalExpenseBdt > 0 ? Math.round((val / totalExpenseBdt) * 100) : 0;
                 return (
                   <div key={cat.key} className="flex items-center justify-between text-xs gap-2">
-                    <span className="text-zinc-300 flex items-center gap-2 truncate">
+                    <span className="text-zinc-700 dark:text-zinc-300 flex items-center gap-2 truncate">
                       {cat.photoUrl ? (
                         <img
                           src={cat.photoUrl}
@@ -220,7 +222,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="w-4 h-4 rounded-sm object-cover border border-[#27272a] shrink-0"
+                          className="w-4 h-4 rounded-sm object-cover border border-zinc-200 dark:border-[#27272a] shrink-0"
                         />
                       ) : (
                         <span
@@ -230,7 +232,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                       )}
                       <span className="truncate">{cat.label}</span>
                     </span>
-                    <span className="font-mono tabular-nums text-zinc-400 shrink-0">
+                    <span className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 shrink-0">
                       {share}% · {formatMoney(val, 'BDT')}
                     </span>
                   </div>
@@ -240,7 +242,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-zinc-400 mb-3">
+            <h3 className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-3">
               Payment Channels (BD)
             </h3>
             <div className="space-y-2">
@@ -248,8 +250,8 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                 const val = paymentTotals[pm] || 0;
                 return (
                   <div key={pm} className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-300">{pm}</span>
-                    <span className="font-mono tabular-nums text-zinc-400">
+                    <span className="text-zinc-700 dark:text-zinc-300">{pm}</span>
+                    <span className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
                       {formatMoney(val, 'BDT')}
                     </span>
                   </div>
@@ -262,12 +264,12 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
 
       {/* Right: Recent Activity Log */}
       <Card className="lg:col-span-5 p-4 sm:p-6 flex flex-col">
-        <div className="border-b border-[#27272a] pb-4 mb-4 flex items-start sm:items-center justify-between gap-3">
+        <div className="border-b border-zinc-200 dark:border-[#27272a] pb-4 mb-4 flex items-start sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-zinc-100">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {mode === 'business' ? 'Business Activity Log' : 'Personal Activity Log'}
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
               {mode === 'business'
                 ? 'Latest business expenses, inventory, customers, and receipts'
                 : 'Latest personal daily expense entries'}
@@ -285,14 +287,14 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#27272a] overflow-y-auto max-h-[380px] pr-1">
+          <div className="divide-y divide-zinc-200 dark:divide-[#27272a] overflow-y-auto max-h-[380px] pr-1">
             {logs.map((log) => (
               <div key={log.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs font-medium text-zinc-200 leading-snug">
+                  <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200 leading-snug">
                     {log.summary}
                   </p>
-                  <span className="text-xs font-mono tabular-nums text-[#4ade80] shrink-0">
+                  <span className="text-xs font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] shrink-0">
                     {formatMoney(log.amount, log.currency)}
                   </span>
                 </div>

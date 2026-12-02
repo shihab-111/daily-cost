@@ -10,21 +10,31 @@
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: #050507;
+    color-scheme: light;
+    background-color: #f8fafc;
     min-height: 100%;
     overflow-x: clip;
     overscroll-behavior: none;
   }
 
-  body {
+  html.dark {
+    color-scheme: dark;
     background-color: #050507;
-    color: #f4f4f5;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #18181b;
     font-family: var(--font-sans);
     min-height: 100%;
     margin: 0;
     overflow-x: clip;
     overscroll-behavior: none;
+  }
+
+  html.dark body {
+    background-color: #050507;
+    color: #f4f4f5;
   }
 
   #root {

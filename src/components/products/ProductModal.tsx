@@ -175,7 +175,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5">
         {errorMsg && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+          <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
             {errorMsg}
           </div>
         )}
@@ -267,7 +267,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-zinc-300">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
             Product Specifications &amp; Sourcing Notes
           </label>
           <textarea
@@ -276,14 +276,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Fabric GSM, size ratios (M/L/XL), factory batch, or supplier contact..."
-            className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+            className="w-full px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
           />
         </div>
 
         {/* Multi-Photo Product Gallery Uploader */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-medium text-zinc-300">
+            <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
               Product &amp; Model Photos ({photos.length}/20)
             </label>
             <input
@@ -302,7 +302,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               disabled={processingPhotos || photos.length >= 20}
               onClick={() => fileInputRef.current?.click()}
             >
-              <ImagePlus className="w-3.5 h-3.5 text-[#4ade80]" />
+              <ImagePlus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
               {processingPhotos ? 'Optimizing...' : 'Upload Photos'}
             </Button>
           </div>
@@ -310,9 +310,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           {photos.length === 0 ? (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border border-dashed border-[#27272a] rounded-xl p-6 text-center hover:border-[#22c55e]/50 transition-colors cursor-pointer bg-[#09090b]"
+              className="border border-dashed border-zinc-300 dark:border-[#27272a] rounded-xl p-6 text-center hover:border-[#22c55e]/60 transition-colors cursor-pointer bg-zinc-50 dark:bg-[#09090b]"
             >
-              <p className="text-xs font-medium text-zinc-300">
+              <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                 Click to upload multi-angle product or model shoot photos
               </p>
               <p className="text-[11px] text-zinc-500 mt-1">
@@ -324,9 +324,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               {photos.map((photo, idx) => (
                 <div
                   key={`${photo.fileName}-${idx}`}
-                  className="bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 flex gap-3"
+                  className="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-lg p-2.5 flex gap-3"
                 >
-                  <div className="w-20 h-20 rounded-md overflow-hidden bg-[#09090b] border border-[#27272a] shrink-0">
+                  <div className="w-20 h-20 rounded-md overflow-hidden bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] shrink-0">
                     <img
                       src={photo.dataUrl}
                       alt={photo.caption || photo.fileName}
@@ -336,7 +336,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   </div>
                   <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-zinc-400 truncate">
+                      <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 truncate">
                         {photo.fileName}
                       </span>
                       <button
@@ -348,7 +348,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           setPhotos((prev) => prev.filter((_, i) => i !== idx));
                         }}
                         aria-label="Delete photo"
-                        className="min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 hover:text-red-400 cursor-pointer"
+                        className="min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -365,7 +365,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         )
                       }
                       placeholder="Variant, size, or shot note..."
-                      className="w-full px-2.5 py-1.5 sm:py-1 text-base sm:text-xs bg-[#09090b] text-zinc-100 border border-[#27272a] rounded focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-2.5 py-1.5 sm:py-1 text-base sm:text-xs bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
                 </div>
@@ -374,7 +374,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           )}
         </div>
 
-        <div className="pt-4 border-t border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="pt-4 border-t border-zinc-200 dark:border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="secondary"

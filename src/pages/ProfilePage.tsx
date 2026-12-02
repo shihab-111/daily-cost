@@ -184,23 +184,23 @@ export const ProfilePage: React.FC = () => {
         {/* Profile Photo & Identity Card */}
         <Card className="p-4 sm:p-6">
           <form onSubmit={handleSaveProfile} className="space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#27272a] pb-3">
-              <UserIcon className="w-4 h-4 text-[#4ade80] shrink-0" />
+            <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-[#27272a] pb-3">
+              <UserIcon className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {t.profile.sectionTitle}
                 </h2>
-                <p className="text-xs text-zinc-400">{t.profile.sectionDesc}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.profile.sectionDesc}</p>
               </div>
             </div>
 
             {profileMsg && (
               <div
                 role="status"
-                className={`text-xs px-3 py-2.5 rounded-lg bg-[#09090b] border flex items-center gap-2 ${
+                className={`text-xs px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border flex items-center gap-2 ${
                   profileMsg.type === 'ok'
-                    ? 'border-[#22c55e]/30 text-[#4ade80]'
-                    : 'border-red-500/30 text-red-400'
+                    ? 'border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80]'
+                    : 'border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400'
                 }`}
               >
                 {profileMsg.type === 'ok' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -209,8 +209,8 @@ export const ProfilePage: React.FC = () => {
             )}
 
             {/* Avatar Preview + Upload Controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-[#27272a]/70">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-[#09090b] border border-[#27272a] shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-zinc-200 dark:border-[#27272a]/70">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] shrink-0">
                 {hasPhoto ? (
                   <img
                     src={photoPreviewUrl}
@@ -220,7 +220,7 @@ export const ProfilePage: React.FC = () => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-2xl font-semibold text-[#4ade80] bg-gradient-to-br from-[#18181b] to-[#09090b]">
+                  <div className="w-full h-full flex items-center justify-center text-2xl font-semibold text-emerald-700 dark:text-[#4ade80] bg-gradient-to-br from-emerald-50 to-zinc-100 dark:from-[#18181b] dark:to-[#09090b]">
                     {avatarInitial}
                   </div>
                 )}
@@ -228,13 +228,13 @@ export const ProfilePage: React.FC = () => {
 
               <div className="min-w-0 flex-1 space-y-2.5">
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100 truncate">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                     {displayName.trim() || profileDisplayName}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-400 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                     <span className="font-mono truncate max-w-full">{user?.email}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#4ade80]">{t.profile.verifiedBadge}</span>
+                    <span className="text-emerald-600 dark:text-[#4ade80]">{t.profile.verifiedBadge}</span>
                     <span aria-hidden="true">·</span>
                     <span>{isAdmin ? t.profile.roleAdmin : t.profile.roleOwner}</span>
                   </div>
@@ -257,7 +257,7 @@ export const ProfilePage: React.FC = () => {
                     className="min-h-[42px] sm:min-h-0"
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    <Camera className="w-3.5 h-3.5 text-[#4ade80]" />
+                    <Camera className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
                     {photoPreviewUrl ? t.profile.changePhoto : t.profile.uploadPhoto}
                   </Button>
                   {photoPreviewUrl && (
@@ -299,7 +299,7 @@ export const ProfilePage: React.FC = () => {
                   value={user?.email || ''}
                   readOnly
                   disabled
-                  className="font-mono text-zinc-400"
+                  className="font-mono text-zinc-500 dark:text-zinc-400"
                 />
                 <p className="text-[11px] text-zinc-500">{t.profile.emailReadOnlyHint}</p>
               </div>
@@ -323,23 +323,23 @@ export const ProfilePage: React.FC = () => {
         {/* Change Password Card */}
         <Card className="p-4 sm:p-6">
           <form onSubmit={handleChangePassword} className="space-y-5">
-            <div className="flex items-center gap-2.5 border-b border-[#27272a] pb-3">
-              <KeyRound className="w-4 h-4 text-[#4ade80] shrink-0" />
+            <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-[#27272a] pb-3">
+              <KeyRound className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {t.profile.passwordSectionTitle}
                 </h2>
-                <p className="text-xs text-zinc-400">{t.profile.passwordSectionDesc}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">{t.profile.passwordSectionDesc}</p>
               </div>
             </div>
 
             {passwordMsg && (
               <div
                 role="status"
-                className={`text-xs px-3 py-2.5 rounded-lg bg-[#09090b] border flex items-center gap-2 ${
+                className={`text-xs px-3 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border flex items-center gap-2 ${
                   passwordMsg.type === 'ok'
-                    ? 'border-[#22c55e]/30 text-[#4ade80]'
-                    : 'border-red-500/30 text-red-400'
+                    ? 'border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80]'
+                    : 'border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400'
                 }`}
               >
                 {passwordMsg.type === 'ok' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -348,7 +348,7 @@ export const ProfilePage: React.FC = () => {
             )}
 
             {!canChangePassword ? (
-              <div className="p-3.5 rounded-lg bg-[#09090b] border border-[#27272a] text-xs text-zinc-400">
+              <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] text-xs text-zinc-600 dark:text-zinc-400">
                 {t.profile.providerNoPassword}
               </div>
             ) : (
@@ -357,7 +357,7 @@ export const ProfilePage: React.FC = () => {
                   <div className="space-y-1.5 max-w-md">
                     <label
                       htmlFor="profile-current-password"
-                      className="block text-xs font-medium text-zinc-300"
+                      className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                     >
                       {t.profile.currentPasswordLabel}
                     </label>
@@ -370,7 +370,7 @@ export const ProfilePage: React.FC = () => {
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
                         placeholder={t.profile.currentPasswordPlaceholder}
-                        className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                        className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                       />
                       <button
                         type="button"
@@ -378,7 +378,7 @@ export const ProfilePage: React.FC = () => {
                         aria-label={
                           showCurrentPassword ? t.login.hidePassword : t.login.showPassword
                         }
-                        className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer"
+                        className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-md cursor-pointer"
                       >
                         {showCurrentPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -393,7 +393,7 @@ export const ProfilePage: React.FC = () => {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="profile-new-password"
-                        className="block text-xs font-medium text-zinc-300"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         {t.profile.newPasswordLabel}
                       </label>
@@ -408,7 +408,7 @@ export const ProfilePage: React.FC = () => {
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder={t.profile.newPasswordPlaceholder}
-                          className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                          className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                         />
                         <button
                           type="button"
@@ -416,7 +416,7 @@ export const ProfilePage: React.FC = () => {
                           aria-label={
                             showNewPassword ? t.login.hidePassword : t.login.showPassword
                           }
-                          className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer"
+                          className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-md cursor-pointer"
                         >
                           {showNewPassword ? (
                             <EyeOff className="w-4 h-4" />
@@ -430,7 +430,7 @@ export const ProfilePage: React.FC = () => {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="profile-confirm-password"
-                        className="block text-xs font-medium text-zinc-300"
+                        className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
                       >
                         {t.profile.confirmPasswordLabel}
                       </label>
@@ -445,7 +445,7 @@ export const ProfilePage: React.FC = () => {
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder={t.profile.confirmPasswordPlaceholder}
-                          className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                          className="w-full px-3 py-2 pr-11 text-base sm:text-sm min-h-[42px] sm:min-h-0 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                         />
                         <button
                           type="button"
@@ -453,7 +453,7 @@ export const ProfilePage: React.FC = () => {
                           aria-label={
                             showConfirmPassword ? t.login.hidePassword : t.login.showPassword
                           }
-                          className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer"
+                          className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[42px] min-w-[42px] sm:min-h-[34px] sm:min-w-[34px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-md cursor-pointer"
                         >
                           {showConfirmPassword ? (
                             <EyeOff className="w-4 h-4" />

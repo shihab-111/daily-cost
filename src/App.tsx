@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ModeProvider } from './context/ModeContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineIndicator } from './components/ui/PWAControls';
 
@@ -42,8 +43,8 @@ const ProfilePage = lazy(() =>
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 const RouteLoadingFallback: React.FC = () => (
-  <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
-    <div className="w-6 h-6 border-2 border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
+  <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] flex items-center justify-center">
+    <div className="w-6 h-6 border-2 border-zinc-300 dark:border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
   </div>
 );
 
@@ -53,10 +54,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (authLoading || verifyingTenant) {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
-        <div className="flex items-center gap-3 px-5 py-3.5 bg-[#18181b] border border-[#27272a] rounded-xl">
-          <div className="w-4 h-4 border-2 border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
-          <span className="text-sm text-zinc-200">{t.common.verifyingWorkspace}</span>
+      <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] flex items-center justify-center">
+        <div className="flex items-center gap-3 px-5 py-3.5 bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-xl shadow-xs dark:shadow-none">
+          <div className="w-4 h-4 border-2 border-zinc-300 dark:border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
+          <span className="text-sm text-zinc-800 dark:text-zinc-200">{t.common.verifyingWorkspace}</span>
         </div>
       </div>
     );
@@ -72,9 +73,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 export default function App() {
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <AuthProvider>
-          <ModeProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <ModeProvider>
             <BrowserRouter>
               <Suspense fallback={<RouteLoadingFallback />}>
                 <Routes>
@@ -176,6 +178,7 @@ export default function App() {
         </AuthProvider>
         <OfflineIndicator />
       </LanguageProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

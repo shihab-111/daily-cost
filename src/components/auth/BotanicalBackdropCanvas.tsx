@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ThemeMode } from '../../context/ThemeContext';
 
 type ParticleKind = 'leaf' | 'flower' | 'mote';
 
@@ -22,26 +23,46 @@ interface BotanicalParticle {
   petalCount: 4 | 5;
 }
 
-const LEAF_COLORS = [
+const DARK_LEAF_COLORS = [
   { fill: 'rgba(74, 222, 128, 0.42)', vein: 'rgba(187, 247, 208, 0.48)' },
   { fill: 'rgba(34, 197, 94, 0.36)', vein: 'rgba(134, 239, 172, 0.45)' },
   { fill: 'rgba(134, 239, 172, 0.34)', vein: 'rgba(220, 252, 231, 0.42)' },
   { fill: 'rgba(22, 163, 74, 0.38)', vein: 'rgba(134, 239, 172, 0.38)' },
 ];
 
-const FLOWER_COLORS = [
+const LIGHT_LEAF_COLORS = [
+  { fill: 'rgba(16, 185, 129, 0.34)', vein: 'rgba(6, 95, 70, 0.45)' },
+  { fill: 'rgba(22, 163, 74, 0.32)', vein: 'rgba(20, 83, 45, 0.44)' },
+  { fill: 'rgba(5, 150, 105, 0.30)', vein: 'rgba(6, 78, 59, 0.42)' },
+  { fill: 'rgba(34, 197, 94, 0.30)', vein: 'rgba(21, 128, 61, 0.40)' },
+];
+
+const DARK_FLOWER_COLORS = [
   { petal: 'rgba(220, 252, 231, 0.44)', center: 'rgba(74, 222, 128, 0.72)' },
   { petal: 'rgba(187, 247, 208, 0.38)', center: 'rgba(34, 197, 94, 0.7)' },
   { petal: 'rgba(134, 239, 172, 0.36)', center: 'rgba(240, 253, 244, 0.75)' },
 ];
 
-function createParticle(width: number, height: number, scatterY = false): BotanicalParticle {
+const LIGHT_FLOWER_COLORS = [
+  { petal: 'rgba(52, 211, 153, 0.38)', center: 'rgba(5, 150, 105, 0.72)' },
+  { petal: 'rgba(110, 231, 183, 0.42)', center: 'rgba(4, 120, 87, 0.72)' },
+  { petal: 'rgba(74, 222, 128, 0.34)', center: 'rgba(21, 128, 61, 0.75)' },
+];
+
+function createParticle(
+  width: number,
+  height: number,
+  scatterY = false,
+  theme: ThemeMode = 'dark'
+): BotanicalParticle {
   const roll = Math.random();
   const kind: ParticleKind = roll < 0.44 ? 'leaf' : roll < 0.74 ? 'flower' : 'mote';
 
-  const depth = 0.45 + Math.random() * 0.55; // 0.45 (far/tiny) .. 1.0 (near)
-  const leafPalette = LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)];
-  const flowerPalette = FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)];
+  const depth = 0.45 + Math.random() * 0.55;
+  const leafSource = theme === 'light' ? LIGHT_LEAF_COLORS : DARK_LEAF_COLORS;
+  const flowerSource = theme === 'light' ? LIGHT_FLOWER_COLORS : DARK_FLOWER_COLORS;
+  const leafPalette = leafSource[Math.floor(Math.random() * leafSource.length)];
+  const flowerPalette = flowerSource[Math.floor(Math.random() * flowerSource.length)];
 
   const size =
     kind === 'leaf'
@@ -50,7 +71,6 @@ function createParticle(width: number, height: number, scatterY = false): Botani
       ? (3.6 + Math.random() * 4.4) * depth
       : (1.0 + Math.random() * 1.4) * depth;
 
-  // Gentle diagonal breeze floating from bottom-left/bottom toward top-right
   const speedScale = 0.45 + depth * 0.65;
   const vy = -(10 + Math.random() * 16) * speedScale;
   const vx = (5 + Math.random() * 11) * speedScale;
@@ -78,12 +98,16 @@ function createParticle(width: number, height: number, scatterY = false): Botani
         ? leafPalette.fill
         : kind === 'flower'
         ? flowerPalette.petal
+        : theme === 'light'
+        ? 'rgba(16, 185, 129, 0.52)'
         : 'rgba(134, 239, 172, 0.65)',
     accentColor:
       kind === 'leaf'
         ? leafPalette.vein
         : kind === 'flower'
         ? flowerPalette.center
+        : theme === 'light'
+        ? 'rgba(5, 150, 105, 0.30)'
         : 'rgba(74, 222, 128, 0.35)',
     petalCount: Math.random() < 0.65 ? 5 : 4,
   };
@@ -99,7 +123,6 @@ function drawLeaf(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: num
   ctx.scale(1, tilt);
   ctx.globalAlpha = p.alpha;
 
-  // Delicate curved botanical leaf silhouette
   ctx.beginPath();
   ctx.moveTo(0, -s);
   ctx.bezierCurveTo(s * 0.72, -s * 0.42, s * 0.68, s * 0.45, 0, s);
@@ -108,7 +131,6 @@ function drawLeaf(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: num
   ctx.fillStyle = p.color;
   ctx.fill();
 
-  // Subtle leaf midrib vein & tiny stem
   ctx.beginPath();
   ctx.moveTo(0, -s * 0.78);
   ctx.lineTo(0, s * 1.18);
@@ -131,7 +153,6 @@ function drawFlower(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: n
   ctx.scale(1, tilt);
   ctx.globalAlpha = p.alpha;
 
-  // Soft outer petals
   ctx.fillStyle = p.color;
   for (let i = 0; i < petals; i++) {
     const theta = (i * Math.PI * 2) / petals;
@@ -143,7 +164,6 @@ function drawFlower(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: n
     ctx.restore();
   }
 
-  // Luminous emerald center stamen
   ctx.beginPath();
   ctx.arc(0, 0, Math.max(0.9, s * 0.24), 0, Math.PI * 2);
   ctx.fillStyle = p.accentColor;
@@ -157,7 +177,6 @@ function drawMote(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: num
   ctx.save();
   ctx.globalAlpha = p.alpha * pulse;
 
-  // Soft halo
   const r = p.size * 2.4;
   const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
   grad.addColorStop(0, p.color);
@@ -171,7 +190,7 @@ function drawMote(ctx: CanvasRenderingContext2D, p: BotanicalParticle, time: num
   ctx.restore();
 }
 
-export const BotanicalBackdropCanvas: React.FC = () => {
+export const BotanicalBackdropCanvas: React.FC<{ theme?: ThemeMode }> = ({ theme = 'dark' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -204,18 +223,17 @@ export const BotanicalBackdropCanvas: React.FC = () => {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Proportional particle count so both mobile and full-screen desktop feel airy and fast
       const area = width * height;
       const minParticles = isCompact ? 16 : 26;
       const maxParticles = isCompact ? 30 : 85;
       const targetCount = Math.max(minParticles, Math.min(maxParticles, Math.round(area / 18000)));
       if (particles.length === 0) {
         particles = Array.from({ length: targetCount }, () =>
-          createParticle(width, height, true)
+          createParticle(width, height, true, theme)
         );
       } else if (particles.length < targetCount) {
         while (particles.length < targetCount) {
-          particles.push(createParticle(width, height, true));
+          particles.push(createParticle(width, height, true, theme));
         }
       } else if (particles.length > targetCount) {
         particles.length = targetCount;
@@ -250,10 +268,9 @@ export const BotanicalBackdropCanvas: React.FC = () => {
           p.y += p.vy * dt;
           p.angle += p.spin * dt;
 
-          // Wrap seamlessly once particles float past the top or right edge
           if (p.y < -24 || p.x > width + 32) {
             const respawnFromLeft = Math.random() < 0.28;
-            const fresh = createParticle(width, height, false);
+            const fresh = createParticle(width, height, false, theme);
             if (respawnFromLeft) {
               fresh.x = -18;
               fresh.y = height * (0.2 + Math.random() * 0.78);
@@ -312,7 +329,7 @@ export const BotanicalBackdropCanvas: React.FC = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       resizeObserver?.disconnect();
     };
-  }, []);
+  }, [theme]);
 
   return (
     <canvas

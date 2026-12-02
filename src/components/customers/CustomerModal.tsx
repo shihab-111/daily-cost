@@ -471,15 +471,15 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
           <div className="w-full max-w-[1600px] mx-auto space-y-5">
             {errorMsg && (
-              <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+              <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
                 {errorMsg}
               </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
               {/* Column 1: Serial, Date, Customer & Delivery Address */}
-              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 rounded-xl bg-[#09090b] border border-[#27272a]">
+              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a]">
                   <Input
                     label={t.customers.serialNoLabel}
                     type="number"
@@ -577,27 +577,27 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               </section>
 
               {/* Column 2: Product, Weight, Qty, Price & Delivery Charge */}
-              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272a]">
-                  <h3 className="text-xs font-semibold text-[#4ade80] tracking-wide">
+              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#27272a]">
+                  <h3 className="text-xs font-semibold text-emerald-600 dark:text-[#4ade80] tracking-wide">
                     {t.customers.orderSectionTitle}
                   </h3>
                   {computedOrderTotal > 0 && (
-                    <span className="text-xs font-mono tabular-nums text-zinc-200 break-words">
+                    <span className="text-xs font-mono tabular-nums text-zinc-800 dark:text-zinc-200 break-words">
                       {computedProductSubtotal > 0 && numericDeliveryCharge > 0 ? (
                         <>
-                          <span className="text-zinc-400">
+                          <span className="text-zinc-500 dark:text-zinc-400">
                             {formatMoney(computedProductSubtotal, 'BDT')} +{' '}
                             {formatMoney(numericDeliveryCharge, 'BDT')} ={' '}
                           </span>
-                          <strong className="text-[#4ade80]">
+                          <strong className="text-emerald-600 dark:text-[#4ade80]">
                             {formatMoney(computedOrderTotal, 'BDT')}
                           </strong>
                         </>
                       ) : (
                         <>
                           {t.customers.orderTotalLabel}:{' '}
-                          <strong className="text-[#4ade80]">
+                          <strong className="text-emerald-600 dark:text-[#4ade80]">
                             {formatMoney(computedOrderTotal, 'BDT')}
                           </strong>
                         </>
@@ -648,7 +648,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                           className={`px-2.5 py-1 min-h-[36px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                              : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                              : 'bg-white dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
                           }`}
                         >
                           {sz}
@@ -725,7 +725,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                           className={`px-2.5 py-1 min-h-[34px] sm:min-h-0 text-[11px] font-mono font-medium rounded-md border transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                              : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                              : 'bg-white dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
                           }`}
                         >
                           {fee === 0 ? '৳0 (Free)' : `৳${fee}`}
@@ -737,17 +737,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               </section>
 
               {/* Column 3: Payment Details, Order Status, Booked Date & Notes */}
-              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
                 {/* Paid Tk & Due Tk Payment Details */}
-                <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3 min-w-0">
+                <div className="p-3.5 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-200">
+                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                       {t.customers.paymentDetailsTitle}
                     </span>
                     {effectiveBillTotal > 0 && (
-                      <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+                      <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                         {t.customers.orderTotalLabel}:{' '}
-                        <strong className="text-zinc-100">
+                        <strong className="text-zinc-900 dark:text-zinc-100">
                           {formatMoney(effectiveBillTotal, 'BDT')}
                         </strong>
                       </span>
@@ -760,8 +760,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('full_paid')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isFullPaidSelected
-                          ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                          ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
+                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.fullPaidBtn}
@@ -771,8 +771,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('partial')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isPartialSelected
-                          ? 'bg-amber-500/15 border-amber-500 text-amber-300'
-                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                          ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300'
+                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.partialPaidBtn}
@@ -782,8 +782,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('full_due')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isFullDueSelected
-                          ? 'bg-red-500/15 border-red-500 text-red-400'
-                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                          ? 'bg-red-50 dark:bg-red-500/15 border-red-400 dark:border-red-500 text-red-700 dark:text-red-400'
+                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.fullDueBtn}
@@ -846,7 +846,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 </Select>
 
                 {orderStatus === 'booked' && (
-                  <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
+                  <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30">
                     <Input
                       label={t.customers.bookedDateLabel}
                       type="date"
@@ -859,7 +859,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     {t.customers.orderDetailsLabel}
                   </label>
                   <textarea
@@ -868,24 +868,24 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     value={orderDetails}
                     onChange={(e) => setOrderDetails(e.target.value)}
                     placeholder="Color, courier note, advance paid, or special order details..."
-                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                   />
                 </div>
 
                 {editingCustomer && (productName.trim() || computedOrderTotal > 0) && (
-                  <label className="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none pt-1">
+                  <label className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none pt-1">
                     <input
                       type="checkbox"
                       checked={recordAsNewOrder}
                       onChange={(e) => setRecordAsNewOrder(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] shrink-0"
+                      className="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-[#27272a] bg-white dark:bg-[#09090b] accent-[#22c55e] shrink-0"
                     />
                     <span>{t.customers.recordNewOrderLabel}</span>
                   </label>
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     {t.customers.specialInstructionLabel}
                   </label>
                   <textarea
@@ -894,7 +894,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="SpecialInstruction / preferred courier or delivery notes..."
-                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                   />
                 </div>
               </section>
@@ -903,7 +903,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         </div>
 
         {/* Sticky Footer Bar */}
-        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#27272a] bg-[#121214] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-zinc-200 dark:border-[#27272a] bg-white dark:bg-[#121214] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="ghost"
@@ -921,7 +921,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               disabled={saving}
               onClick={() => void saveCustomerRecord(true)}
             >
-              <Truck className="w-4 h-4 text-[#4ade80] shrink-0" />
+              <Truck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
               <span>{t.customers.saveAndSendPathaoBtn}</span>
             </Button>
           )}
