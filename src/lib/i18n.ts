@@ -303,6 +303,8 @@ export interface TranslationStrings {
     markPaidBtn: string;
     addPaidPlaceholder: string;
     applyPayBtn: string;
+    fullScreenBtn: string;
+    exitFullScreenBtn: string;
   };
   partners: {
     pageTitle: string;
@@ -938,6 +940,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       markPaidBtn: 'Mark Paid',
       addPaidPlaceholder: 'Add Tk',
       applyPayBtn: 'Apply',
+      fullScreenBtn: 'Full Screen',
+      exitFullScreenBtn: 'Exit Full Screen',
     },
     partners: {
       pageTitle: 'Business Partners & Investment',
@@ -1585,6 +1589,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       markPaidBtn: 'পেইড করুন',
       addPaidPlaceholder: 'জমা টাকা',
       applyPayBtn: 'জমা করুন',
+      fullScreenBtn: 'ফুল স্ক্রিন',
+      exitFullScreenBtn: 'স্বাভাবিক ভিউ',
     },
     partners: {
       pageTitle: 'বিজনেস পার্টনার ও বিনিয়োগ',

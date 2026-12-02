@@ -464,441 +464,447 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     <Modal
       open={open}
       onClose={onClose}
+      fullScreen
       title={editingCustomer ? 'Edit Customer & Order' : 'Add Customer & Order'}
       subtitle="Save customer name, phone, number option, location, product name, size & price per product."
-      maxWidthClass="max-w-2xl"
     >
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-        {errorMsg && (
-          <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Serial Number & Order Date First */}
-        <div className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-4 p-3 rounded-xl bg-[#09090b] border border-[#27272a]">
-            <Input
-              label={t.customers.serialNoLabel}
-              type="number"
-              required
-              min="1"
-              max="9999999"
-              step="1"
-              value={serialNumber}
-              onChange={(e) => setSerialNumber(e.target.value)}
-              placeholder="1"
-              className="font-mono"
-            />
-            <Input
-              label={t.customers.orderDateLabel}
-              type="date"
-              required
-              value={orderDate}
-              onChange={(e) => setOrderDate(e.target.value)}
-              className="font-mono"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-            <Input
-              label="Customer Full Name *"
-              required
-              maxLength={140}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Nusrat Jahan"
-            />
-            <Input
-              label="Phone Number *"
-              required
-              maxLength={20}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+88017XXXXXXXX or 017XXXXXXXX"
-              className="font-mono"
-            />
-            <Select
-              label={t.customers.numberOptionLabel}
-              value={numberOption}
-              onChange={(e) => setNumberOption(e.target.value as CustomerNumberOption)}
-            >
-              {CUSTOMER_NUMBER_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label={t.customers.locationDistrictLabel}
-              value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-            >
-              {BD_DISTRICTS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-            <Input
-              label={t.customers.zoneLabel}
-              maxLength={80}
-              value={zone}
-              onChange={(e) => setZone(e.target.value)}
-              placeholder="e.g. Uttara, Mirpur, Dhanmondi"
-            />
-            <Input
-              label={t.customers.areaLabel}
-              maxLength={80}
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              placeholder="e.g. Sector 6"
-            />
-            <Input
-              label={t.customers.locationAddressLabel}
-              maxLength={240}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="e.g. H-1,R-1,S-6, Uttara"
-            />
-            <Input
-              label="Email Address (Optional)"
-              type="email"
-              maxLength={140}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="optional@email.com"
-            />
-          </div>
-        </div>
-
-        {/* Order & Product Details */}
-        <div className="pt-4 border-t border-[#27272a] space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-[#4ade80] tracking-wide">
-              {t.customers.orderSectionTitle}
-            </h3>
-            {computedOrderTotal > 0 && (
-              <span className="text-xs font-mono tabular-nums text-zinc-200">
-                {computedProductSubtotal > 0 && numericDeliveryCharge > 0 ? (
-                  <>
-                    <span className="text-zinc-400">
-                      {formatMoney(computedProductSubtotal, 'BDT')} +{' '}
-                      {formatMoney(numericDeliveryCharge, 'BDT')} ={' '}
-                    </span>
-                    <strong className="text-[#4ade80]">
-                      {formatMoney(computedOrderTotal, 'BDT')}
-                    </strong>
-                  </>
-                ) : (
-                  <>
-                    {t.customers.orderTotalLabel}:{' '}
-                    <strong className="text-[#4ade80]">
-                      {formatMoney(computedOrderTotal, 'BDT')}
-                    </strong>
-                  </>
-                )}
-              </span>
+      <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+          <div className="w-full max-w-[1600px] mx-auto space-y-5">
+            {errorMsg && (
+              <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
+                {errorMsg}
+              </div>
             )}
-          </div>
 
-          {businessProducts.length > 0 && (
-            <Select
-              label={t.customers.quickPickProduct}
-              value=""
-              onChange={(e) => handleInventoryPick(e.target.value)}
-            >
-              <option value="">{t.customers.selectFromInventory}</option>
-              {businessProducts.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
-                </option>
-              ))}
-            </Select>
-          )}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              {/* Column 1: Serial, Date, Customer & Delivery Address */}
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 rounded-xl bg-[#09090b] border border-[#27272a]">
+                  <Input
+                    label={t.customers.serialNoLabel}
+                    type="number"
+                    required
+                    min="1"
+                    max="9999999"
+                    step="1"
+                    value={serialNumber}
+                    onChange={(e) => setSerialNumber(e.target.value)}
+                    placeholder="1"
+                    className="font-mono"
+                  />
+                  <Input
+                    label={t.customers.orderDateLabel}
+                    type="date"
+                    required
+                    value={orderDate}
+                    onChange={(e) => setOrderDate(e.target.value)}
+                    className="font-mono"
+                  />
+                </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-            <Input
-              label={t.customers.productNameLabel}
-              maxLength={160}
-              value={productName}
-              onChange={(e) => setProductName(e.target.value)}
-              placeholder="e.g. Premium Cotton Panjabi"
-            />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Input
+                    label="Customer Full Name *"
+                    required
+                    maxLength={140}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Nusrat Jahan"
+                  />
+                  <Input
+                    label="Phone Number *"
+                    required
+                    maxLength={20}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+88017XXXXXXXX or 017XXXXXXXX"
+                    className="font-mono"
+                  />
+                  <Select
+                    label={t.customers.numberOptionLabel}
+                    value={numberOption}
+                    onChange={(e) => setNumberOption(e.target.value as CustomerNumberOption)}
+                  >
+                    {CUSTOMER_NUMBER_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </Select>
+                  <Select
+                    label={t.customers.locationDistrictLabel}
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                  >
+                    {BD_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </Select>
+                  <Input
+                    label={t.customers.zoneLabel}
+                    maxLength={80}
+                    value={zone}
+                    onChange={(e) => setZone(e.target.value)}
+                    placeholder="e.g. Uttara, Mirpur, Dhanmondi"
+                  />
+                  <Input
+                    label={t.customers.areaLabel}
+                    maxLength={80}
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                    placeholder="e.g. Sector 6"
+                  />
+                </div>
 
-            <div className="space-y-1.5">
-              <Input
-                label={t.customers.productSizeLabel}
-                maxLength={40}
-                value={productSize}
-                onChange={(e) => setProductSize(e.target.value)}
-                placeholder="e.g. L, XL, 42, Free Size"
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {PRODUCT_SIZE_PRESETS.map((sz) => {
-                  const active = productSize.trim().toLowerCase() === sz.toLowerCase();
-                  return (
+                <Input
+                  label={t.customers.locationAddressLabel}
+                  maxLength={240}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="e.g. H-1,R-1,S-6, Uttara"
+                />
+
+                <Input
+                  label="Email Address (Optional)"
+                  type="email"
+                  maxLength={140}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="optional@email.com"
+                />
+              </section>
+
+              {/* Column 2: Product, Weight, Qty, Price & Delivery Charge */}
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272a]">
+                  <h3 className="text-xs font-semibold text-[#4ade80] tracking-wide">
+                    {t.customers.orderSectionTitle}
+                  </h3>
+                  {computedOrderTotal > 0 && (
+                    <span className="text-xs font-mono tabular-nums text-zinc-200 break-words">
+                      {computedProductSubtotal > 0 && numericDeliveryCharge > 0 ? (
+                        <>
+                          <span className="text-zinc-400">
+                            {formatMoney(computedProductSubtotal, 'BDT')} +{' '}
+                            {formatMoney(numericDeliveryCharge, 'BDT')} ={' '}
+                          </span>
+                          <strong className="text-[#4ade80]">
+                            {formatMoney(computedOrderTotal, 'BDT')}
+                          </strong>
+                        </>
+                      ) : (
+                        <>
+                          {t.customers.orderTotalLabel}:{' '}
+                          <strong className="text-[#4ade80]">
+                            {formatMoney(computedOrderTotal, 'BDT')}
+                          </strong>
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                {businessProducts.length > 0 && (
+                  <Select
+                    label={t.customers.quickPickProduct}
+                    value=""
+                    onChange={(e) => handleInventoryPick(e.target.value)}
+                  >
+                    <option value="">{t.customers.selectFromInventory}</option>
+                    {businessProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+
+                <Input
+                  label={t.customers.productNameLabel}
+                  maxLength={160}
+                  value={productName}
+                  onChange={(e) => setProductName(e.target.value)}
+                  placeholder="e.g. Premium Cotton Panjabi"
+                />
+
+                <div className="space-y-2">
+                  <Input
+                    label={t.customers.productSizeLabel}
+                    maxLength={40}
+                    value={productSize}
+                    onChange={(e) => setProductSize(e.target.value)}
+                    placeholder="e.g. L, XL, 42, Free Size"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRODUCT_SIZE_PRESETS.map((sz) => {
+                      const active = productSize.trim().toLowerCase() === sz.toLowerCase();
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setProductSize(active ? '' : sz)}
+                          className={`px-2.5 py-1 min-h-[36px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
+                              : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Select
+                    label={t.customers.itemTypeLabel}
+                    value={itemType}
+                    onChange={(e) =>
+                      setItemType(e.target.value === 'document' ? 'document' : 'parcel')
+                    }
+                  >
+                    <option value="parcel">{t.customers.parcelOption}</option>
+                    <option value="document">{t.customers.documentOption}</option>
+                  </Select>
+                  <Input
+                    label={t.customers.itemWeightLabel}
+                    type="number"
+                    min="0.1"
+                    max="500"
+                    step="0.1"
+                    value={itemWeight}
+                    onChange={(e) => setItemWeight(e.target.value)}
+                    placeholder="0.5"
+                    className="font-mono"
+                  />
+                  <Input
+                    label={t.customers.quantityLabel}
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={quantity}
+                    onChange={(e) => handleQuantityChange(e.target.value)}
+                    placeholder="1"
+                    className="font-mono"
+                  />
+                  <Input
+                    label={t.customers.tkPerProductLabel}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={unitPrice}
+                    onChange={(e) => handleUnitPriceChange(e.target.value)}
+                    placeholder="e.g. 1000"
+                    className="font-mono"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Input
+                    label={t.customers.deliveryChargeLabel}
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={deliveryCharge}
+                    onChange={(e) => handleDeliveryChargeChange(e.target.value)}
+                    placeholder="e.g. 70 (Inside Dhaka) or 130 (Outside Dhaka)"
+                    className="font-mono"
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {[0, 60, 70, 80, 120, 130, 150].map((fee) => {
+                      const active =
+                        fee === 0 ? deliveryCharge === '0' : Number(deliveryCharge) === fee;
+                      return (
+                        <button
+                          key={fee}
+                          type="button"
+                          onClick={() => handleDeliveryChargeChange(String(fee))}
+                          className={`px-2.5 py-1 min-h-[34px] sm:min-h-0 text-[11px] font-mono font-medium rounded-md border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
+                              : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                          }`}
+                        >
+                          {fee === 0 ? '৳0 (Free)' : `৳${fee}`}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+
+              {/* Column 3: Payment Details, Order Status, Booked Date & Notes */}
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                {/* Paid Tk & Due Tk Payment Details */}
+                <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-200">
+                      {t.customers.paymentDetailsTitle}
+                    </span>
+                    {effectiveBillTotal > 0 && (
+                      <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+                        {t.customers.orderTotalLabel}:{' '}
+                        <strong className="text-zinc-100">
+                          {formatMoney(effectiveBillTotal, 'BDT')}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button
-                      key={sz}
                       type="button"
-                      onClick={() => setProductSize(active ? '' : sz)}
-                      className={`px-2.5 py-1 min-h-[36px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                          : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                      onClick={() => handleQuickPaymentPreset('full_paid')}
+                      className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                        isFullPaidSelected
+                          ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
                       }`}
                     >
-                      {sz}
+                      {t.customers.fullPaidBtn}
                     </button>
-                  );
-                })}
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickPaymentPreset('partial')}
+                      className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                        isPartialSelected
+                          ? 'bg-amber-500/15 border-amber-500 text-amber-300'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      {t.customers.partialPaidBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickPaymentPreset('full_due')}
+                      className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                        isFullDueSelected
+                          ? 'bg-red-500/15 border-red-500 text-red-400'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      {t.customers.fullDueBtn}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Input
+                      label={t.customers.paidTkLabel}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={paidAmount}
+                      onChange={(e) => handlePaidAmountChange(e.target.value)}
+                      placeholder="0"
+                      className="font-mono"
+                    />
+                    <Input
+                      label={t.customers.dueTkLabel}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={dueAmount}
+                      onChange={(e) => handleDueAmountChange(e.target.value)}
+                      placeholder="0"
+                      className="font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Input
+                    label={t.customers.storeNameLabel}
+                    maxLength={120}
+                    value={storeName}
+                    onChange={(e) => setStoreName(e.target.value)}
+                    placeholder="Pathao StoreName (optional)"
+                  />
+                  <Input
+                    label={t.customers.merchantOrderIdLabel}
+                    maxLength={64}
+                    value={merchantOrderId}
+                    onChange={(e) => setMerchantOrderId(e.target.value)}
+                    placeholder="Optional order reference"
+                    className="font-mono"
+                  />
+                </div>
+
+                <Select
+                  label={t.customers.orderStatusLabel}
+                  value={orderStatus}
+                  onChange={(e) => handleOrderStatusChange(e.target.value as CustomerOrderStatus)}
+                >
+                  <option value="pending">{t.customers.statusPending}</option>
+                  <option value="booked">{t.customers.statusBooked}</option>
+                  <option value="received">{t.customers.statusReceived}</option>
+                  <option value="due">{t.customers.statusDue}</option>
+                  <option value="rejected">{t.customers.statusRejected}</option>
+                  <option value="no_call">{t.customers.statusNoCall}</option>
+                </Select>
+
+                {orderStatus === 'booked' && (
+                  <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
+                    <Input
+                      label={t.customers.bookedDateLabel}
+                      type="date"
+                      required
+                      value={bookedDate || getTodayDhakaDate()}
+                      onChange={(e) => setBookedDate(e.target.value)}
+                      className="font-mono"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-zinc-300">
+                    {t.customers.orderDetailsLabel}
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    value={orderDetails}
+                    onChange={(e) => setOrderDetails(e.target.value)}
+                    placeholder="Color, courier note, advance paid, or special order details..."
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                  />
+                </div>
+
+                {editingCustomer && (productName.trim() || computedOrderTotal > 0) && (
+                  <label className="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none pt-1">
+                    <input
+                      type="checkbox"
+                      checked={recordAsNewOrder}
+                      onChange={(e) => setRecordAsNewOrder(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] shrink-0"
+                    />
+                    <span>{t.customers.recordNewOrderLabel}</span>
+                  </label>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-zinc-300">
+                    {t.customers.specialInstructionLabel}
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="SpecialInstruction / preferred courier or delivery notes..."
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                  />
+                </div>
+              </section>
             </div>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <Select
-              label={t.customers.itemTypeLabel}
-              value={itemType}
-              onChange={(e) =>
-                setItemType(e.target.value === 'document' ? 'document' : 'parcel')
-              }
-            >
-              <option value="parcel">{t.customers.parcelOption}</option>
-              <option value="document">{t.customers.documentOption}</option>
-            </Select>
-            <Input
-              label={t.customers.itemWeightLabel}
-              type="number"
-              min="0.1"
-              max="500"
-              step="0.1"
-              value={itemWeight}
-              onChange={(e) => setItemWeight(e.target.value)}
-              placeholder="0.5"
-              className="font-mono"
-            />
-            <Input
-              label={t.customers.quantityLabel}
-              type="number"
-              min="0"
-              step="1"
-              value={quantity}
-              onChange={(e) => handleQuantityChange(e.target.value)}
-              placeholder="1"
-              className="font-mono"
-            />
-            <Input
-              label={t.customers.tkPerProductLabel}
-              type="number"
-              min="0"
-              step="0.01"
-              value={unitPrice}
-              onChange={(e) => handleUnitPriceChange(e.target.value)}
-              placeholder="e.g. 1000"
-              className="font-mono"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Input
-              label={t.customers.deliveryChargeLabel}
-              type="number"
-              min="0"
-              step="1"
-              value={deliveryCharge}
-              onChange={(e) => handleDeliveryChargeChange(e.target.value)}
-              placeholder="e.g. 70 (Inside Dhaka) or 130 (Outside Dhaka)"
-              className="font-mono"
-            />
-            <div className="flex flex-wrap gap-1.5">
-              {[0, 60, 70, 80, 120, 130, 150].map((fee) => {
-                const active =
-                  fee === 0
-                    ? deliveryCharge === '0'
-                    : Number(deliveryCharge) === fee;
-                return (
-                  <button
-                    key={fee}
-                    type="button"
-                    onClick={() => handleDeliveryChargeChange(String(fee))}
-                    className={`px-2.5 py-1 min-h-[34px] sm:min-h-0 text-[11px] font-mono font-medium rounded-md border transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                        : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
-                    }`}
-                  >
-                    {fee === 0 ? '৳0 (Free)' : `৳${fee}`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Paid Tk & Due Tk Payment Details */}
-          <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-zinc-200">
-                {t.customers.paymentDetailsTitle}
-              </span>
-              {effectiveBillTotal > 0 && (
-                <span className="text-[11px] font-mono tabular-nums text-zinc-400">
-                  {t.customers.orderTotalLabel}:{' '}
-                  <strong className="text-zinc-100">
-                    {formatMoney(effectiveBillTotal, 'BDT')}
-                  </strong>
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickPaymentPreset('full_paid')}
-                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                  isFullPaidSelected
-                    ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
-                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
-                }`}
-              >
-                {t.customers.fullPaidBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickPaymentPreset('partial')}
-                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                  isPartialSelected
-                    ? 'bg-amber-500/15 border-amber-500 text-amber-300'
-                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
-                }`}
-              >
-                {t.customers.partialPaidBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickPaymentPreset('full_due')}
-                className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                  isFullDueSelected
-                    ? 'bg-red-500/15 border-red-500 text-red-400'
-                    : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
-                }`}
-              >
-                {t.customers.fullDueBtn}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label={t.customers.paidTkLabel}
-                type="number"
-                min="0"
-                step="0.01"
-                value={paidAmount}
-                onChange={(e) => handlePaidAmountChange(e.target.value)}
-                placeholder="0"
-                className="font-mono"
-              />
-              <Input
-                label={t.customers.dueTkLabel}
-                type="number"
-                min="0"
-                step="0.01"
-                value={dueAmount}
-                onChange={(e) => handleDueAmountChange(e.target.value)}
-                placeholder="0"
-                className="font-mono"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
-            <Input
-              label={t.customers.storeNameLabel}
-              maxLength={120}
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              placeholder="Leave blank or enter Pathao StoreName"
-            />
-            <Input
-              label={t.customers.merchantOrderIdLabel}
-              maxLength={64}
-              value={merchantOrderId}
-              onChange={(e) => setMerchantOrderId(e.target.value)}
-              placeholder="Optional order reference"
-              className="font-mono"
-            />
-            <Select
-              label={t.customers.orderStatusLabel}
-              value={orderStatus}
-              onChange={(e) => handleOrderStatusChange(e.target.value as CustomerOrderStatus)}
-            >
-              <option value="pending">{t.customers.statusPending}</option>
-              <option value="booked">{t.customers.statusBooked}</option>
-              <option value="received">{t.customers.statusReceived}</option>
-              <option value="due">{t.customers.statusDue}</option>
-              <option value="rejected">{t.customers.statusRejected}</option>
-              <option value="no_call">{t.customers.statusNoCall}</option>
-            </Select>
-          </div>
-
-          {orderStatus === 'booked' && (
-            <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
-              <Input
-                label={t.customers.bookedDateLabel}
-                type="date"
-                required
-                value={bookedDate || getTodayDhakaDate()}
-                onChange={(e) => setBookedDate(e.target.value)}
-                className="font-mono"
-              />
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-zinc-300">
-              {t.customers.orderDetailsLabel}
-            </label>
-            <textarea
-              rows={2}
-              maxLength={500}
-              value={orderDetails}
-              onChange={(e) => setOrderDetails(e.target.value)}
-              placeholder="Color, courier note, advance paid, or special order details..."
-              className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
-            />
-          </div>
-
-          {editingCustomer && (productName.trim() || computedOrderTotal > 0) && (
-            <label className="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none pt-1">
-              <input
-                type="checkbox"
-                checked={recordAsNewOrder}
-                onChange={(e) => setRecordAsNewOrder(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e]"
-              />
-              <span>{t.customers.recordNewOrderLabel}</span>
-            </label>
-          )}
         </div>
 
-        <div className="pt-4 border-t border-[#27272a] space-y-1.5">
-          <label className="block text-xs font-medium text-zinc-300">
-            {t.customers.specialInstructionLabel}
-          </label>
-          <textarea
-            rows={2}
-            maxLength={1000}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="SpecialInstruction / preferred courier or delivery notes..."
-            className="w-full px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
-          />
-        </div>
-
-        <div className="pt-4 border-t border-[#27272a] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        {/* Sticky Footer Bar */}
+        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#27272a] bg-[#121214] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="ghost"
@@ -912,11 +918,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
             <Button
               type="button"
               variant="secondary"
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 whitespace-normal text-center"
               disabled={saving}
               onClick={() => void saveCustomerRecord(true)}
             >
-              <Truck className="w-4 h-4 text-[#4ade80]" />
+              <Truck className="w-4 h-4 text-[#4ade80] shrink-0" />
               <span>{t.customers.saveAndSendPathaoBtn}</span>
             </Button>
           )}

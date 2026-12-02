@@ -37,12 +37,14 @@ interface DashboardShellProps {
   businessName: string;
   children: React.ReactNode;
   headerAction?: React.ReactNode;
+  fullScreenDesktop?: boolean;
 }
 
 export const DashboardShell: React.FC<DashboardShellProps> = ({
   businessName,
   children,
   headerAction,
+  fullScreenDesktop = false,
 }) => {
   const { user, profileDisplayName, profilePhotoUrl, isAdmin, logout } = useAuth();
   const { t } = useLanguage();
@@ -248,7 +250,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Close sidebar"
-          className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center -mr-2 text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer"
+          className={cn(
+            'min-h-[44px] min-w-[44px] inline-flex items-center justify-center -mr-2 text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer',
+            fullScreenDesktop ? '' : 'lg:hidden'
+          )}
         >
           <X className="w-5 h-5" />
         </button>
@@ -479,13 +484,20 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex">
-      <aside className="hidden lg:block h-screen sticky top-0 shrink-0 no-print">
-        {sidebarContent}
-      </aside>
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex overflow-x-hidden">
+      {!fullScreenDesktop && (
+        <aside className="hidden lg:block h-screen sticky top-0 shrink-0 no-print">
+          {sidebarContent}
+        </aside>
+      )}
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex no-print">
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex no-print',
+            fullScreenDesktop ? '' : 'lg:hidden'
+          )}
+        >
           <div
             className="fixed inset-0 bg-black/70"
             onClick={() => setMobileOpen(false)}
@@ -495,7 +507,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
         <header className="h-14 bg-[#121214] border-b border-[#27272a] px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
             <button
@@ -503,7 +515,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               onClick={() => setMobileOpen(true)}
               aria-label={t.nav.openMenu}
               title={t.nav.openMenu}
-              className="lg:hidden min-h-[38px] min-w-[38px] inline-flex items-center justify-center bg-[#09090b] border border-[#27272a] hover:border-zinc-500 text-zinc-100 rounded-lg transition-colors cursor-pointer shrink-0"
+              className={cn(
+                'min-h-[38px] min-w-[38px] inline-flex items-center justify-center bg-[#09090b] border border-[#27272a] hover:border-zinc-500 text-zinc-100 rounded-lg transition-colors cursor-pointer shrink-0',
+                fullScreenDesktop ? '' : 'lg:hidden'
+              )}
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -927,14 +942,14 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
             )}
 
             {headerAction && (
-              <div className="flex flex-wrap items-center gap-2 [&>div]:flex [&>div]:flex-wrap [&>div]:w-full [&>div]:gap-2">
+              <div className="flex flex-wrap items-center gap-2 [&>div]:flex [&>div]:flex-wrap [&>div]:w-full [&>div]:gap-2 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:text-center">
                 {headerAction}
               </div>
             )}
           </div>
         )}
 
-        <main className="flex-1 pb-[env(safe-area-inset-bottom)]">{children}</main>
+        <main className="flex-1 min-w-0 pb-[env(safe-area-inset-bottom)]">{children}</main>
       </div>
     </div>
   );

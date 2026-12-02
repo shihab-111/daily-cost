@@ -8,6 +8,8 @@ import {
   Download,
   Edit3,
   FileText,
+  Maximize2,
+  Minimize2,
   PhoneMissed,
   Plus,
   Search,
@@ -74,6 +76,7 @@ export const CustomersPage: React.FC = () => {
   const [pathaoNotice, setPathaoNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isPcFullScreen, setIsPcFullScreen] = useState(true);
 
   const businessName = activeBusiness?.name || settings?.businessName || 'EkTally';
 
@@ -368,8 +371,28 @@ export const CustomersPage: React.FC = () => {
   return (
     <DashboardShell
       businessName={businessName}
+      fullScreenDesktop={isPcFullScreen}
       headerAction={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="hidden lg:inline-flex"
+            onClick={() => setIsPcFullScreen((prev) => !prev)}
+          >
+            {isPcFullScreen ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5 text-[#4ade80]" />
+                <span>{t.customers.exitFullScreenBtn}</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5 text-[#4ade80]" />
+                <span>{t.customers.fullScreenBtn}</span>
+              </>
+            )}
+          </Button>
           {selectedCustomers.length > 0 && (
             <Button
               type="button"
@@ -380,7 +403,7 @@ export const CustomersPage: React.FC = () => {
                 exportCustomersOrdersCsv(selectedCustomers, latestParcelByCustomer, serialById)
               }
             >
-              <Download className="w-3.5 h-3.5 text-[#4ade80]" />
+              <Download className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
               <span>
                 {t.customers.exportSelectedCsv} ({selectedCustomers.length})
               </span>
@@ -396,7 +419,7 @@ export const CustomersPage: React.FC = () => {
               exportCustomersOrdersCsv(filteredCustomers, latestParcelByCustomer, serialById)
             }
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             <span>
               {t.customers.exportAllCsv} ({filteredCustomers.length})
             </span>
@@ -409,13 +432,13 @@ export const CustomersPage: React.FC = () => {
               setModalOpen(true);
             }}
           >
-            <Plus className="w-3.5 h-3.5" />
-            {t.customers.addCustomer}
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.customers.addCustomer}</span>
           </Button>
         </div>
       }
     >
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+      <div className="w-full max-w-none p-3 sm:p-5 lg:px-6 lg:py-6 space-y-4 sm:space-y-5 overflow-x-hidden">
         {actionError && (
           <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
             <span>{actionError}</span>
@@ -446,44 +469,44 @@ export const CustomersPage: React.FC = () => {
           </div>
         )}
         {/* Customer Metrics */}
-        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Customer Metrics">
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-400">{t.customers.savedCustomers}</p>
-            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2">
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4" aria-label="Customer Metrics">
+          <Card className="p-3.5 sm:p-5 min-w-0">
+            <p className="text-xs font-medium text-zinc-400 truncate">{t.customers.savedCustomers}</p>
+            <p className="text-lg sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2 break-words">
               {metrics.totalCustomers.toLocaleString('en-BD')}
             </p>
           </Card>
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-400">{t.customers.recordedOrders}</p>
-            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2">
+          <Card className="p-3.5 sm:p-5 min-w-0">
+            <p className="text-xs font-medium text-zinc-400 truncate">{t.customers.recordedOrders}</p>
+            <p className="text-lg sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2 break-words">
               {metrics.totalOrders.toLocaleString('en-BD')}
             </p>
           </Card>
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-400">{t.customers.lifetimeValue}</p>
-            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2">
+          <Card className="p-3.5 sm:p-5 min-w-0">
+            <p className="text-xs font-medium text-zinc-400 truncate">{t.customers.lifetimeValue}</p>
+            <p className="text-lg sm:text-2xl font-semibold font-mono tabular-nums text-zinc-100 mt-1.5 sm:mt-2 break-words">
               {formatMoney(metrics.totalSpent, 'BDT')}
             </p>
           </Card>
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-zinc-400">{t.customers.totalPaidTk}</p>
-            <p className="text-xl sm:text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5 sm:mt-2">
+          <Card className="p-3.5 sm:p-5 min-w-0">
+            <p className="text-xs font-medium text-zinc-400 truncate">{t.customers.totalPaidTk}</p>
+            <p className="text-lg sm:text-2xl font-semibold font-mono tabular-nums text-[#4ade80] mt-1.5 sm:mt-2 break-words">
               {formatMoney(metrics.totalPaidTk, 'BDT')}
             </p>
-            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1">
+            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1 truncate">
               {metrics.fullPaidCount} {t.customers.fullPaidBadge}
             </p>
           </Card>
-          <Card className="p-4 sm:p-5 col-span-2 sm:col-span-1">
-            <p className="text-xs font-medium text-zinc-400">{t.customers.totalDueTk}</p>
+          <Card className="p-3.5 sm:p-5 min-w-0 col-span-2 sm:col-span-1">
+            <p className="text-xs font-medium text-zinc-400 truncate">{t.customers.totalDueTk}</p>
             <p
-              className={`text-xl sm:text-2xl font-semibold font-mono tabular-nums mt-1.5 sm:mt-2 ${
+              className={`text-lg sm:text-2xl font-semibold font-mono tabular-nums mt-1.5 sm:mt-2 break-words ${
                 metrics.totalDueTk > 0 ? 'text-amber-300' : 'text-zinc-300'
               }`}
             >
               {formatMoney(metrics.totalDueTk, 'BDT')}
             </p>
-            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1">
+            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1 truncate">
               {metrics.dueCount} {t.customers.statusDue}
             </p>
           </Card>
@@ -686,8 +709,8 @@ export const CustomersPage: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Mobile Customer Cards */}
-              <div className="md:hidden divide-y divide-[#27272a]">
+              {/* Mobile & Tablet Customer Cards (zero horizontal scroll) */}
+              <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-4 md:p-4 divide-[#27272a]">
                 {filteredCustomers.map((c) => {
                   const fullAddress = [c.address, c.area, c.zone, c.district]
                     .filter(Boolean)
@@ -715,11 +738,13 @@ export const CustomersPage: React.FC = () => {
                   return (
                     <div
                       key={c.id}
-                      className={`p-4 space-y-3 transition-colors ${isSelected ? 'bg-[#22c55e]/5' : ''}`}
+                      className={`p-3.5 sm:p-4 md:rounded-xl md:border md:border-[#27272a] space-y-3 min-w-0 overflow-hidden transition-colors ${
+                        isSelected ? 'bg-[#22c55e]/5 md:border-[#22c55e]/40' : 'md:bg-[#121214]'
+                      }`}
                     >
                       {/* Serial Number & Order Date First */}
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#27272a]/70">
-                        <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272a]/70">
+                        <div className="flex items-center gap-2 min-w-0">
                           <input
                             type="checkbox"
                             checked={isSelected}
@@ -727,26 +752,26 @@ export const CustomersPage: React.FC = () => {
                             aria-label={`Select #${serialNo} ${c.name}`}
                             className="w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] cursor-pointer shrink-0"
                           />
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#22c55e]/15 border border-[#22c55e]/30 font-mono tabular-nums text-xs font-semibold text-[#4ade80]">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#22c55e]/15 border border-[#22c55e]/30 font-mono tabular-nums text-xs font-semibold text-[#4ade80] shrink-0">
                             #{serialNo}
                           </span>
-                          <span className="font-mono tabular-nums text-xs text-zinc-300">
+                          <span className="font-mono tabular-nums text-xs text-zinc-300 truncate">
                             {displayOrderDate}
                           </span>
                         </div>
-                        <span className="text-[11px] text-zinc-400">
+                        <span className="text-[11px] text-zinc-400 truncate max-w-full">
                           {c.numberOption || 'Call / Phone'}
                         </span>
                       </div>
 
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-zinc-100 truncate">{c.name}</p>
+                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-zinc-100 break-words">{c.name}</p>
                           {c.email && (
-                            <p className="text-xs text-zinc-400 truncate mt-0.5">{c.email}</p>
+                            <p className="text-xs text-zinc-400 break-all mt-0.5">{c.email}</p>
                           )}
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="shrink-0">
                           <span className="block font-mono tabular-nums text-xs text-[#4ade80]">
                             {c.phone}
                           </span>
@@ -754,13 +779,13 @@ export const CustomersPage: React.FC = () => {
                       </div>
 
                       {fullAddress && (
-                        <p className="text-xs text-zinc-300 leading-relaxed">{fullAddress}</p>
+                        <p className="text-xs text-zinc-300 leading-relaxed break-words">{fullAddress}</p>
                       )}
 
                       {hasOrderMeta && (
-                        <div className="p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-1 text-xs">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-zinc-100 truncate">
+                        <div className="p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-1 text-xs min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                            <span className="font-medium text-zinc-100 break-words min-w-0">
                               {c.productName || 'Order Item'}
                             </span>
                             {(unitPrice > 0 || deliveryCharge > 0) && (
@@ -793,7 +818,7 @@ export const CustomersPage: React.FC = () => {
                               </>
                             )}
                           </div>
-                          <p className="text-[11px] text-zinc-400 font-mono">
+                          <p className="text-[11px] text-zinc-400 font-mono break-words">
                             {c.itemType === 'document' ? 'document' : 'parcel'} ·{' '}
                             {c.itemWeight && c.itemWeight > 0 ? c.itemWeight : 0.5} kg
                             {c.merchantOrderId ? ` · #${c.merchantOrderId}` : ''}
@@ -807,25 +832,25 @@ export const CustomersPage: React.FC = () => {
                         </div>
                       )}
 
-                      <div className="p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2 text-xs">
+                      <div className="p-2.5 rounded-lg bg-[#09090b] border border-[#27272a] space-y-2 text-xs min-w-0">
                         <div className="grid grid-cols-2 gap-2">
-                          <div>
+                          <div className="min-w-0">
                             <span className="block text-[11px] text-zinc-400">{t.customers.orders}</span>
                             <span className="font-mono tabular-nums text-zinc-100 font-medium">
                               {c.totalOrders || 0}
                             </span>
                           </div>
-                          <div className="text-right">
+                          <div className="text-right min-w-0">
                             <span className="block text-[11px] text-zinc-400">
                               {t.customers.totalSpent}
                             </span>
-                            <span className="font-mono tabular-nums text-zinc-100 font-semibold">
+                            <span className="font-mono tabular-nums text-zinc-100 font-semibold break-words">
                               {formatMoney(c.totalSpent || 0, 'BDT')}
                             </span>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-[#27272a]/70 flex flex-wrap items-center justify-between gap-2">
+                        <div className="pt-2 border-t border-[#27272a]/70 flex flex-col gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {payment.isFullPaid ? (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#22c55e]/15 border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80]">
@@ -852,7 +877,7 @@ export const CustomersPage: React.FC = () => {
                           </div>
 
                           {payment.hasDue && (
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <button
                                 type="button"
                                 disabled={updatingPaymentId === c.id}
@@ -860,7 +885,7 @@ export const CustomersPage: React.FC = () => {
                                   setPayDueId((prev) => (prev === c.id ? null : c.id));
                                   setPayDueInput(String(payment.dueAmount));
                                 }}
-                                className="px-2 py-1 min-h-[32px] text-[11px] font-medium rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                                className="px-2.5 py-1.5 min-h-[34px] text-[11px] font-medium rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
                               >
                                 {t.customers.payDueBtn}
                               </button>
@@ -868,7 +893,7 @@ export const CustomersPage: React.FC = () => {
                                 type="button"
                                 disabled={updatingPaymentId === c.id}
                                 onClick={() => void handleMarkFullPaid(c)}
-                                className="px-2 py-1 min-h-[32px] text-[11px] font-semibold rounded-md border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
+                                className="px-2.5 py-1.5 min-h-[34px] text-[11px] font-semibold rounded-md border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
                               >
                                 {t.customers.markPaidBtn}
                               </button>
@@ -877,7 +902,7 @@ export const CustomersPage: React.FC = () => {
                         </div>
 
                         {payDueId === c.id && payment.hasDue && (
-                          <div className="flex items-center gap-1.5 pt-1">
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
                             <input
                               type="number"
                               min="0"
@@ -885,13 +910,13 @@ export const CustomersPage: React.FC = () => {
                               value={payDueInput}
                               onChange={(e) => setPayDueInput(e.target.value)}
                               placeholder={t.customers.addPaidPlaceholder}
-                              className="flex-1 min-w-0 px-2.5 py-1.5 min-h-[36px] text-base sm:text-xs font-mono bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
+                              className="flex-1 min-w-[110px] px-2.5 py-1.5 min-h-[38px] text-base sm:text-xs font-mono bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg focus:outline-none focus:border-[#22c55e]"
                             />
                             <button
                               type="button"
                               disabled={updatingPaymentId === c.id}
                               onClick={() => void handleApplyPayDue(c)}
-                              className="px-2.5 py-1.5 min-h-[36px] text-xs font-semibold rounded-lg bg-[#22c55e] text-zinc-950 cursor-pointer"
+                              className="px-3 py-1.5 min-h-[38px] text-xs font-semibold rounded-lg bg-[#22c55e] text-zinc-950 cursor-pointer"
                             >
                               {t.customers.applyPayBtn}
                             </button>
@@ -901,7 +926,7 @@ export const CustomersPage: React.FC = () => {
                                 setPayDueId(null);
                                 setPayDueInput('');
                               }}
-                              className="px-2 py-1.5 min-h-[36px] text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                              className="px-2.5 py-1.5 min-h-[38px] text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                             >
                               {t.common.close}
                             </button>
@@ -910,10 +935,10 @@ export const CustomersPage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                           <label
                             htmlFor={`mobile-order-status-${c.id}`}
-                            className="text-[11px] font-medium text-zinc-400 shrink-0"
+                            className="text-[11px] font-medium text-zinc-400"
                           >
                             {t.customers.orderStatusLabel}
                           </label>
@@ -927,7 +952,7 @@ export const CustomersPage: React.FC = () => {
                                 e.target.value as CustomerOrderStatus
                               )
                             }
-                            className={`flex-1 max-w-[210px] px-2.5 py-1.5 min-h-[40px] text-base sm:text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
+                            className={`w-full sm:w-auto sm:min-w-[190px] min-w-0 px-2.5 py-1.5 min-h-[40px] text-base sm:text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
                               c.orderStatus || 'pending'
                             )}`}
                           >
@@ -941,10 +966,10 @@ export const CustomersPage: React.FC = () => {
                         </div>
 
                         {(c.orderStatus || 'pending') === 'booked' && (
-                          <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-sky-500/10 border border-sky-500/30">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30">
                             <label
                               htmlFor={`mobile-booked-date-${c.id}`}
-                              className="text-[11px] font-medium text-sky-300 shrink-0"
+                              className="text-[11px] font-medium text-sky-300"
                             >
                               {t.customers.bookedDateLabel}
                             </label>
@@ -956,7 +981,7 @@ export const CustomersPage: React.FC = () => {
                               onChange={(e) =>
                                 void handleQuickBookedDateChange(c, e.target.value)
                               }
-                              className="px-2 py-1 min-h-[36px] text-base sm:text-xs font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded-lg focus:outline-none focus:border-sky-400"
+                              className="w-full sm:w-auto min-w-0 px-2.5 py-1.5 min-h-[38px] text-base sm:text-xs font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded-lg focus:outline-none focus:border-sky-400"
                             />
                           </div>
                         )}
@@ -967,7 +992,7 @@ export const CustomersPage: React.FC = () => {
                           type="button"
                           variant="secondary"
                           size="sm"
-                          className="flex-1 min-w-[130px] min-h-[40px] overflow-hidden"
+                          className="flex-1 min-w-[120px] min-h-[40px] overflow-hidden"
                           onClick={() => {
                             setPathaoCustomer(c);
                             setPathaoModalOpen(true);
@@ -984,11 +1009,11 @@ export const CustomersPage: React.FC = () => {
                           type="button"
                           variant="secondary"
                           size="sm"
-                          className="flex-1 min-w-[110px] min-h-[40px]"
+                          className="flex-1 min-w-[100px] min-h-[40px]"
                           onClick={() => navigate('/receipts', { state: { customer: c } })}
                         >
                           <FileText className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
-                          <span>{t.customers.receiptBtn}</span>
+                          <span className="truncate">{t.customers.receiptBtn}</span>
                         </Button>
                         <div className="flex items-center gap-2 ml-auto shrink-0">
                           <button
@@ -1037,329 +1062,333 @@ export const CustomersPage: React.FC = () => {
                 })}
               </div>
 
-              {/* Desktop Customers Table */}
-              <div className="hidden md:block overflow-x-auto">
+              {/* Desktop Full-Width Customers Table (fits cleanly without horizontal scroll) */}
+              <div className="hidden lg:block w-full overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[#27272a] bg-[#121214] text-xs font-medium text-zinc-400">
-                    <th className="py-3 pl-4 pr-2 w-10">
-                      <input
-                        type="checkbox"
-                        checked={allFilteredSelected}
-                        onChange={toggleSelectAllFiltered}
-                        aria-label={t.customers.selectAllVisible}
-                        className="w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] cursor-pointer"
-                      />
-                    </th>
-                    <th className="py-3 px-3 whitespace-nowrap">{t.customers.serialNoCol}</th>
-                    <th className="py-3 px-3 whitespace-nowrap">{t.customers.orderDateCol}</th>
-                    <th className="py-3 px-4">{t.customers.customer}</th>
-                    <th className="py-3 px-4">{t.customers.bdPhone}</th>
-                    <th className="py-3 px-4">{t.customers.districtAddress}</th>
-                    <th className="py-3 px-4">{t.customers.orderProductCol}</th>
-                    <th className="py-3 px-4">{t.customers.orderStatusLabel}</th>
-                    <th className="py-3 px-4">{t.customers.paymentCol}</th>
-                    <th className="py-3 px-4 text-right">{t.customers.orders}</th>
-                    <th className="py-3 px-4 text-right">{t.customers.totalSpent}</th>
-                    <th className="py-3 px-4 text-right">{t.common.actions}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#27272a] text-sm">
-                  {filteredCustomers.map((c) => {
-                    const serialNo = serialById[c.id] ?? 1;
-                    const displayOrderDate = c.orderDate || c.lastOrderDate || '—';
-                    const qty = c.quantity ?? 0;
-                    const unitPrice = c.unitPrice ?? 0;
-                    const deliveryCharge = Math.max(0, c.deliveryCharge ?? 0);
-                    const productTotal = Math.round(qty * unitPrice * 100) / 100;
-                    const orderTotal = Math.round((productTotal + deliveryCharge) * 100) / 100;
-                    const isSelected = selectedIds.has(c.id);
-                    const payment = resolveCustomerPayment(c);
-
-                    return (
-                    <tr
-                      key={c.id}
-                      className={`hover:bg-zinc-900/60 transition-colors align-top ${
-                        isSelected ? 'bg-[#22c55e]/5' : ''
-                      }`}
-                    >
-                      <td className="py-3 pl-4 pr-2 w-10">
+                  <thead>
+                    <tr className="border-b border-[#27272a] bg-[#121214] text-xs font-medium text-zinc-400">
+                      <th className="py-3 pl-4 pr-2 w-9">
                         <input
                           type="checkbox"
-                          checked={isSelected}
-                          onChange={() => toggleSelectOne(c.id)}
-                          aria-label={`Select #${serialNo} ${c.name}`}
-                          className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] cursor-pointer"
+                          checked={allFilteredSelected}
+                          onChange={toggleSelectAllFiltered}
+                          aria-label={t.customers.selectAllVisible}
+                          className="w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] cursor-pointer"
                         />
-                      </td>
-                      <td className="py-3 px-3 whitespace-nowrap font-mono tabular-nums text-xs font-semibold text-[#4ade80]">
-                        {serialNo}
-                      </td>
-                      <td className="py-3 px-3 whitespace-nowrap font-mono tabular-nums text-xs text-zinc-300">
-                        {displayOrderDate}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-zinc-100">{c.name}</p>
-                        {c.email && (
-                          <p className="text-xs text-zinc-400 truncate max-w-[180px]">{c.email}</p>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <p className="font-mono tabular-nums text-xs text-[#4ade80]">{c.phone}</p>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          {c.numberOption || 'Call / Phone'}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 text-xs text-zinc-300 max-w-[220px]">
-                        {c.address && <p className="line-clamp-2">{c.address}</p>}
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          {[c.district, c.zone, c.area].filter(Boolean).join(' · ')}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 text-xs max-w-[250px]">
-                        <div className="space-y-0.5">
-                          {c.productName && (
-                            <p className="font-medium text-zinc-100 truncate">{c.productName}</p>
-                          )}
-                          {(c.productSize || unitPrice > 0 || deliveryCharge > 0) && (
-                            <p className="text-[11px] text-zinc-400 font-mono tabular-nums">
-                              {c.productSize ? `${t.customers.sizeWord}: ${c.productSize}` : ''}
-                              {c.productSize && (unitPrice > 0 || deliveryCharge > 0) ? ' · ' : ''}
-                              {unitPrice > 0
-                                ? `${qty > 0 ? `${qty} × ` : ''}${formatMoney(unitPrice, 'BDT')}`
-                                : ''}
-                              {deliveryCharge > 0
-                                ? `${unitPrice > 0 ? ' + ' : ''}${t.customers.deliveryChargeShort}: ${formatMoney(deliveryCharge, 'BDT')}`
-                                : ''}
-                              {orderTotal > 0 && (unitPrice > 0 || deliveryCharge > 0)
-                                ? ` = ${formatMoney(orderTotal, 'BDT')}`
-                                : ''}
+                      </th>
+                      <th className="py-3 px-3 whitespace-nowrap">
+                        {t.customers.serialNoCol} / {t.customers.orderDateCol}
+                      </th>
+                      <th className="py-3 px-3">{t.customers.customer} & {t.customers.bdPhone}</th>
+                      <th className="py-3 px-3">{t.customers.districtAddress}</th>
+                      <th className="py-3 px-3">{t.customers.orderProductCol}</th>
+                      <th className="py-3 px-3">{t.customers.orderStatusLabel}</th>
+                      <th className="py-3 px-3">{t.customers.paymentCol}</th>
+                      <th className="py-3 px-3 text-right whitespace-nowrap">
+                        {t.customers.orders} / {t.customers.totalSpent}
+                      </th>
+                      <th className="py-3 pl-3 pr-4 text-right whitespace-nowrap">{t.common.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#27272a] text-sm">
+                    {filteredCustomers.map((c) => {
+                      const serialNo = serialById[c.id] ?? 1;
+                      const displayOrderDate = c.orderDate || c.lastOrderDate || '—';
+                      const qty = c.quantity ?? 0;
+                      const unitPrice = c.unitPrice ?? 0;
+                      const deliveryCharge = Math.max(0, c.deliveryCharge ?? 0);
+                      const productTotal = Math.round(qty * unitPrice * 100) / 100;
+                      const orderTotal = Math.round((productTotal + deliveryCharge) * 100) / 100;
+                      const isSelected = selectedIds.has(c.id);
+                      const payment = resolveCustomerPayment(c);
+
+                      return (
+                        <tr
+                          key={c.id}
+                          className={`hover:bg-zinc-900/60 transition-colors align-top ${
+                            isSelected ? 'bg-[#22c55e]/5' : ''
+                          }`}
+                        >
+                          <td className="py-3 pl-4 pr-2 w-9">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleSelectOne(c.id)}
+                              aria-label={`Select #${serialNo} ${c.name}`}
+                              className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] cursor-pointer"
+                            />
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#22c55e]/15 border border-[#22c55e]/30 font-mono tabular-nums text-xs font-semibold text-[#4ade80]">
+                              #{serialNo}
+                            </span>
+                            <p className="font-mono tabular-nums text-[11px] text-zinc-400 mt-1">
+                              {displayOrderDate}
                             </p>
-                          )}
-                          <p className="text-[11px] text-zinc-400 font-mono">
-                            {c.itemType === 'document' ? 'document' : 'parcel'} ·{' '}
-                            {c.itemWeight && c.itemWeight > 0 ? c.itemWeight : 0.5} kg
-                            {c.merchantOrderId ? ` · #${c.merchantOrderId}` : ''}
-                          </p>
-                          {c.orderDetails && (
-                            <p className="text-[11px] text-zinc-400 line-clamp-2">
-                              {c.orderDetails}
+                          </td>
+                          <td className="py-3 px-3 min-w-[160px] max-w-[220px]">
+                            <p className="font-medium text-zinc-100 break-words">{c.name}</p>
+                            <p className="font-mono tabular-nums text-xs text-[#4ade80] mt-0.5">
+                              {c.phone}
                             </p>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="space-y-1.5">
-                          <select
-                            aria-label={`${t.customers.orderStatusLabel} for ${c.name}`}
-                            value={c.orderStatus || 'pending'}
-                            disabled={updatingStatusId === c.id}
-                            onChange={(e) =>
-                              void handleQuickStatusChange(
-                                c,
-                                e.target.value as CustomerOrderStatus
-                              )
-                            }
-                            className={`w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
-                              c.orderStatus || 'pending'
-                            )}`}
-                          >
-                            <option value="pending">{t.customers.statusPending}</option>
-                            <option value="booked">{t.customers.statusBooked}</option>
-                            <option value="received">{t.customers.statusReceived}</option>
-                            <option value="due">{t.customers.statusDue}</option>
-                            <option value="rejected">{t.customers.statusRejected}</option>
-                            <option value="no_call">{t.customers.statusNoCall}</option>
-                          </select>
-                          {(c.orderStatus || 'pending') === 'booked' && (
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-medium text-sky-300 whitespace-nowrap">
-                                {t.customers.bookedDateLabel}:
-                              </span>
-                              <input
-                                type="date"
-                                aria-label={`${t.customers.bookedDateLabel} for ${c.name}`}
-                                value={c.bookedDate || getTodayDhakaDate()}
+                            <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
+                              {c.numberOption || 'Call / Phone'}
+                              {c.email ? ` · ${c.email}` : ''}
+                            </p>
+                          </td>
+                          <td className="py-3 px-3 text-xs text-zinc-300 min-w-[160px] max-w-[240px]">
+                            {c.address && <p className="line-clamp-2 break-words">{c.address}</p>}
+                            <p className="text-[11px] text-zinc-400 mt-0.5 break-words">
+                              {[c.district, c.zone, c.area].filter(Boolean).join(' · ')}
+                            </p>
+                          </td>
+                          <td className="py-3 px-3 text-xs min-w-[190px] max-w-[260px]">
+                            <div className="space-y-0.5">
+                              {c.productName && (
+                                <p className="font-medium text-zinc-100 break-words">{c.productName}</p>
+                              )}
+                              {(c.productSize || unitPrice > 0 || deliveryCharge > 0) && (
+                                <p className="text-[11px] text-zinc-400 font-mono tabular-nums break-words">
+                                  {c.productSize ? `${t.customers.sizeWord}: ${c.productSize}` : ''}
+                                  {c.productSize && (unitPrice > 0 || deliveryCharge > 0) ? ' · ' : ''}
+                                  {unitPrice > 0
+                                    ? `${qty > 0 ? `${qty} × ` : ''}${formatMoney(unitPrice, 'BDT')}`
+                                    : ''}
+                                  {deliveryCharge > 0
+                                    ? `${unitPrice > 0 ? ' + ' : ''}${t.customers.deliveryChargeShort}: ${formatMoney(deliveryCharge, 'BDT')}`
+                                    : ''}
+                                  {orderTotal > 0 && (unitPrice > 0 || deliveryCharge > 0)
+                                    ? ` = ${formatMoney(orderTotal, 'BDT')}`
+                                    : ''}
+                                </p>
+                              )}
+                              <p className="text-[11px] text-zinc-400 font-mono break-words">
+                                {c.itemType === 'document' ? 'document' : 'parcel'} ·{' '}
+                                {c.itemWeight && c.itemWeight > 0 ? c.itemWeight : 0.5} kg
+                                {c.merchantOrderId ? ` · #${c.merchantOrderId}` : ''}
+                              </p>
+                              {c.orderDetails && (
+                                <p className="text-[11px] text-zinc-400 line-clamp-2 break-words">
+                                  {c.orderDetails}
+                                </p>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 min-w-[155px]">
+                            <div className="space-y-1.5">
+                              <select
+                                aria-label={`${t.customers.orderStatusLabel} for ${c.name}`}
+                                value={c.orderStatus || 'pending'}
                                 disabled={updatingStatusId === c.id}
                                 onChange={(e) =>
-                                  void handleQuickBookedDateChange(c, e.target.value)
+                                  void handleQuickStatusChange(
+                                    c,
+                                    e.target.value as CustomerOrderStatus
+                                  )
                                 }
-                                className="px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded focus:outline-none focus:border-sky-400"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-xs whitespace-nowrap">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5">
-                            {payment.isFullPaid ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#22c55e]/15 border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80]">
-                                {t.customers.fullPaidBadge}
-                              </span>
-                            ) : payment.hasDue ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[11px] font-semibold text-amber-300">
-                                {payment.paidAmount > 0
-                                  ? t.customers.partialDueBadge
-                                  : t.customers.duePendingBadge}
-                              </span>
-                            ) : (
-                              <span className="text-[11px] text-zinc-500">—</span>
-                            )}
-                          </div>
-                          <p className="font-mono tabular-nums text-[11px] text-[#4ade80]">
-                            {t.customers.paidTkLabel.replace(' (৳)', '')}: {formatMoney(payment.paidAmount, 'BDT')}
-                          </p>
-                          <p
-                            className={`font-mono tabular-nums text-[11px] ${
-                              payment.hasDue ? 'text-amber-300 font-semibold' : 'text-zinc-500'
-                            }`}
-                          >
-                            {t.customers.dueTkLabel.replace(' (৳)', '')}: {formatMoney(payment.dueAmount, 'BDT')}
-                          </p>
-                          {payment.hasDue && (
-                            <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                              {payDueId === c.id ? (
-                                <div className="flex items-center gap-1">
+                                className={`w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border focus:outline-none focus:border-[#22c55e] cursor-pointer ${getOrderStatusSelectStyle(
+                                  c.orderStatus || 'pending'
+                                )}`}
+                              >
+                                <option value="pending">{t.customers.statusPending}</option>
+                                <option value="booked">{t.customers.statusBooked}</option>
+                                <option value="received">{t.customers.statusReceived}</option>
+                                <option value="due">{t.customers.statusDue}</option>
+                                <option value="rejected">{t.customers.statusRejected}</option>
+                                <option value="no_call">{t.customers.statusNoCall}</option>
+                              </select>
+                              {(c.orderStatus || 'pending') === 'booked' && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[10px] font-medium text-sky-300 whitespace-nowrap">
+                                    {t.customers.bookedDateLabel}:
+                                  </span>
                                   <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value={payDueInput}
-                                    onChange={(e) => setPayDueInput(e.target.value)}
-                                    placeholder={t.customers.addPaidPlaceholder}
-                                    className="w-20 px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded focus:outline-none focus:border-[#22c55e]"
+                                    type="date"
+                                    aria-label={`${t.customers.bookedDateLabel} for ${c.name}`}
+                                    value={c.bookedDate || getTodayDhakaDate()}
+                                    disabled={updatingStatusId === c.id}
+                                    onChange={(e) =>
+                                      void handleQuickBookedDateChange(c, e.target.value)
+                                    }
+                                    className="px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-sky-200 border border-sky-500/40 rounded focus:outline-none focus:border-sky-400"
                                   />
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-xs whitespace-nowrap">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-1.5">
+                                {payment.isFullPaid ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#22c55e]/15 border border-[#22c55e]/30 text-[11px] font-semibold text-[#4ade80]">
+                                    {t.customers.fullPaidBadge}
+                                  </span>
+                                ) : payment.hasDue ? (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[11px] font-semibold text-amber-300">
+                                    {payment.paidAmount > 0
+                                      ? t.customers.partialDueBadge
+                                      : t.customers.duePendingBadge}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] text-zinc-500">—</span>
+                                )}
+                              </div>
+                              <p className="font-mono tabular-nums text-[11px] text-[#4ade80]">
+                                {t.customers.paidTkLabel.replace(' (৳)', '')}: {formatMoney(payment.paidAmount, 'BDT')}
+                              </p>
+                              <p
+                                className={`font-mono tabular-nums text-[11px] ${
+                                  payment.hasDue ? 'text-amber-300 font-semibold' : 'text-zinc-500'
+                                }`}
+                              >
+                                {t.customers.dueTkLabel.replace(' (৳)', '')}: {formatMoney(payment.dueAmount, 'BDT')}
+                              </p>
+                              {payment.hasDue && (
+                                <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                  {payDueId === c.id ? (
+                                    <div className="flex items-center gap-1">
+                                      <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={payDueInput}
+                                        onChange={(e) => setPayDueInput(e.target.value)}
+                                        placeholder={t.customers.addPaidPlaceholder}
+                                        className="w-20 px-1.5 py-0.5 text-[11px] font-mono bg-[#09090b] text-zinc-100 border border-[#27272a] rounded focus:outline-none focus:border-[#22c55e]"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={updatingPaymentId === c.id}
+                                        onClick={() => void handleApplyPayDue(c)}
+                                        className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-[#22c55e] text-zinc-950 cursor-pointer"
+                                      >
+                                        {t.customers.applyPayBtn}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setPayDueId(null);
+                                          setPayDueInput('');
+                                        }}
+                                        className="px-1 py-0.5 text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                                      >
+                                        ×
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        disabled={updatingPaymentId === c.id}
+                                        onClick={() => {
+                                          setPayDueId(c.id);
+                                          setPayDueInput(String(payment.dueAmount));
+                                        }}
+                                        className="px-1.5 py-0.5 text-[10px] font-medium rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                                      >
+                                        {t.customers.payDueBtn}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={updatingPaymentId === c.id}
+                                        onClick={() => void handleMarkFullPaid(c)}
+                                        className="px-1.5 py-0.5 text-[10px] font-semibold rounded border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
+                                      >
+                                        {t.customers.markPaidBtn}
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-right whitespace-nowrap">
+                            <p className="font-mono tabular-nums font-medium text-zinc-100">
+                              {formatMoney(c.totalSpent || 0, 'BDT')}
+                            </p>
+                            <p className="font-mono tabular-nums text-[11px] text-zinc-400 mt-0.5">
+                              {c.totalOrders || 0} {t.dashboard.ordersWord}
+                            </p>
+                          </td>
+                          <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => {
+                                  setPathaoCustomer(c);
+                                  setPathaoModalOpen(true);
+                                }}
+                                title={
+                                  latestParcelByCustomer[c.id]
+                                    ? `Pathao: ${latestParcelByCustomer[c.id].orderStatus}`
+                                    : t.pathao.modalTitle
+                                }
+                              >
+                                <Truck className="w-3.5 h-3.5 text-[#4ade80]" />
+                                <span className="hidden xl:inline">
+                                  {latestParcelByCustomer[c.id]?.consignmentId
+                                    ? latestParcelByCustomer[c.id].consignmentId
+                                    : t.customers.sendToPathaoBtn}
+                                </span>
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => navigate('/receipts', { state: { customer: c } })}
+                                title={t.customers.receiptBtn}
+                              >
+                                <FileText className="w-3.5 h-3.5 text-[#4ade80]" />
+                                <span className="hidden xl:inline">{t.customers.receiptBtn}</span>
+                              </Button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingCustomer(c);
+                                  setModalOpen(true);
+                                }}
+                                aria-label={`Edit ${c.name}`}
+                                className="p-1.5 text-zinc-400 hover:text-[#4ade80] rounded-md cursor-pointer"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                              </button>
+                              {confirmDeleteId === c.id ? (
+                                <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                                   <button
                                     type="button"
-                                    disabled={updatingPaymentId === c.id}
-                                    onClick={() => void handleApplyPayDue(c)}
-                                    className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-[#22c55e] text-zinc-950 cursor-pointer"
+                                    disabled={deletingId === c.id}
+                                    onClick={() => void handleDeleteCustomer(c)}
+                                    className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                                   >
-                                    {t.customers.applyPayBtn}
+                                    {t.common.delete}
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setPayDueId(null);
-                                      setPayDueInput('');
-                                    }}
-                                    className="px-1 py-0.5 text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                                   >
-                                    ×
+                                    {t.common.no}
                                   </button>
                                 </div>
                               ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={updatingPaymentId === c.id}
-                                    onClick={() => {
-                                      setPayDueId(c.id);
-                                      setPayDueInput(String(payment.dueAmount));
-                                    }}
-                                    className="px-1.5 py-0.5 text-[10px] font-medium rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
-                                  >
-                                    {t.customers.payDueBtn}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={updatingPaymentId === c.id}
-                                    onClick={() => void handleMarkFullPaid(c)}
-                                    className="px-1.5 py-0.5 text-[10px] font-semibold rounded border border-[#22c55e]/40 bg-[#22c55e]/15 text-[#4ade80] hover:bg-[#22c55e]/25 cursor-pointer"
-                                  >
-                                    {t.customers.markPaidBtn}
-                                  </button>
-                                </>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(c.id)}
+                                  aria-label={`Delete ${c.name}`}
+                                  className="p-1.5 text-zinc-400 hover:text-red-400 rounded-md cursor-pointer"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
                               )}
                             </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-zinc-200 whitespace-nowrap">
-                        {c.totalOrders || 0}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-zinc-100 whitespace-nowrap">
-                        {formatMoney(c.totalSpent || 0, 'BDT')}
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setPathaoCustomer(c);
-                              setPathaoModalOpen(true);
-                            }}
-                            title={
-                              latestParcelByCustomer[c.id]
-                                ? `Pathao: ${latestParcelByCustomer[c.id].orderStatus}`
-                                : t.pathao.modalTitle
-                            }
-                          >
-                            <Truck className="w-3.5 h-3.5 text-[#4ade80]" />
-                            <span className="hidden sm:inline">
-                              {latestParcelByCustomer[c.id]?.consignmentId
-                                ? latestParcelByCustomer[c.id].consignmentId
-                                : t.customers.sendToPathaoBtn}
-                            </span>
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => navigate('/receipts', { state: { customer: c } })}
-                          >
-                            <FileText className="w-3.5 h-3.5 text-[#4ade80]" />
-                            <span className="hidden sm:inline">{t.customers.receiptBtn}</span>
-                          </Button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingCustomer(c);
-                              setModalOpen(true);
-                            }}
-                            aria-label={`Edit ${c.name}`}
-                            className="p-1.5 text-zinc-400 hover:text-[#4ade80] rounded-md cursor-pointer"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          {confirmDeleteId === c.id ? (
-                            <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
-                              <button
-                                type="button"
-                                disabled={deletingId === c.id}
-                                onClick={() => void handleDeleteCustomer(c)}
-                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
-                              >
-                                {t.common.delete}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                              >
-                                {t.common.no}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(c.id)}
-                              aria-label={`Delete ${c.name}`}
-                              className="p-1.5 text-zinc-400 hover:text-red-400 rounded-md cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                  })}
-                </tbody>
-              </table>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </>
           )}
