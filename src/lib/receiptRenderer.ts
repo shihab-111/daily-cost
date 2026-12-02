@@ -473,13 +473,29 @@ export async function downloadReceiptAsPng(
   receipt: CustomerReceiptFormValues
 ): Promise<void> {
   const canvas = await renderReceiptToCanvas(receipt);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((b) => resolve(b), 'image/png')
+  );
+  if (blob) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${receipt.receiptNumber}.png`;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    window.setTimeout(() => link.remove(), 1500);
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return;
+  }
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataUrl;
   link.download = `${receipt.receiptNumber}.png`;
   document.body.appendChild(link);
   link.click();
-  document.body.removeChild(link);
+  window.setTimeout(() => link.remove(), 1500);
 }
 
 export async function downloadReceiptAsPdf(

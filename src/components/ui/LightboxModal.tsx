@@ -47,9 +47,11 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
     const link = document.createElement('a');
     link.href = current.dataUrl;
     link.download = current.fileName || 'asset.jpg';
+    link.rel = 'noopener';
+    link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    window.setTimeout(() => link.remove(), 1500);
   };
 
   return (
