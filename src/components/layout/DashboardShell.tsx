@@ -814,6 +814,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                     <ThemeToggle variant="segmented" className="w-full grid grid-cols-2" />
                   </div>
 
+                  <PWAInstallButton />
+
                   <button
                     type="button"
                     onClick={() => {

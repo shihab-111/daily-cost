@@ -35,6 +35,7 @@ import { BusinessProfile, CurrencyCode } from '../types';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { Button, Card, Input, Select } from '../components/ui';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { PWAInstallButton } from '../components/ui/PWAControls';
 
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
@@ -240,7 +241,10 @@ export const SettingsPage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <ThemeToggle variant="segmented" className="w-full grid grid-cols-2 sm:inline-flex sm:w-auto shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto shrink-0">
+              <ThemeToggle variant="segmented" className="w-full grid grid-cols-2 sm:inline-flex sm:w-auto shrink-0" />
+              <PWAInstallButton className="sm:w-auto" />
+            </div>
           </div>
         </Card>
 

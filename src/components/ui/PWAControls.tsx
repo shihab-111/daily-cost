@@ -1,14 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Share, Smartphone, Wifi, WifiOff, X } from 'lucide-react';
+import { Check, Copy, Download, Share, Smartphone, Wifi, WifiOff, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 
 export const PWAInstallButton: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { language } = useLanguage();
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-  const [showIOSGuide, setShowIOSGuide] = useState(false);
-  const [showBrowserGuide, setShowBrowserGuide] = useState(false);
+  const {
+    isInstallable,
+    isInstalled,
+    isIOS,
+    isInIframe,
+    isInAppBrowser,
+    install,
+  } = usePWAInstall();
+  const [showGuide, setShowGuide] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   if (isInstalled) {
     return null;
@@ -18,128 +25,138 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
   const btnStyle =
     'w-full flex items-center justify-center gap-2 px-3 min-h-[40px] lg:min-h-0 py-2 text-xs font-semibold bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] hover:bg-emerald-100 dark:hover:bg-[#22c55e]/25 border border-emerald-200 dark:border-[#22c55e]/30 rounded-lg transition-colors cursor-pointer whitespace-nowrap';
 
-  if (isInstallable) {
-    return (
-      <button type="button" onClick={install} className={`${btnStyle} ${className}`}>
-        <Download className="w-3.5 h-3.5 shrink-0" />
+  const handleClick = async () => {
+    if (isInstallable) {
+      const ok = await install();
+      if (!ok) {
+        // Fallback guide only if browser dismissed or blocked native prompt
+        return;
+      }
+      return;
+    }
+    setCopiedUrl(false);
+    setShowGuide(true);
+  };
+
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      setCopiedUrl(true);
+      window.setTimeout(() => setCopiedUrl(false), 2500);
+    } catch {
+      setCopiedUrl(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" onClick={handleClick} className={`${btnStyle} ${className}`}>
+        {isIOS && !isInstallable ? (
+          <Smartphone className="w-3.5 h-3.5 shrink-0" />
+        ) : (
+          <Download className="w-3.5 h-3.5 shrink-0" />
+        )}
         <span>{label}</span>
       </button>
-    );
-  }
 
-  if (isIOS) {
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() => setShowIOSGuide(true)}
-          className={`${btnStyle} ${className}`}
+      {showGuide && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 dark:bg-black/75 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowGuide(false);
+          }}
         >
-          <Smartphone className="w-3.5 h-3.5 shrink-0" />
-          <span>{label}</span>
-        </button>
+          <div className="w-full max-w-sm bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {isIOS
+                    ? language === 'bn'
+                      ? 'iPhone / iPad-এ ইনস্টল করুন'
+                      : 'Install on iPhone / iPad'
+                    : language === 'bn'
+                    ? 'মোবাইল অ্যাপ ইনস্টল করুন'
+                    : 'Install EkTally Mobile App'}
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+                  {language === 'bn'
+                    ? 'ইন্টারনেট ছাড়াও দ্রুত ব্যবহার করতে আপনার ফোনের হোম স্ক্রিনে যোগ করুন।'
+                    : 'Add EkTally to your home screen for quick app-like & offline access.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                aria-label="Close"
+                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-        {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 dark:bg-black/75 p-4">
-            <div className="w-full max-w-sm bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {language === 'bn' ? 'iPhone / iPad-এ ইনস্টল করুন' : 'Install on iPhone / iPad'}
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
-                    {language === 'bn'
-                      ? 'ইন্টারনেট ছাড়াও ব্যবহার করতে হোম স্ক্রিনে যোগ করুন।'
-                      : 'Add EkTally to your home screen for offline access.'}
-                  </p>
-                </div>
+            {(isInIframe || isInAppBrowser) && (
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 space-y-2">
+                <p>
+                  {language === 'bn'
+                    ? 'আপনি ইন-অ্যাপ বা প্রিভিউ ব্রাউজারে আছেন। মোবাইল ব্রাউজার সরাসরি Chrome বা Safari ছাড়া অ্যাপ ইনস্টল করতে দেয় না।'
+                    : 'You are viewing inside an embedded preview or in-app browser. Mobile browsers only allow installing apps when opened directly in Chrome (Android) or Safari (iPhone).'}
+                </p>
                 <button
                   type="button"
-                  onClick={() => setShowIOSGuide(false)}
-                  aria-label="Close"
-                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
+                  onClick={handleCopyUrl}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white dark:bg-[#09090b] border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 font-medium cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  {copiedUrl ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+                      <span>{language === 'bn' ? 'লিংক কপি হয়েছে' : 'App Link Copied'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>
+                        {language === 'bn' ? 'Chrome/Safari-তে খুলতে লিংক কপি করুন' : 'Copy Link for Chrome / Safari'}
+                      </span>
+                    </>
+                  )}
                 </button>
               </div>
+            )}
+
+            {isIOS ? (
               <ol className="text-xs text-zinc-700 dark:text-zinc-300 space-y-2 leading-relaxed">
                 <li className="flex items-center gap-2">
                   <Share className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                   <span>
                     {language === 'bn'
-                      ? '১. Safari টুলবারে Share আইকনে ট্যাপ করুন।'
-                      : '1. Tap the Share icon in your Safari toolbar.'}
+                      ? '১. Safari ব্রাউজারে খুলুন এবং নিচের Share আইকনে ট্যাপ করুন।'
+                      : '1. Open in Safari and tap the Share icon in the toolbar.'}
                   </span>
                 </li>
                 <li>
                   {language === 'bn'
-                    ? '২. নিচে স্ক্রল করে Add to Home Screen চাপুন।'
-                    : '2. Scroll down and tap Add to Home Screen.'}
+                    ? '২. নিচে স্ক্রল করে "Add to Home Screen" চাপুন।'
+                    : '2. Scroll down and tap "Add to Home Screen".'}
                 </li>
               </ol>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-emerald-500 dark:hover:bg-[#4ade80] transition-colors cursor-pointer"
-              >
-                {language === 'bn' ? 'বুঝেছি' : 'Got It'}
-              </button>
-            </div>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setShowBrowserGuide(true)}
-        className={`${btnStyle} ${className}`}
-      >
-        <Download className="w-3.5 h-3.5 shrink-0" />
-        <span>{label}</span>
-      </button>
-
-      {showBrowserGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 dark:bg-black/75 p-4">
-          <div className="w-full max-w-sm bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-xl p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  {language === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install EkTally App'}
-                </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+            ) : (
+              <ol className="text-xs text-zinc-700 dark:text-zinc-300 space-y-2 leading-relaxed">
+                <li>
                   {language === 'bn'
-                    ? 'অফলাইনে দ্রুত ব্যবহারের জন্য আপনার ফোনের হোম স্ক্রিনে যোগ করুন।'
-                    : 'Add EkTally to your home screen for quick offline access.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowBrowserGuide(false)}
-                aria-label="Close"
-                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ol className="text-xs text-zinc-700 dark:text-zinc-300 space-y-2 leading-relaxed">
-              <li>
-                {language === 'bn'
-                  ? '১. আপনি যদি প্রিভিউ ফ্রেমের ভেতর থাকেন, তবে সরাসরি মোবাইল ব্রাউজারে (Chrome / Samsung Internet) অ্যাপটি খুলুন।'
-                  : '1. If viewing inside a preview frame, open the app directly in your mobile browser (Chrome / Edge / Samsung Internet).'}
-              </li>
-              <li>
-                {language === 'bn'
-                  ? '২. ব্রাউজারের মেনু (⋮) খুলে "Add to Home screen" বা "Install app" চাপুন।'
-                  : '2. Open the browser menu (⋮) and tap "Add to Home screen" or "Install app".'}
-              </li>
-            </ol>
+                    ? '১. সরাসরি Android Chrome বা Samsung Internet ব্রাউজারে আপনার সাইটটি (https://ektali.jayborbd.com) খুলুন।'
+                    : '1. Open your HTTPS site directly in Android Chrome or Samsung Internet (not inside Messenger/WhatsApp/preview frame).'}
+                </li>
+                <li>
+                  {language === 'bn'
+                    ? '২. ব্রাউজারের উপরের মেনু (⋮) খুলে "Install app" বা "Add to Home screen" চাপুন।'
+                    : '2. Open the browser menu (⋮) and tap "Install app" or "Add to Home screen".'}
+                </li>
+              </ol>
+            )}
+
             <button
               type="button"
-              onClick={() => setShowBrowserGuide(false)}
+              onClick={() => setShowGuide(false)}
               className="w-full min-h-[40px] py-2 text-xs font-semibold bg-[#22c55e] text-zinc-950 rounded-lg hover:bg-emerald-500 dark:hover:bg-[#4ade80] transition-colors cursor-pointer"
             >
               {language === 'bn' ? 'বুঝেছি' : 'Got It'}

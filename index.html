@@ -22,6 +22,18 @@
             root.style.colorScheme = 'dark';
           }
         } catch (e) {}
+        try {
+          window.__ektallyDeferredPrompt = null;
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__ektallyDeferredPrompt = e;
+            window.dispatchEvent(new CustomEvent('ektally:pwa-prompt-ready'));
+          });
+          window.addEventListener('appinstalled', function () {
+            window.__ektallyDeferredPrompt = null;
+            window.dispatchEvent(new CustomEvent('ektally:pwa-installed'));
+          });
+        } catch (e) {}
       })();
     </script>
     <meta name="mobile-web-app-capable" content="yes" />
