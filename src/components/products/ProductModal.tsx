@@ -3,7 +3,11 @@ import { ImagePlus, Trash2 } from 'lucide-react';
 import { AppUser, CurrencyCode, Product } from '../../types';
 import { useMode } from '../../context/ModeContext';
 import { dbService, StagedAssetInput } from '../../lib/api/db';
-import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/api/storage';
+import {
+  createThumbFromDataUrl,
+  processImageAsset,
+  tryUploadToStorageOrFallback,
+} from '../../lib/api/storage';
 import { productSchema } from '../../lib/validators/schemas';
 import { generateSku, PRODUCT_CATEGORIES } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
@@ -63,7 +67,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         .fetchProductPhotos(editingProduct.id, user)
         .then((items) => {
           setPhotos(
-            items.map((p) => ({
+            items.map((p, idx) => ({
               id: p.id,
               fileName: p.fileName,
               mimeType: p.mimeType,
@@ -72,7 +76,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               height: p.height,
               sizeBytes: p.sizeBytes,
               dataUrl: p.dataUrl,
-              thumbDataUrl: editingProduct.thumbnailUrl || undefined,
+              thumbDataUrl: idx === 0 ? editingProduct.thumbnailUrl || undefined : undefined,
               isExisting: true,
             }))
           );
@@ -150,10 +154,19 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
     setSaving(true);
     try {
+      let nextPhotos = photos;
+      if (photos.length > 0 && !photos[0].thumbDataUrl && photos[0].dataUrl) {
+        const generatedThumb = await createThumbFromDataUrl(photos[0].dataUrl);
+        if (generatedThumb) {
+          nextPhotos = photos.map((p, idx) =>
+            idx === 0 ? { ...p, thumbDataUrl: generatedThumb } : p
+          );
+        }
+      }
       await dbService.saveProduct(
         user,
         parsed.data,
-        photos,
+        nextPhotos,
         removedIds,
         editingProduct || undefined,
         editingProduct ? editingProduct.businessId : activeBusinessId

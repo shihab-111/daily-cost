@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Truck } from 'lucide-react';
-import { AppUser, Customer, CustomerNumberOption, CustomerOrderStatus } from '../../types';
+import { Plus, Trash2, Truck } from 'lucide-react';
+import {
+  AppUser,
+  Customer,
+  CustomerNumberOption,
+  CustomerOrderItem,
+  CustomerOrderStatus,
+} from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { useProducts, useSettings } from '../../hooks/useBusinessData';
@@ -11,11 +17,62 @@ import {
   CUSTOMER_NUMBER_OPTIONS,
   convertToBdt,
   formatMoney,
+  generateSafeId,
   getTodayDhakaDate,
+  normalizeCustomerOrderItems,
   PRODUCT_SIZE_PRESETS,
   resolveCustomerPayment,
 } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
+
+interface OrderItemDraft {
+  rowKey: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  productSize: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+function createEmptyItemDraft(): OrderItemDraft {
+  return {
+    rowKey: generateSafeId('itm'),
+    productId: '',
+    sku: '',
+    productName: '',
+    productSize: '',
+    quantity: '1',
+    unitPrice: '',
+  };
+}
+
+function toOrderItemDraft(item: CustomerOrderItem): OrderItemDraft {
+  return {
+    rowKey: item.id || generateSafeId('itm'),
+    productId: item.productId || '',
+    sku: item.sku || '',
+    productName: item.productName || '',
+    productSize: item.productSize || '',
+    quantity: item.quantity > 0 ? String(item.quantity) : '1',
+    unitPrice: item.unitPrice > 0 ? String(item.unitPrice) : '',
+  };
+}
+
+function computeDraftSubtotal(drafts: OrderItemDraft[]): number {
+  const sum = drafts.reduce((acc, row) => {
+    const qty = Math.max(0, Number(row.quantity) || 0);
+    const price = Math.max(0, Number(row.unitPrice) || 0);
+    return acc + qty * price;
+  }, 0);
+  return Math.round(sum * 100) / 100;
+}
+
+function computeOrderTotalFromDrafts(drafts: OrderItemDraft[], deliveryStr: string): number {
+  const subtotal = computeDraftSubtotal(drafts);
+  const delivery = Math.max(0, Number(deliveryStr) || 0);
+  return Math.round((subtotal + delivery) * 100) / 100;
+}
 
 interface CustomerModalProps {
   open: boolean;
@@ -54,10 +111,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [storeName, setStoreName] = useState('');
   const [merchantOrderId, setMerchantOrderId] = useState('');
   const [itemWeight, setItemWeight] = useState('0.5');
-  const [productName, setProductName] = useState('');
-  const [productSize, setProductSize] = useState('');
-  const [quantity, setQuantity] = useState('1');
-  const [unitPrice, setUnitPrice] = useState('');
+  const [orderItems, setOrderItems] = useState<OrderItemDraft[]>(() => [createEmptyItemDraft()]);
   const [deliveryCharge, setDeliveryCharge] = useState('');
   const [paidAmount, setPaidAmount] = useState('');
   const [dueAmount, setDueAmount] = useState('');
@@ -106,17 +160,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           ? String(editingCustomer.itemWeight)
           : '0.5'
       );
-      setProductName(editingCustomer.productName || '');
-      setProductSize(editingCustomer.productSize || '');
-      setQuantity(
-        editingCustomer.quantity !== undefined && editingCustomer.quantity > 0
-          ? String(editingCustomer.quantity)
-          : '1'
-      );
-      setUnitPrice(
-        editingCustomer.unitPrice !== undefined && editingCustomer.unitPrice > 0
-          ? String(editingCustomer.unitPrice)
-          : ''
+      const normalized = normalizeCustomerOrderItems(editingCustomer);
+      setOrderItems(
+        normalized.length > 0
+          ? normalized.map(toOrderItemDraft)
+          : [createEmptyItemDraft()]
       );
       setDeliveryCharge(
         editingCustomer.deliveryCharge !== undefined && editingCustomer.deliveryCharge > 0
@@ -153,10 +201,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setStoreName('');
       setMerchantOrderId('');
       setItemWeight('0.5');
-      setProductName('');
-      setProductSize('');
-      setQuantity('1');
-      setUnitPrice('');
+      setOrderItems([createEmptyItemDraft()]);
       setDeliveryCharge('');
       setPaidAmount('');
       setDueAmount('');
@@ -167,11 +212,26 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
   }, [open, editingCustomer, nextSerialNumber]);
 
-  const numericQty = Math.max(0, Number(quantity) || 0);
-  const numericUnitPrice = Math.max(0, Number(unitPrice) || 0);
+  const computedTotalQty = useMemo(
+    () =>
+      orderItems.reduce((sum, row) => {
+        const hasContent =
+          row.productName.trim() !== '' ||
+          row.productSize.trim() !== '' ||
+          (Number(row.unitPrice) || 0) > 0;
+        if (!hasContent) return sum;
+        return sum + Math.max(0, Number(row.quantity) || 0);
+      }, 0),
+    [orderItems]
+  );
+
+  const computedProductSubtotal = useMemo(
+    () => computeDraftSubtotal(orderItems),
+    [orderItems]
+  );
   const numericDeliveryCharge = Math.max(0, Number(deliveryCharge) || 0);
-  const computedProductSubtotal = Math.round(numericQty * numericUnitPrice * 100) / 100;
-  const computedOrderTotal = Math.round((computedProductSubtotal + numericDeliveryCharge) * 100) / 100;
+  const computedOrderTotal =
+    Math.round((computedProductSubtotal + numericDeliveryCharge) * 100) / 100;
   const effectiveBillTotal =
     computedOrderTotal > 0 ? computedOrderTotal : Math.max(0, editingCustomer?.totalSpent || 0);
 
@@ -188,7 +248,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
     if (nextStatus === 'due') {
       const parsedPaid = Math.max(0, Number(currentPaidStr) || 0);
-      const clampedPaid = bill > 0 ? Math.min(bill, Math.round(parsedPaid * 100) / 100) : parsedPaid;
+      const clampedPaid =
+        bill > 0 ? Math.min(bill, Math.round(parsedPaid * 100) / 100) : parsedPaid;
       const nextDue = Math.max(0, Math.round((bill - clampedPaid) * 100) / 100);
       setPaidAmount(String(clampedPaid));
       setDueAmount(String(nextDue));
@@ -204,35 +265,75 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
   };
 
-  const computeTotalFromInputs = (qStr: string, upStr: string, delStr: string) =>
-    Math.round(
-      (Math.max(0, Number(qStr) || 0) * Math.max(0, Number(upStr) || 0) +
-        Math.max(0, Number(delStr) || 0)) *
-        100
-    ) / 100;
-
-  const handleQuantityChange = (val: string) => {
-    setQuantity(val);
+  const updateOrderItemsAndSync = (nextItems: OrderItemDraft[]) => {
+    setOrderItems(nextItems);
     syncPaymentForOrderTotal(
-      computeTotalFromInputs(val, unitPrice, deliveryCharge),
+      computeOrderTotalFromDrafts(nextItems, deliveryCharge),
       orderStatus,
       paidAmount
     );
   };
 
-  const handleUnitPriceChange = (val: string) => {
-    setUnitPrice(val);
-    syncPaymentForOrderTotal(
-      computeTotalFromInputs(quantity, val, deliveryCharge),
-      orderStatus,
-      paidAmount
+  const handleItemFieldChange = (
+    index: number,
+    patch: Partial<OrderItemDraft>,
+    recalcPayment = false
+  ) => {
+    const nextItems = orderItems.map((row, idx) =>
+      idx === index ? { ...row, ...patch } : row
     );
+    if (recalcPayment) {
+      updateOrderItemsAndSync(nextItems);
+    } else {
+      setOrderItems(nextItems);
+    }
+  };
+
+  const handleInventoryPickForRow = (index: number, productId: string) => {
+    if (!productId) return;
+    const picked = businessProducts.find((p) => p.id === productId);
+    if (!picked) return;
+    const priceInBdt = convertToBdt(
+      picked.sellingPrice,
+      picked.currency,
+      settings?.usdToBdtRate || 120
+    );
+    const nextPriceStr = String(Math.round(priceInBdt * 100) / 100);
+    const currentRow = orderItems[index];
+    const nextQtyStr =
+      !currentRow?.quantity || Number(currentRow.quantity) <= 0 ? '1' : currentRow.quantity;
+
+    handleItemFieldChange(
+      index,
+      {
+        productId: picked.id,
+        sku: picked.sku,
+        productName: picked.name,
+        quantity: nextQtyStr,
+        unitPrice: nextPriceStr,
+      },
+      true
+    );
+  };
+
+  const handleAddProductRow = () => {
+    if (orderItems.length >= 30) return;
+    setOrderItems((prev) => [...prev, createEmptyItemDraft()]);
+  };
+
+  const handleRemoveProductRow = (index: number) => {
+    if (orderItems.length <= 1) {
+      updateOrderItemsAndSync([createEmptyItemDraft()]);
+      return;
+    }
+    const nextItems = orderItems.filter((_, idx) => idx !== index);
+    updateOrderItemsAndSync(nextItems);
   };
 
   const handleDeliveryChargeChange = (val: string) => {
     setDeliveryCharge(val);
     syncPaymentForOrderTotal(
-      computeTotalFromInputs(quantity, unitPrice, val),
+      computeOrderTotalFromDrafts(orderItems, val),
       orderStatus,
       paidAmount
     );
@@ -322,31 +423,59 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
   };
 
-  const handleInventoryPick = (productId: string) => {
-    if (!productId) return;
-    const picked = businessProducts.find((p) => p.id === productId);
-    if (!picked) return;
-    setProductName(picked.name);
-    const priceInBdt = convertToBdt(
-      picked.sellingPrice,
-      picked.currency,
-      settings?.usdToBdtRate || 120
-    );
-    const nextPriceStr = String(Math.round(priceInBdt * 100) / 100);
-    setUnitPrice(nextPriceStr);
-    const nextQtyStr = !quantity || Number(quantity) <= 0 ? '1' : quantity;
-    if (!quantity || Number(quantity) <= 0) {
-      setQuantity('1');
-    }
-    syncPaymentForOrderTotal(
-      computeTotalFromInputs(nextQtyStr, nextPriceStr, deliveryCharge),
-      orderStatus,
-      paidAmount
-    );
-  };
-
   const saveCustomerRecord = async (sendToPathao: boolean) => {
     setErrorMsg(null);
+
+    const preparedItems: CustomerOrderItem[] = orderItems
+      .map((row) => ({
+        id: row.rowKey,
+        ...(row.productId ? { productId: row.productId } : {}),
+        ...(row.sku ? { sku: row.sku } : {}),
+        productName: row.productName.trim(),
+        productSize: row.productSize.trim(),
+        quantity: Math.max(0, Number(row.quantity) || 0),
+        unitPrice: Math.max(0, Math.round((Number(row.unitPrice) || 0) * 100) / 100),
+      }))
+      .filter(
+        (it) =>
+          Boolean(it.productName) ||
+          Boolean(it.productSize) ||
+          it.unitPrice > 0
+      );
+
+    const totalItemQty = preparedItems.reduce((sum, it) => sum + Math.max(0, it.quantity), 0);
+    const itemsSubtotal =
+      Math.round(
+        preparedItems.reduce(
+          (sum, it) => sum + Math.max(0, it.quantity) * Math.max(0, it.unitPrice),
+          0
+        ) * 100
+      ) / 100;
+
+    const uniqueNames: string[] = [];
+    const uniqueSizes: string[] = [];
+    const seenNames = new Set<string>();
+    const seenSizes = new Set<string>();
+    for (const it of preparedItems) {
+      if (it.productName && !seenNames.has(it.productName.toLowerCase())) {
+        seenNames.add(it.productName.toLowerCase());
+        uniqueNames.push(it.productName);
+      }
+      if (it.productSize && !seenSizes.has(it.productSize.toLowerCase())) {
+        seenSizes.add(it.productSize.toLowerCase());
+        uniqueSizes.push(it.productSize);
+      }
+    }
+
+    const summaryName = uniqueNames.join(', ').slice(0, 160);
+    const summarySize = uniqueSizes.join(', ').slice(0, 40);
+    const summaryQty = preparedItems.length > 0 ? Math.max(0, totalItemQty) : 1;
+    const summaryUnitPrice =
+      preparedItems.length === 1
+        ? preparedItems[0].unitPrice
+        : totalItemQty > 0
+        ? Math.round((itemsSubtotal / totalItemQty) * 100) / 100
+        : 0;
 
     const parsed = customerSchema.safeParse({
       serialNumber: serialNumber === '' ? Math.max(1, nextSerialNumber) : serialNumber,
@@ -363,10 +492,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       storeName,
       merchantOrderId,
       itemWeight: itemWeight === '' ? 0.5 : itemWeight,
-      productName,
-      productSize,
-      quantity: quantity === '' ? 1 : quantity,
-      unitPrice: unitPrice === '' ? 0 : unitPrice,
+      items: preparedItems,
+      productName: summaryName,
+      productSize: summarySize,
+      quantity: summaryQty,
+      unitPrice: summaryUnitPrice,
       deliveryCharge: deliveryCharge === '' ? 0 : deliveryCharge,
       paidAmount: paidAmount === '' ? 0 : paidAmount,
       dueAmount: dueAmount === '' ? 0 : dueAmount,
@@ -394,11 +524,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
 
       if (sendToPathao && onSavedAndSendPathao) {
         const orderAmount =
-          Math.round(
-            ((parsed.data.quantity || 0) * (parsed.data.unitPrice || 0) +
-              (parsed.data.deliveryCharge || 0)) *
-              100
-          ) / 100;
+          Math.round((itemsSubtotal + (parsed.data.deliveryCharge || 0)) * 100) / 100;
         const customerSnapshot: Customer = {
           id: savedId,
           userId: user.uid,
@@ -417,6 +543,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           storeName: parsed.data.storeName,
           merchantOrderId: parsed.data.merchantOrderId,
           itemWeight: parsed.data.itemWeight,
+          items: parsed.data.items,
           productName: parsed.data.productName,
           productSize: parsed.data.productSize,
           quantity: parsed.data.quantity,
@@ -456,8 +583,10 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     (effectiveBillTotal > 0 && previewDue <= 0.001 && previewPaid > 0.001);
   const isFullDueSelected =
     orderStatus === 'due' && previewPaid <= 0.001 && (previewDue > 0 || effectiveBillTotal > 0);
-  const isPartialSelected =
-    previewDue > 0.001 && previewPaid > 0.001;
+  const isPartialSelected = previewDue > 0.001 && previewPaid > 0.001;
+  const hasAnyItemOrAmount =
+    orderItems.some((row) => row.productName.trim() !== '' || (Number(row.unitPrice) || 0) > 0) ||
+    computedOrderTotal > 0;
 
   return (
     <Modal
@@ -465,7 +594,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       onClose={onClose}
       fullScreen
       title={editingCustomer ? 'Edit Customer & Order' : 'Add Customer & Order'}
-      subtitle="Save customer name, phone, number option, location, product name, size & price per product."
+      subtitle="Save customer details and add one or multiple products, sizes, quantities, delivery fee, and Paid/Due Tk."
     >
       <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
@@ -576,7 +705,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 />
               </section>
 
-              {/* Column 2: Product, Weight, Qty, Price & Delivery Charge */}
+              {/* Column 2: Multi-Product Items, Weight & Delivery Charge */}
               <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#27272a]">
                   <h3 className="text-xs font-semibold text-emerald-600 dark:text-[#4ade80] tracking-wide">
@@ -606,59 +735,172 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   )}
                 </div>
 
-                {businessProducts.length > 0 && (
-                  <Select
-                    label={t.customers.quickPickProduct}
-                    value=""
-                    onChange={(e) => handleInventoryPick(e.target.value)}
-                  >
-                    <option value="">{t.customers.selectFromInventory}</option>
-                    {businessProducts.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
+                {/* Multi-Product Items Builder */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      {t.customers.orderItemsTitle} ({orderItems.length})
+                    </span>
+                    {computedTotalQty > 0 && (
+                      <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {t.customers.totalQtyLabel}: {computedTotalQty} ·{' '}
+                        {t.customers.itemsSubtotalLabel}:{' '}
+                        <strong className="text-zinc-800 dark:text-zinc-200">
+                          {formatMoney(computedProductSubtotal, 'BDT')}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
 
-                <Input
-                  label={t.customers.productNameLabel}
-                  maxLength={160}
-                  value={productName}
-                  onChange={(e) => setProductName(e.target.value)}
-                  placeholder="e.g. Premium Cotton Panjabi"
-                />
+                  <div className="space-y-3">
+                    {orderItems.map((row, idx) => {
+                      const rowLineTotal =
+                        Math.round(
+                          Math.max(0, Number(row.quantity) || 0) *
+                            Math.max(0, Number(row.unitPrice) || 0) *
+                            100
+                        ) / 100;
 
-                <div className="space-y-2">
-                  <Input
-                    label={t.customers.productSizeLabel}
-                    maxLength={40}
-                    value={productSize}
-                    onChange={(e) => setProductSize(e.target.value)}
-                    placeholder="e.g. L, XL, 42, Free Size"
-                  />
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRODUCT_SIZE_PRESETS.map((sz) => {
-                      const active = productSize.trim().toLowerCase() === sz.toLowerCase();
                       return (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() => setProductSize(active ? '' : sz)}
-                          className={`px-2.5 py-1 min-h-[36px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                              : 'bg-white dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
-                          }`}
+                        <div
+                          key={row.rowKey}
+                          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3"
                         >
-                          {sz}
-                        </button>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#22c55e]/15 border border-emerald-200 dark:border-[#22c55e]/30 text-[11px] font-mono font-semibold text-emerald-700 dark:text-[#4ade80]">
+                                {t.customers.productItemPrefix} #{idx + 1}
+                              </span>
+                              {rowLineTotal > 0 && (
+                                <span className="text-[11px] font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
+                                  {t.customers.itemLineTotalLabel}:{' '}
+                                  <strong className="text-emerald-600 dark:text-[#4ade80]">
+                                    {formatMoney(rowLineTotal, 'BDT')}
+                                  </strong>
+                                </span>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveProductRow(idx)}
+                              aria-label={`${t.customers.removeProductBtn} ${t.customers.productItemPrefix} ${idx + 1}`}
+                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>
+                                {orderItems.length > 1
+                                  ? t.customers.removeProductBtn
+                                  : t.customers.clearItemBtn}
+                              </span>
+                            </button>
+                          </div>
+
+                          {businessProducts.length > 0 && (
+                            <Select
+                              label={t.customers.quickPickProduct}
+                              value={row.productId}
+                              onChange={(e) => handleInventoryPickForRow(idx, e.target.value)}
+                            >
+                              <option value="">{t.customers.selectFromInventory}</option>
+                              {businessProducts.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
+                                </option>
+                              ))}
+                            </Select>
+                          )}
+
+                          <Input
+                            label={t.customers.productNameLabel}
+                            maxLength={160}
+                            value={row.productName}
+                            onChange={(e) =>
+                              handleItemFieldChange(idx, { productName: e.target.value })
+                            }
+                            placeholder="e.g. Premium Cotton Panjabi"
+                          />
+
+                          <div className="space-y-2">
+                            <Input
+                              label={t.customers.productSizeLabel}
+                              maxLength={40}
+                              value={row.productSize}
+                              onChange={(e) =>
+                                handleItemFieldChange(idx, { productSize: e.target.value })
+                              }
+                              placeholder="e.g. L, XL, 42, Free Size"
+                            />
+                            <div className="flex flex-wrap gap-1.5">
+                              {PRODUCT_SIZE_PRESETS.map((sz) => {
+                                const active =
+                                  row.productSize.trim().toLowerCase() === sz.toLowerCase();
+                                return (
+                                  <button
+                                    key={sz}
+                                    type="button"
+                                    onClick={() =>
+                                      handleItemFieldChange(idx, { productSize: active ? '' : sz })
+                                    }
+                                    className={`px-2 py-1 min-h-[32px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                                      active
+                                        ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
+                                        : 'bg-zinc-50 dark:bg-[#121214] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
+                                    }`}
+                                  >
+                                    {sz}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Input
+                              label={t.customers.quantityLabel}
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={row.quantity}
+                              onChange={(e) =>
+                                handleItemFieldChange(idx, { quantity: e.target.value }, true)
+                              }
+                              placeholder="1"
+                              className="font-mono"
+                            />
+                            <Input
+                              label={t.customers.tkPerProductLabel}
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={row.unitPrice}
+                              onChange={(e) =>
+                                handleItemFieldChange(idx, { unitPrice: e.target.value }, true)
+                              }
+                              placeholder="e.g. 1000"
+                              className="font-mono"
+                            />
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
+
+                  {orderItems.length < 30 && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="w-full min-h-[40px] border-dashed"
+                      onClick={handleAddProductRow}
+                    >
+                      <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+                      <span>{t.customers.addAnotherProductBtn}</span>
+                    </Button>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                   <Select
                     label={t.customers.itemTypeLabel}
                     value={itemType}
@@ -678,26 +920,6 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     value={itemWeight}
                     onChange={(e) => setItemWeight(e.target.value)}
                     placeholder="0.5"
-                    className="font-mono"
-                  />
-                  <Input
-                    label={t.customers.quantityLabel}
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={quantity}
-                    onChange={(e) => handleQuantityChange(e.target.value)}
-                    placeholder="1"
-                    className="font-mono"
-                  />
-                  <Input
-                    label={t.customers.tkPerProductLabel}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={unitPrice}
-                    onChange={(e) => handleUnitPriceChange(e.target.value)}
-                    placeholder="e.g. 1000"
                     className="font-mono"
                   />
                 </div>
@@ -872,7 +1094,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   />
                 </div>
 
-                {editingCustomer && (productName.trim() || computedOrderTotal > 0) && (
+                {editingCustomer && hasAnyItemOrAmount && (
                   <label className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none pt-1">
                     <input
                       type="checkbox"

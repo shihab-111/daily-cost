@@ -26,6 +26,7 @@ import { dbService } from '../lib/api/db';
 import {
   exportCustomersOrdersCsv,
   formatMoney,
+  getCustomerOrderSummary,
   getTodayDhakaDate,
   resolveCustomerPayment,
 } from '../lib/utils';
@@ -166,6 +167,8 @@ export const CustomersPage: React.FC = () => {
 
   const filteredCustomers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const qSerialClean = q.replace(/^#/, '');
+    const isNumericSerialQuery = /^\d+$/.test(qSerialClean);
     return businessCustomers.filter((c) => {
       const currentStatus: CustomerOrderStatus = c.orderStatus || 'pending';
       if (statusFilter !== 'all' && currentStatus !== statusFilter) {
@@ -176,6 +179,7 @@ export const CustomersPage: React.FC = () => {
       const orderDateStr = (c.orderDate || c.lastOrderDate || '').toLowerCase();
       const bookedDateStr = (c.bookedDate || '').toLowerCase();
       const payment = resolveCustomerPayment(c);
+      const summary = getCustomerOrderSummary(c);
       const paymentSearchText = payment.isFullPaid
         ? 'paid full paid'
         : payment.hasDue
@@ -183,9 +187,17 @@ export const CustomersPage: React.FC = () => {
           ? 'partial due'
           : 'due'
         : '';
+      const matchesSerial = isNumericSerialQuery
+        ? serialStr === qSerialClean || serialStr.includes(qSerialClean)
+        : `#${serialStr}`.includes(q);
+      const matchesItems = summary.items.some(
+        (it) =>
+          it.productName.toLowerCase().includes(q) ||
+          it.productSize.toLowerCase().includes(q) ||
+          (it.sku || '').toLowerCase().includes(q)
+      );
       return (
-        serialStr === q.replace(/^#/, '') ||
-        `#${serialStr}`.includes(q) ||
+        matchesSerial ||
         orderDateStr.includes(q) ||
         bookedDateStr.includes(q) ||
         (currentStatus === 'booked' && 'booked'.includes(q)) ||
@@ -201,6 +213,7 @@ export const CustomersPage: React.FC = () => {
         (c.merchantOrderId || '').toLowerCase().includes(q) ||
         (c.productName || '').toLowerCase().includes(q) ||
         (c.productSize || '').toLowerCase().includes(q) ||
+        matchesItems ||
         (c.orderDetails || '').toLowerCase().includes(q)
       );
     });
@@ -715,15 +728,11 @@ export const CustomersPage: React.FC = () => {
                   const fullAddress = [c.address, c.area, c.zone, c.district]
                     .filter(Boolean)
                     .join(', ');
-                  const qty = c.quantity ?? 0;
-                  const unitPrice = c.unitPrice ?? 0;
-                  const deliveryCharge = Math.max(0, c.deliveryCharge ?? 0);
-                  const productTotal = Math.round(qty * unitPrice * 100) / 100;
-                  const orderTotal = Math.round((productTotal + deliveryCharge) * 100) / 100;
+                  const summary = getCustomerOrderSummary(c);
+                  const deliveryCharge = summary.deliveryCharge;
+                  const orderTotal = summary.orderTotal;
                   const hasOrderMeta = Boolean(
-                    c.productName ||
-                      c.productSize ||
-                      unitPrice > 0 ||
+                    summary.items.length > 0 ||
                       deliveryCharge > 0 ||
                       c.orderDetails ||
                       c.merchantOrderId ||
@@ -783,41 +792,60 @@ export const CustomersPage: React.FC = () => {
                       )}
 
                       {hasOrderMeta && (
-                        <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-1 text-xs min-w-0">
-                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                            <span className="font-medium text-zinc-900 dark:text-zinc-100 break-words min-w-0">
-                              {c.productName || 'Order Item'}
+                        <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-1.5 text-xs min-w-0">
+                          {summary.items.length > 0 ? (
+                            <div className="space-y-1">
+                              {summary.items.map((item, idx) => {
+                                const lineTotal =
+                                  Math.round(item.quantity * item.unitPrice * 100) / 100;
+                                return (
+                                  <div
+                                    key={item.id || `${c.id}-item-${idx}`}
+                                    className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
+                                  >
+                                    <span className="font-medium text-zinc-900 dark:text-zinc-100 break-words min-w-0">
+                                      {summary.items.length > 1 ? `${idx + 1}. ` : ''}
+                                      {item.productName || 'Order Item'}
+                                      {item.productSize && (
+                                        <span className="ml-1 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+                                          ({item.productSize})
+                                        </span>
+                                      )}
+                                    </span>
+                                    {(item.unitPrice > 0 || item.quantity > 0) && (
+                                      <span className="font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-300 shrink-0">
+                                        {item.quantity > 0 ? `${item.quantity} × ` : ''}
+                                        {item.unitPrice > 0 ? formatMoney(item.unitPrice, 'BDT') : ''}
+                                        {lineTotal > 0 && summary.items.length > 1
+                                          ? ` = ${formatMoney(lineTotal, 'BDT')}`
+                                          : ''}
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                              Order Item
                             </span>
-                            {(unitPrice > 0 || deliveryCharge > 0) && (
-                              <span className="font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] font-semibold shrink-0">
-                                {formatMoney(orderTotal > 0 ? orderTotal : unitPrice, 'BDT')}
+                          )}
+
+                          {(deliveryCharge > 0 || orderTotal > 0) && (
+                            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-1 border-t border-zinc-200/70 dark:border-[#27272a]/70 text-[11px] font-mono tabular-nums">
+                              <span className="text-zinc-500 dark:text-zinc-400">
+                                {deliveryCharge > 0
+                                  ? `${t.customers.deliveryChargeShort}: +${formatMoney(deliveryCharge, 'BDT')}`
+                                  : t.customers.orderTotalLabel}
                               </span>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                            {c.productSize && (
-                              <span>
-                                {t.customers.sizeWord}: <strong className="text-zinc-800 dark:text-zinc-200">{c.productSize}</strong>
-                              </span>
-                            )}
-                            {unitPrice > 0 && (
-                              <>
-                                {c.productSize && <span aria-hidden="true">·</span>}
-                                <span className="font-mono tabular-nums">
-                                  {qty > 0 ? `${qty} × ` : ''}
-                                  {formatMoney(unitPrice, 'BDT')} {t.customers.perPcWord}
+                              {orderTotal > 0 && (
+                                <span className="text-emerald-600 dark:text-[#4ade80] font-semibold">
+                                  {formatMoney(orderTotal, 'BDT')}
                                 </span>
-                              </>
-                            )}
-                            {deliveryCharge > 0 && (
-                              <>
-                                {(c.productSize || unitPrice > 0) && <span aria-hidden="true">·</span>}
-                                <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
-                                  {t.customers.deliveryChargeShort}: +{formatMoney(deliveryCharge, 'BDT')}
-                                </span>
-                              </>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          )}
+
                           <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono break-words">
                             {c.itemType === 'document' ? 'document' : 'parcel'} ·{' '}
                             {c.itemWeight && c.itemWeight > 0 ? c.itemWeight : 0.5} kg
@@ -1010,7 +1038,11 @@ export const CustomersPage: React.FC = () => {
                           variant="secondary"
                           size="sm"
                           className="flex-1 min-w-[100px] min-h-[40px]"
-                          onClick={() => navigate('/receipts', { state: { customer: c } })}
+                          onClick={() =>
+                            navigate('/receipts', {
+                              state: { customer: c, fromCustomerOrder: true },
+                            })
+                          }
                         >
                           <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80] shrink-0" />
                           <span className="truncate">{t.customers.receiptBtn}</span>
@@ -1094,11 +1126,9 @@ export const CustomersPage: React.FC = () => {
                     {filteredCustomers.map((c) => {
                       const serialNo = serialById[c.id] ?? 1;
                       const displayOrderDate = c.orderDate || c.lastOrderDate || '—';
-                      const qty = c.quantity ?? 0;
-                      const unitPrice = c.unitPrice ?? 0;
-                      const deliveryCharge = Math.max(0, c.deliveryCharge ?? 0);
-                      const productTotal = Math.round(qty * unitPrice * 100) / 100;
-                      const orderTotal = Math.round((productTotal + deliveryCharge) * 100) / 100;
+                      const summary = getCustomerOrderSummary(c);
+                      const deliveryCharge = summary.deliveryCharge;
+                      const orderTotal = summary.orderTotal;
                       const isSelected = selectedIds.has(c.id);
                       const payment = resolveCustomerPayment(c);
 
@@ -1142,23 +1172,47 @@ export const CustomersPage: React.FC = () => {
                               {[c.district, c.zone, c.area].filter(Boolean).join(' · ')}
                             </p>
                           </td>
-                          <td className="py-3 px-3 text-xs min-w-[190px] max-w-[260px]">
-                            <div className="space-y-0.5">
-                              {c.productName && (
-                                <p className="font-medium text-zinc-900 dark:text-zinc-100 break-words">{c.productName}</p>
+                          <td className="py-3 px-3 text-xs min-w-[205px] max-w-[280px]">
+                            <div className="space-y-1">
+                              {summary.items.length > 0 && (
+                                <div className="space-y-0.5">
+                                  {summary.items.map((item, idx) => {
+                                    const lineTotal =
+                                      Math.round(item.quantity * item.unitPrice * 100) / 100;
+                                    return (
+                                      <div
+                                        key={item.id || `${c.id}-tbl-${idx}`}
+                                        className="break-words"
+                                      >
+                                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                                          {summary.items.length > 1 ? `${idx + 1}. ` : ''}
+                                          {item.productName || 'Item'}
+                                        </span>
+                                        {(item.productSize || item.unitPrice > 0 || item.quantity > 0) && (
+                                          <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                                            {item.productSize ? `${t.customers.sizeWord}: ${item.productSize}` : ''}
+                                            {item.productSize && item.unitPrice > 0 ? ' · ' : ''}
+                                            {item.unitPrice > 0
+                                              ? `${item.quantity > 0 ? `${item.quantity} × ` : ''}${formatMoney(item.unitPrice, 'BDT')}${
+                                                  lineTotal > 0 && summary.items.length > 1
+                                                    ? ` = ${formatMoney(lineTotal, 'BDT')}`
+                                                    : ''
+                                                }`
+                                              : ''}
+                                          </span>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               )}
-                              {(c.productSize || unitPrice > 0 || deliveryCharge > 0) && (
+                              {(deliveryCharge > 0 || (orderTotal > 0 && summary.items.length > 1)) && (
                                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums break-words">
-                                  {c.productSize ? `${t.customers.sizeWord}: ${c.productSize}` : ''}
-                                  {c.productSize && (unitPrice > 0 || deliveryCharge > 0) ? ' · ' : ''}
-                                  {unitPrice > 0
-                                    ? `${qty > 0 ? `${qty} × ` : ''}${formatMoney(unitPrice, 'BDT')}`
-                                    : ''}
                                   {deliveryCharge > 0
-                                    ? `${unitPrice > 0 ? ' + ' : ''}${t.customers.deliveryChargeShort}: ${formatMoney(deliveryCharge, 'BDT')}`
+                                    ? `${t.customers.deliveryChargeShort}: +${formatMoney(deliveryCharge, 'BDT')}`
                                     : ''}
-                                  {orderTotal > 0 && (unitPrice > 0 || deliveryCharge > 0)
-                                    ? ` = ${formatMoney(orderTotal, 'BDT')}`
+                                  {orderTotal > 0
+                                    ? `${deliveryCharge > 0 ? ' · ' : ''}${t.customers.orderTotalLabel}: ${formatMoney(orderTotal, 'BDT')}`
                                     : ''}
                                 </p>
                               )}
@@ -1337,7 +1391,11 @@ export const CustomersPage: React.FC = () => {
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                onClick={() => navigate('/receipts', { state: { customer: c } })}
+                                onClick={() =>
+                                  navigate('/receipts', {
+                                    state: { customer: c, fromCustomerOrder: true },
+                                  })
+                                }
                                 title={t.customers.receiptBtn}
                               >
                                 <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />

@@ -183,6 +183,16 @@ export type CustomerOrderStatus =
   | 'rejected'
   | 'no_call';
 
+export interface CustomerOrderItem {
+  id?: string;
+  productId?: string;
+  sku?: string;
+  productName: string;
+  productSize: string;
+  quantity: number;
+  unitPrice: number;
+}
+
 export interface Customer {
   id: string;
   userId: string;
@@ -202,6 +212,7 @@ export interface Customer {
   storeName?: string;
   merchantOrderId?: string;
   itemWeight?: number;
+  items?: CustomerOrderItem[];
   productName?: string;
   productSize?: string;
   quantity?: number;

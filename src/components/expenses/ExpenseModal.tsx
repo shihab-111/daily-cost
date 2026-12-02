@@ -13,7 +13,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { useExpenseCategories } from '../../hooks/useBusinessData';
 import { dbService, StagedAssetInput } from '../../lib/api/db';
-import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/api/storage';
+import {
+  createThumbFromDataUrl,
+  processImageAsset,
+  tryUploadToStorageOrFallback,
+} from '../../lib/api/storage';
 import { expenseCategorySchema, expenseSchema } from '../../lib/validators/schemas';
 import {
   BUSINESS_EXPENSE_CATEGORIES,
@@ -129,7 +133,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
         .fetchExpenseReceipts(editingExpense.id, user)
         .then((items) => {
           setReceipts(
-            items.map((r) => ({
+            items.map((r, idx) => ({
               id: r.id,
               fileName: r.fileName,
               mimeType: r.mimeType,
@@ -137,7 +141,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
               height: r.height,
               sizeBytes: r.sizeBytes,
               dataUrl: r.dataUrl,
-              thumbDataUrl: editingExpense.receiptThumb || undefined,
+              thumbDataUrl: idx === 0 ? editingExpense.receiptThumb || undefined : undefined,
               isExisting: true,
             }))
           );
@@ -395,7 +399,11 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
         setQuantity(created.quantity ? String(created.quantity) : '');
         setUnitPrice(created.unitPrice ? String(created.unitPrice) : '');
         if ((created.quantity || 0) > 0 && (created.unitPrice || 0) > 0) {
-          setAmount(String(Math.round((created.quantity || 0) * (created.unitPrice || 0) * 100) / 100));
+          const nextTotalStr = String(
+            Math.round((created.quantity || 0) * (created.unitPrice || 0) * 100) / 100
+          );
+          setAmount(nextTotalStr);
+          syncPaymentForTotal(nextTotalStr, paymentStatus, paidAmount);
         }
       }
       setAddingCat(false);
@@ -515,10 +523,19 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
 
     setSaving(true);
     try {
+      let nextReceipts = receipts;
+      if (receipts.length > 0 && !receipts[0].thumbDataUrl && receipts[0].dataUrl) {
+        const generatedThumb = await createThumbFromDataUrl(receipts[0].dataUrl);
+        if (generatedThumb) {
+          nextReceipts = receipts.map((r, idx) =>
+            idx === 0 ? { ...r, thumbDataUrl: generatedThumb } : r
+          );
+        }
+      }
       await dbService.saveExpense(
         user,
         parsed.data,
-        receipts,
+        nextReceipts,
         removedIds,
         editingExpense || undefined,
         entryMode === 'business' ? entryBusinessId || activeBusinessId : ''

@@ -16,7 +16,12 @@ import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useCustomers, usePathaoParcels, useSettings } from '../hooks/useBusinessData';
 import { dbService, PathaoServerStatus } from '../lib/api/db';
-import { exportPathaoBulkCsv, formatMoney, toLocalBdPhone11 } from '../lib/utils';
+import {
+  exportPathaoBulkCsv,
+  formatMoney,
+  getCustomerOrderSummary,
+  toLocalBdPhone11,
+} from '../lib/utils';
 import { Customer, PathaoParcel } from '../types';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { PathaoDispatchModal } from '../components/pathao/PathaoDispatchModal';
@@ -102,6 +107,7 @@ export const PathaoPage: React.FC = () => {
         p.consignmentId.toLowerCase().includes(q) ||
         p.recipientAddress.toLowerCase().includes(q) ||
         p.recipientDistrict.toLowerCase().includes(q) ||
+        (p.itemDescription || '').toLowerCase().includes(q) ||
         p.orderStatus.toLowerCase().includes(q)
       );
     });
@@ -392,16 +398,13 @@ export const PathaoPage: React.FC = () => {
               >
                 <option value="">{t.pathao.pickCustomerPlaceholder}</option>
                 {businessCustomers.map((c) => {
-                  const itemSubtotal = (c.quantity || 1) * (c.unitPrice || 0);
-                  const deliveryFee = Math.max(0, c.deliveryCharge || 0);
+                  const summary = getCustomerOrderSummary(c);
                   const total =
-                    (c.unitPrice || 0) > 0 || deliveryFee > 0
-                      ? Math.round((itemSubtotal + deliveryFee) * 100) / 100
-                      : c.totalSpent || 0;
+                    summary.orderTotal > 0 ? summary.orderTotal : c.totalSpent || 0;
                   return (
                     <option key={c.id} value={c.id}>
                       {c.name} ({c.phone}) — {c.district}
-                      {c.productName ? ` · ${c.productName}` : ''}
+                      {summary.productNamesText ? ` · ${summary.productNamesText}` : ''}
                       {total > 0 ? ` · ${formatMoney(total, 'BDT')}` : ''}
                     </option>
                   );

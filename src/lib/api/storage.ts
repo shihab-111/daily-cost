@@ -129,6 +129,31 @@ export async function processAvatarImage(file: File): Promise<string> {
 }
 
 /**
+ * Generates a lightweight <= 75 KB JPEG thumbnail from an existing data URL.
+ */
+export async function createThumbFromDataUrl(dataUrl: string): Promise<string> {
+  if (!dataUrl || typeof dataUrl !== 'string') return '';
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let thumbQuality = 0.65;
+        let thumb = renderCanvas(img, MAX_THUMB_DIMENSION, thumbQuality);
+        while (thumb.dataUrl.length > MAX_THUMB_DATA_URL_CHARS && thumbQuality > 0.35) {
+          thumbQuality -= 0.1;
+          thumb = renderCanvas(img, 240, thumbQuality);
+        }
+        resolve(thumb.dataUrl);
+      } catch {
+        resolve('');
+      }
+    };
+    img.onerror = () => resolve('');
+    img.src = dataUrl;
+  });
+}
+
+/**
  * Returns the compressed image data URL directly for server storage on cPanel.
  */
 export async function tryUploadToStorageOrFallback(

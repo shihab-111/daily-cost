@@ -262,6 +262,14 @@ export interface TranslationStrings {
     locationDistrictLabel: string;
     locationAddressLabel: string;
     orderSectionTitle: string;
+    orderItemsTitle: string;
+    addAnotherProductBtn: string;
+    removeProductBtn: string;
+    clearItemBtn: string;
+    productItemPrefix: string;
+    itemsSubtotalLabel: string;
+    itemLineTotalLabel: string;
+    totalQtyLabel: string;
     quickPickProduct: string;
     selectFromInventory: string;
     productNameLabel: string;
@@ -907,7 +915,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       savedCustomers: 'Saved BD Customers',
       recordedOrders: 'Recorded Customer Orders',
       lifetimeValue: 'Lifetime Customer Value',
-      searchPlaceholder: 'Search customer, +880 phone, location, product, or order details...',
+      searchPlaceholder: 'Search by customer name, serial #, product name, phone, or location...',
       showingOf: 'Showing',
       customersWord: 'customers',
       noCustomersTitle: 'No Customers Saved Yet',
@@ -924,6 +932,14 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       locationDistrictLabel: 'Location (District)',
       locationAddressLabel: 'Full Delivery Location / Address',
       orderSectionTitle: 'Order & Product Details',
+      orderItemsTitle: 'Products in This Order',
+      addAnotherProductBtn: '+ Add Another Product',
+      removeProductBtn: 'Remove',
+      clearItemBtn: 'Clear',
+      productItemPrefix: 'Product',
+      itemsSubtotalLabel: 'Products Subtotal',
+      itemLineTotalLabel: 'Line Total',
+      totalQtyLabel: 'Total Qty',
       quickPickProduct: 'Pick from Inventory (Optional)',
       selectFromInventory: 'Select a saved product to auto-fill...',
       productNameLabel: 'Product Name',
@@ -1581,7 +1597,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       savedCustomers: 'সংরক্ষিত কাস্টমার',
       recordedOrders: 'মোট অর্ডার',
       lifetimeValue: 'মোট কাস্টমার লেনদেন',
-      searchPlaceholder: 'কাস্টমারের নাম, মোবাইল, লোকেশন, পণ্য বা অর্ডার তথ্য খুঁজুন...',
+      searchPlaceholder: 'কাস্টমারের নাম, সিরিয়াল নম্বর (#), পণ্যের নাম বা মোবাইল দিয়ে খুঁজুন...',
       showingOf: 'দেখানো হচ্ছে',
       customersWord: 'জন কাস্টমার',
       noCustomersTitle: 'এখনো কোনো কাস্টমার সংরক্ষণ করা হয়নি',
@@ -1598,6 +1614,14 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       locationDistrictLabel: 'লোকেশন (জেলা)',
       locationAddressLabel: 'সম্পূর্ণ ডেলিভারি লোকেশন / ঠিকানা',
       orderSectionTitle: 'অর্ডার ও পণ্যের বিবরণ',
+      orderItemsTitle: 'এই অর্ডারের পণ্যসমূহ',
+      addAnotherProductBtn: '+ আরেকটি পণ্য যোগ করুন',
+      removeProductBtn: 'বাদ দিন',
+      clearItemBtn: 'মুছুন',
+      productItemPrefix: 'পণ্য',
+      itemsSubtotalLabel: 'পণ্যের মোট দাম',
+      itemLineTotalLabel: 'মোট',
+      totalQtyLabel: 'মোট পিস',
       quickPickProduct: 'স্টক থেকে পণ্য বাছাই করুন (ঐচ্ছিক)',
       selectFromInventory: 'অটো-ফিল করতে পণ্য নির্বাচন করুন...',
       productNameLabel: 'পণ্যের নাম',

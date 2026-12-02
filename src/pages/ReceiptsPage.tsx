@@ -40,9 +40,11 @@ import {
   EKTALLY_LOGO_URL,
   formatMoney,
   generateReceiptNumber,
+  getCustomerOrderSummary,
   getNowDhakaDateTime,
   isEkTallyLogo,
   RECEIPT_PAYMENT_METHODS,
+  resolveCustomerPayment,
 } from '../lib/utils';
 import {
   CustomerReceiptFormValues,
@@ -227,53 +229,48 @@ export const ReceiptsPage: React.FC = () => {
   );
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const launchedFromExistingOrderRef = useRef(false);
 
   // Pre-fill customer & order details if navigated from CustomersPage
   useEffect(() => {
-    const incoming = (location.state as { customer?: Customer } | null)?.customer;
+    const incomingState = location.state as {
+      customer?: Customer;
+      fromCustomerOrder?: boolean;
+    } | null;
+    const incoming = incomingState?.customer;
     if (!incoming) return;
+    launchedFromExistingOrderRef.current = Boolean(incomingState?.fromCustomerOrder);
     setSelectedCustomerId(incoming.id);
     setDraft((prev) => {
-      const hasOrderItem = Boolean(
-        incoming.productName?.trim() || (incoming.unitPrice && incoming.unitPrice > 0)
-      );
-      const itemLabel = incoming.productSize?.trim()
-        ? `${incoming.productName?.trim() || 'Product'} (${incoming.productSize.trim()})`
-        : incoming.productName?.trim() || 'Product';
-      const qty = Math.max(1, incoming.quantity || 1);
-      const unitPrice = Math.max(0, incoming.unitPrice || 0);
-      const nextItems: ReceiptLineItem[] = hasOrderItem
-        ? [
-            {
-              name: itemLabel.slice(0, 160),
-              sku: '',
-              qty,
-              unitPrice,
-              total: Math.round(qty * unitPrice * 100) / 100,
-            },
-          ]
-        : prev.items;
+      const summary = getCustomerOrderSummary(incoming);
+      const payment = resolveCustomerPayment(incoming);
+      const nextItems: ReceiptLineItem[] =
+        summary.items.length > 0
+          ? summary.items.map((it) => {
+              const label = it.productSize
+                ? `${it.productName || 'Product'} (${it.productSize})`
+                : it.productName || 'Product';
+              const qty = Math.max(1, it.quantity || 1);
+              const unitPrice = Math.max(0, it.unitPrice || 0);
+              return {
+                name: label.slice(0, 160),
+                sku: it.sku || '',
+                qty,
+                unitPrice,
+                total: Math.round(qty * unitPrice * 100) / 100,
+              };
+            })
+          : prev.items;
       const nextDeliveryCharge =
         incoming.deliveryCharge !== undefined
           ? Math.max(0, incoming.deliveryCharge)
           : prev.deliveryCharge;
-      const subtotalGuess = nextItems.reduce((sum, it) => sum + it.total, 0);
-      const roughTotal = Math.max(
-        0,
-        subtotalGuess + nextDeliveryCharge - prev.discountAmount
-      );
       const hasPaidOrDueMeta =
         incoming.paidAmount !== undefined ||
         incoming.dueAmount !== undefined ||
         incoming.orderStatus === 'received' ||
         incoming.orderStatus === 'due';
-      const resolvedIncomingPaid = hasPaidOrDueMeta
-        ? incoming.paidAmount !== undefined
-          ? Math.max(0, Number(incoming.paidAmount) || 0)
-          : incoming.orderStatus === 'received'
-          ? roughTotal
-          : 0
-        : prev.paidAmount;
+      const resolvedIncomingPaid = hasPaidOrDueMeta ? payment.paidAmount : prev.paidAmount;
 
       const totals = computeTotals(
         nextItems,
@@ -304,14 +301,13 @@ export const ReceiptsPage: React.FC = () => {
         vatAmount: totals.vatAmount,
         grandTotal: totals.grandTotal,
         dueAmount: totals.dueAmount,
-        status:
-          hasPaidOrDueMeta
-            ? totals.dueAmount <= 0.001 && totals.grandTotal > 0
-              ? 'paid'
-              : resolvedIncomingPaid > 0
-              ? 'partial'
-              : 'unpaid'
-            : prev.status,
+        status: hasPaidOrDueMeta
+          ? totals.dueAmount <= 0.001 && totals.grandTotal > 0
+            ? 'paid'
+            : resolvedIncomingPaid > 0
+            ? 'partial'
+            : 'unpaid'
+          : prev.status,
       };
     });
     setActiveTab('customer');
@@ -395,12 +391,13 @@ export const ReceiptsPage: React.FC = () => {
   };
 
   const handleSelectSavedCustomer = (custId: string) => {
+    launchedFromExistingOrderRef.current = false;
     setSelectedCustomerId(custId);
     if (!custId) return;
     const cust = customers.find((c) => c.id === custId);
     if (!cust) return;
-    const isDhaka =
-      cust.district.toLowerCase() === 'dhaka' || cust.district.toLowerCase() === 'savar';
+    const distLower = (cust.district || '').toLowerCase();
+    const isDhaka = distLower === 'dhaka' || distLower === 'savar';
     const zone: DeliveryZone = isDhaka ? 'inside_dhaka' : 'outside_dhaka';
     const charge =
       cust.deliveryCharge !== undefined && cust.deliveryCharge > 0
@@ -408,17 +405,67 @@ export const ReceiptsPage: React.FC = () => {
         : isDhaka
         ? 70
         : 130;
+    const summary = getCustomerOrderSummary(cust);
+    const payment = resolveCustomerPayment(cust);
+    const mappedPayment: ReceiptPaymentMethod | null =
+      cust.numberOption === 'bKash' ||
+      cust.numberOption === 'Nagad' ||
+      cust.numberOption === 'Rocket'
+        ? cust.numberOption
+        : null;
 
-    updateDraftWithTotals((prev) => ({
-      ...prev,
-      customerName: cust.name,
-      customerPhone: cust.phone,
-      customerEmail: cust.email,
-      customerDistrict: cust.district || 'Dhaka',
-      customerAddress: cust.address,
-      deliveryZone: zone,
-      deliveryCharge: charge,
-    }));
+    updateDraftWithTotals((prev) => {
+      const nextItems: ReceiptLineItem[] =
+        summary.items.length > 0
+          ? summary.items.map((it) => {
+              const label = it.productSize
+                ? `${it.productName || 'Product'} (${it.productSize})`
+                : it.productName || 'Product';
+              const qty = Math.max(1, it.quantity || 1);
+              const unitPrice = Math.max(0, it.unitPrice || 0);
+              return {
+                name: label.slice(0, 160),
+                sku: it.sku || '',
+                qty,
+                unitPrice,
+                total: Math.round(qty * unitPrice * 100) / 100,
+              };
+            })
+          : prev.items;
+      const hasPaidOrDueMeta =
+        cust.paidAmount !== undefined ||
+        cust.dueAmount !== undefined ||
+        cust.orderStatus === 'received' ||
+        cust.orderStatus === 'due';
+      const nextPaid = hasPaidOrDueMeta ? payment.paidAmount : prev.paidAmount;
+      const nextTotals = computeTotals(
+        nextItems,
+        charge,
+        prev.discountAmount,
+        prev.vatPercent,
+        nextPaid
+      );
+      return {
+        ...prev,
+        customerName: cust.name,
+        customerPhone: cust.phone,
+        customerEmail: cust.email,
+        customerDistrict: cust.district || 'Dhaka',
+        customerAddress: cust.address,
+        paymentMethod: mappedPayment || prev.paymentMethod,
+        deliveryZone: zone,
+        deliveryCharge: charge,
+        items: nextItems,
+        paidAmount: nextPaid,
+        status: hasPaidOrDueMeta
+          ? nextTotals.dueAmount <= 0.001 && nextTotals.grandTotal > 0
+            ? 'paid'
+            : nextPaid > 0
+            ? 'partial'
+            : 'unpaid'
+          : prev.status,
+      };
+    });
   };
 
   const handleDeliveryZoneChange = (zone: DeliveryZone) => {
@@ -592,7 +639,7 @@ export const ReceiptsPage: React.FC = () => {
             : activeBusinessId
           : 'personal_mode'
       );
-      if (!editingReceipt && selectedCustomerId) {
+      if (!editingReceipt && selectedCustomerId && !launchedFromExistingOrderRef.current) {
         const matchedCustomer = customers.find((c) => c.id === selectedCustomerId);
         if (matchedCustomer) {
           await dbService.incrementCustomerOrderMetrics(
@@ -602,6 +649,7 @@ export const ReceiptsPage: React.FC = () => {
           );
         }
       }
+      launchedFromExistingOrderRef.current = false;
       setFeedback({
         type: 'success',
         text: editingReceipt
@@ -727,6 +775,7 @@ export const ReceiptsPage: React.FC = () => {
   };
 
   const handleNewReceipt = () => {
+    launchedFromExistingOrderRef.current = false;
     setEditingReceipt(undefined);
     setSelectedCustomerId('');
     setFeedback(null);
@@ -761,6 +810,7 @@ export const ReceiptsPage: React.FC = () => {
   };
 
   const handleLoadSavedReceipt = (saved: CustomerReceipt) => {
+    launchedFromExistingOrderRef.current = false;
     setEditingReceipt(saved);
     setFeedback({
       type: 'success',
@@ -837,8 +887,12 @@ export const ReceiptsPage: React.FC = () => {
         r.receiptNumber.toLowerCase().includes(q) ||
         r.customerName.toLowerCase().includes(q) ||
         r.customerPhone.toLowerCase().includes(q) ||
-        r.customerDistrict.toLowerCase().includes(q) ||
-        r.courierName.toLowerCase().includes(q)
+        (r.customerDistrict || '').toLowerCase().includes(q) ||
+        (r.courierName || '').toLowerCase().includes(q) ||
+        r.items.some(
+          (it) =>
+            it.name.toLowerCase().includes(q) || it.sku.toLowerCase().includes(q)
+        )
     );
   }, [receipts, searchQuery]);
 

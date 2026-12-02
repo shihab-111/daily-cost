@@ -5,7 +5,13 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { dbService, PathaoServerStatus, PathaoStoreOption } from '../../lib/api/db';
 import { pathaoParcelSchema } from '../../lib/validators/schemas';
-import { BD_DISTRICTS, generateSafeId, toLocalBdPhone11 } from '../../lib/utils';
+import {
+  BD_DISTRICTS,
+  generateSafeId,
+  getCustomerOrderSummary,
+  resolveCustomerPayment,
+  toLocalBdPhone11,
+} from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
 
 interface PathaoDispatchModalProps {
@@ -75,13 +81,14 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
       setItemDescription(editingParcel.itemDescription || '');
       setSpecialInstruction(editingParcel.specialInstruction || '');
     } else if (customer) {
-      const qty = Math.max(1, Math.round(customer.quantity || 1));
-      const unitPrice = Number(customer.unitPrice || 0);
-      const deliveryCharge = Math.max(0, Number(customer.deliveryCharge || 0));
-      const computedTotal =
-        unitPrice > 0 || deliveryCharge > 0
-          ? Math.round(qty * unitPrice + deliveryCharge)
-          : Math.round(customer.totalSpent || 0);
+      const summary = getCustomerOrderSummary(customer);
+      const payment = resolveCustomerPayment(customer);
+      const qty = Math.max(1, Math.round(summary.totalQuantity || customer.quantity || 1));
+      const codAmount = payment.isFullPaid
+        ? 0
+        : payment.hasDue
+        ? Math.round(payment.dueAmount)
+        : Math.round(summary.orderTotal > 0 ? summary.orderTotal : customer.totalSpent || 0);
       const composedAddress = [
         customer.address?.trim(),
         customer.area?.trim(),
@@ -90,11 +97,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
       ]
         .filter(Boolean)
         .join(', ');
-      const composedDesc = [
-        customer.productName?.trim(),
-        customer.productSize?.trim() ? `Size: ${customer.productSize.trim()}` : '',
-        customer.orderDetails?.trim(),
-      ]
+      const composedDesc = [summary.itemsDescription, customer.orderDetails?.trim()]
         .filter(Boolean)
         .join(' · ')
         .slice(0, 300);
@@ -113,7 +116,7 @@ export const PathaoDispatchModal: React.FC<PathaoDispatchModalProps> = ({
       setItemWeight(
         customer.itemWeight && customer.itemWeight > 0 ? String(customer.itemWeight) : '0.5'
       );
-      setAmountToCollect(String(Math.max(0, computedTotal)));
+      setAmountToCollect(String(Math.max(0, codAmount)));
       setItemDescription(composedDesc);
       setSpecialInstruction((customer.notes || '').slice(0, 300));
     } else {
