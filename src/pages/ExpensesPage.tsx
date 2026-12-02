@@ -20,8 +20,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useExpenseCategories, useExpenses, useSettings } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
-import { processImageAsset } from '../lib/firebase/storage';
+import { dbService } from '../lib/api/db';
+import { processImageAsset } from '../lib/api/storage';
 import {
   BUSINESS_EXPENSE_CATEGORIES,
   convertToBdt,

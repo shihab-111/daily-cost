@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AuthedRequest, enforceCsrfHeader, requireAuth } from './server/auth.ts';
+import { createApiRouter } from './server/routes.ts';
+import { getDataRootDir, initializeStorageDirectories } from './server/storage.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,9 +116,10 @@ function getHeaderString(req: express.Request, name: string): string {
 
 function resolvePathaoConfig(req: express.Request): PathaoMerchantConfig {
   const overrides = parseMerchantOverrides();
+  const authed = (req as AuthedRequest).authUser;
   const businessId = getHeaderString(req, 'x-ektally-business-id').toLowerCase();
-  const userId = getHeaderString(req, 'x-ektally-user-id').toLowerCase();
-  const userEmail = getHeaderString(req, 'x-ektally-user-email').toLowerCase();
+  const userId = (authed?.uid || '').toLowerCase();
+  const userEmail = (authed?.email || '').toLowerCase();
 
   if (businessId && overrides[businessId]) {
     return buildPathaoConfig(overrides[businessId], 'business');
@@ -254,15 +258,25 @@ async function pathaoFetch(
 }
 
 async function startServer() {
+  await initializeStorageDirectories();
+
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  app.set('trust proxy', 1);
+  app.use(express.json({ limit: '10mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, uptime: Math.round(process.uptime()) });
+    res.json({
+      ok: true,
+      storage: 'cpanel-server',
+      dataDir: path.basename(getDataRootDir()),
+      uptime: Math.round(process.uptime()),
+    });
   });
 
-  app.get('/api/pathao/status', (req, res) => {
+  app.use('/api', createApiRouter());
+
+  app.get('/api/pathao/status', requireAuth, (req, res) => {
     const cfg = resolvePathaoConfig(req);
     res.json({
       configured: cfg.configured,
@@ -274,7 +288,7 @@ async function startServer() {
     });
   });
 
-  app.get('/api/pathao/stores', async (req, res) => {
+  app.get('/api/pathao/stores', requireAuth, async (req, res) => {
     const cfg = resolvePathaoConfig(req);
     if (!cfg.configured) {
       res.status(503).json({
@@ -313,7 +327,7 @@ async function startServer() {
     }
   });
 
-  app.post('/api/pathao/orders', async (req, res) => {
+  app.post('/api/pathao/orders', enforceCsrfHeader, requireAuth, async (req, res) => {
     const cfg = resolvePathaoConfig(req);
     if (!cfg.configured) {
       res.status(503).json({
@@ -427,7 +441,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/pathao/orders/:consignmentId', async (req, res) => {
+  app.get('/api/pathao/orders/:consignmentId', requireAuth, async (req, res) => {
     const cfg = resolvePathaoConfig(req);
     if (!cfg.configured) {
       res.status(503).json({
@@ -484,6 +498,28 @@ async function startServer() {
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
+
+  app.use(
+    '/api',
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      const msg = err instanceof Error ? err.message : 'Internal server error.';
+      const status =
+        typeof (err as { status?: number })?.status === 'number'
+          ? (err as { status: number }).status
+          : 500;
+      if (status >= 500) {
+        console.error('[api error]', err);
+      }
+      res.status(status).json({
+        error: status >= 500 ? 'Internal server error. Please try again.' : msg,
+      });
+    }
+  );
 
   const server = http.createServer(app);
 

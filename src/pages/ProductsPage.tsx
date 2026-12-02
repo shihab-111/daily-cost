@@ -15,7 +15,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useProducts, useSettings } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import {
   exportProductsCsv,
   formatMoney,

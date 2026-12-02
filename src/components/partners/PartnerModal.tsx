@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
 import { Plus, Trash2 } from 'lucide-react';
-import { BusinessPartner, CurrencyCode } from '../../types';
+import { AppUser, BusinessPartner, CurrencyCode } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { useSettings } from '../../hooks/useBusinessData';
-import { dbService } from '../../lib/firebase/db';
+import { dbService } from '../../lib/api/db';
 import {
   BusinessPartnerFormValues,
   businessPartnerSchema,
@@ -39,7 +38,7 @@ function createEmptyRow(defaultCurrency: CurrencyCode): PartnerDraftRow {
 
 interface PartnerModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   editingPartner: BusinessPartner | null;
   onClose: () => void;
 }

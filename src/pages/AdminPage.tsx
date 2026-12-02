@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Timestamp } from 'firebase/firestore';
 import {
   Activity,
   ArrowLeft,
@@ -9,18 +8,20 @@ import {
   Clock,
   Copy,
   Download,
+  KeyRound,
   Lock,
   Search,
   ShieldCheck,
   UserCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import { exportAdminUsersCsv, getTodayDhakaDate } from '../lib/utils';
-import { BusinessProfile, UserDirectoryEntry, UserSettings } from '../types';
+import { AppTimestamp, BusinessProfile, UserDirectoryEntry, UserSettings } from '../types';
 
 type ActivityFilter = 'all' | 'today' | 'last_7_days' | 'pending';
 type SortKey = 'latest_login' | 'most_logins' | 'name_asc' | 'first_seen';
@@ -40,7 +41,7 @@ interface MergedAdminUserRow {
   firstSeenFormatted: string;
 }
 
-function timestampToMs(ts?: Timestamp): number {
+function timestampToMs(ts?: AppTimestamp): number {
   if (!ts) return 0;
   try {
     return typeof ts.toMillis === 'function' ? ts.toMillis() : 0;
@@ -100,6 +101,14 @@ export const AdminPage: React.FC = () => {
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
   const [sortBy, setSortBy] = useState<SortKey>('latest_login');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [generatingResetUid, setGeneratingResetUid] = useState<string | null>(null);
+  const [generatedResetBanner, setGeneratedResetBanner] = useState<{
+    email: string;
+    displayName: string;
+    code: string;
+    expiresInMinutes: number;
+  } | null>(null);
+  const [copiedResetCode, setCopiedResetCode] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -343,6 +352,36 @@ export const AdminPage: React.FC = () => {
     );
   };
 
+  const handleGenerateResetCode = async (row: MergedAdminUserRow) => {
+    setError(null);
+    setGeneratingResetUid(row.userId);
+    setCopiedResetCode(false);
+    try {
+      const res = await dbService.issueAdminResetCode(row.userId);
+      setGeneratedResetBanner({
+        email: row.email,
+        displayName: row.displayName,
+        code: res.resetCode,
+        expiresInMinutes: res.expiresInMinutes,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to generate reset code.');
+    } finally {
+      setGeneratingResetUid(null);
+    }
+  };
+
+  const handleCopyResetCode = async () => {
+    if (!generatedResetBanner) return;
+    try {
+      await navigator.clipboard.writeText(generatedResetBanner.code);
+      setCopiedResetCode(true);
+      setTimeout(() => setCopiedResetCode(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   const shellBusinessName = mySettings?.businessName || 'EkTally';
 
   if (!isAdmin) {
@@ -528,6 +567,44 @@ export const AdminPage: React.FC = () => {
           </div>
         </div>
 
+        {generatedResetBanner && (
+          <div className="bg-[#121214] border border-[#22c55e]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#4ade80]">
+                <KeyRound className="w-4 h-4 shrink-0" />
+                <span>{t.admin.resetCodeBannerTitle}</span>
+              </div>
+              <p className="text-xs text-zinc-300 truncate">
+                {generatedResetBanner.displayName} ({generatedResetBanner.email})
+              </p>
+              <p className="text-[11px] text-zinc-400">
+                {t.admin.resetCodeExpiresNote} ({generatedResetBanner.expiresInMinutes}m)
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-3 py-1.5 bg-[#09090b] border border-[#27272a] rounded-lg font-mono text-sm font-bold tracking-widest text-zinc-100 select-all">
+                {generatedResetBanner.code}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyResetCode}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#22c55e] hover:bg-[#4ade80] text-zinc-950 rounded-lg cursor-pointer whitespace-nowrap"
+              >
+                {copiedResetCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedResetCode ? t.admin.codeCopied : t.admin.copyCode}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setGeneratedResetBanner(null)}
+                aria-label={t.common.close}
+                className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {error && (
           <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-sm text-red-300">
             {error}
@@ -559,6 +636,7 @@ export const AdminPage: React.FC = () => {
                       <th className="px-4 py-3">{t.admin.lastLoginColumn}</th>
                       <th className="px-4 py-3">{t.admin.firstSeenColumn}</th>
                       <th className="px-4 py-3 text-right">{t.admin.loginCountColumn}</th>
+                      <th className="px-4 py-3 text-right">{t.admin.resetCodeColumn}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#27272a] text-sm">
@@ -602,6 +680,21 @@ export const AdminPage: React.FC = () => {
                           <span className="inline-block px-2 py-0.5 text-xs font-mono font-semibold tabular-nums bg-[#09090b] border border-[#27272a] text-zinc-100 rounded">
                             {row.loginCount}
                           </span>
+                        </td>
+                        <td className="px-4 py-3.5 align-top text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleGenerateResetCode(row)}
+                            disabled={generatingResetUid === row.userId}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-md disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            <KeyRound className="w-3 h-3 text-[#4ade80]" />
+                            <span>
+                              {generatingResetUid === row.userId
+                                ? t.admin.generatingResetCode
+                                : t.admin.resetCodeBtn}
+                            </span>
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -651,6 +744,22 @@ export const AdminPage: React.FC = () => {
                         {row.firstSeenFormatted}
                       </span>
                     </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#27272a] flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleGenerateResetCode(row)}
+                      disabled={generatingResetUid === row.userId}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-medium bg-[#09090b] hover:bg-[#18181b] text-zinc-200 border border-[#27272a] rounded-lg disabled:opacity-50 cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#4ade80]" />
+                      <span>
+                        {generatingResetUid === row.userId
+                          ? t.admin.generatingResetCode
+                          : t.admin.resetCodeBtn}
+                      </span>
+                    </button>
                   </div>
                 </div>
               ))}

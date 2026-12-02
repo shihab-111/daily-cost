@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { User } from 'firebase/auth';
 import { ImagePlus, Trash2 } from 'lucide-react';
-import { CurrencyCode, Product } from '../../types';
+import { AppUser, CurrencyCode, Product } from '../../types';
 import { useMode } from '../../context/ModeContext';
-import { dbService, StagedAssetInput } from '../../lib/firebase/db';
-import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/firebase/storage';
+import { dbService, StagedAssetInput } from '../../lib/api/db';
+import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/api/storage';
 import { productSchema } from '../../lib/validators/schemas';
 import { generateSku, PRODUCT_CATEGORIES } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
 
 interface ProductModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   defaultCurrency: CurrencyCode;
   defaultThreshold: number;
   editingProduct: Product | null;

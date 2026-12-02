@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { usePersonalLoans, useSettings } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import {
   convertToBdt,
   exportPersonalLoansCsv,

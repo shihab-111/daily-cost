@@ -104,9 +104,6 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
-            if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
-              return 'firebase';
-            }
             if (id.includes('node_modules/react-router')) {
               return 'router';
             }

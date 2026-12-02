@@ -1,6 +1,3 @@
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { storage } from './client';
-
 export interface ProcessedImageAsset {
   fileName: string;
   mimeType: 'image/jpeg' | 'image/webp' | 'image/png';
@@ -132,27 +129,12 @@ export async function processAvatarImage(file: File): Promise<string> {
 }
 
 /**
- * Attempts Firebase Storage upload when bucket rules allow it;
- * gracefully falls back to the compressed base64 dataUrl stored inside
- * Firestore subcollection documents so uploads never break.
+ * Returns the compressed image data URL directly for server storage on cPanel.
  */
 export async function tryUploadToStorageOrFallback(
-  storagePath: string,
-  file: File,
+  _storagePath: string,
+  _file: File,
   fallbackDataUrl: string
 ): Promise<string> {
-  try {
-    const storageRef = ref(storage, storagePath);
-    const uploadPromise = uploadBytes(storageRef, file, { contentType: file.type || 'image/jpeg' }).then(
-      (snap) => getDownloadURL(snap.ref)
-    );
-    const timeoutPromise = new Promise<string>((_, reject) =>
-      setTimeout(() => reject(new Error('Storage timeout')), 3500)
-    );
-    const url = await Promise.race([uploadPromise, timeoutPromise]);
-    if (url && url.length <= 700000) return url;
-    return fallbackDataUrl;
-  } catch {
-    return fallbackDataUrl;
-  }
+  return fallbackDataUrl;
 }

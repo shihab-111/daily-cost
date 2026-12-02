@@ -1,4 +1,17 @@
-import { Timestamp } from 'firebase/firestore';
+export interface AppUser {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+}
+
+export interface AppTimestamp {
+  toDate: () => Date;
+  toMillis: () => number;
+}
+
+export type Timestamp = AppTimestamp;
 
 export type CurrencyCode = 'BDT' | 'USD';
 

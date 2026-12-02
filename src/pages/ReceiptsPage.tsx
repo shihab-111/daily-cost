@@ -30,8 +30,8 @@ import {
   useReceiptTemplate,
   useSettings,
 } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
-import { processImageAsset } from '../lib/firebase/storage';
+import { dbService } from '../lib/api/db';
+import { processImageAsset } from '../lib/api/storage';
 import { downloadReceiptAsPdf, downloadReceiptAsPng } from '../lib/receiptRenderer';
 import {
   BD_COURIERS,

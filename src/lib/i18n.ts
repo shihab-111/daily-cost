@@ -108,6 +108,16 @@ export interface TranslationStrings {
     sendingResetLink: string;
     resetEmailSentNotice: string;
     enterEmailForReset: string;
+    resetTitle: string;
+    resetSubtitle: string;
+    resetCodeLabel: string;
+    resetCodePlaceholder: string;
+    newPasswordLabel: string;
+    resetSubmit: string;
+    resettingPassword: string;
+    resetSuccessNotice: string;
+    backToSignIn: string;
+    resetAdminHint: string;
   };
   dashboard: {
     addProduct: string;
@@ -560,6 +570,7 @@ export interface TranslationStrings {
     providerNoPassword: string;
     manageProfileBtn: string;
     invalidImageFile: string;
+    forgotPasswordHint: string;
   };
   business: {
     yourBusinessName: string;
@@ -613,6 +624,13 @@ export interface TranslationStrings {
     accessDeniedDesc: string;
     backToDashboard: string;
     adminBadge: string;
+    resetCodeBtn: string;
+    generatingResetCode: string;
+    resetCodeColumn: string;
+    resetCodeBannerTitle: string;
+    resetCodeExpiresNote: string;
+    copyCode: string;
+    codeCopied: string;
   };
   authErrors: {
     initFailed: string;
@@ -740,8 +758,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       hidePassword: 'Hide password',
       forgotPassword: 'Forgot password?',
       sendingResetLink: 'Sending reset link...',
-      resetEmailSentNotice: 'Password reset link sent to your email. Check your Inbox or Spam folder to set a new password.',
-      enterEmailForReset: 'Enter your account email address above first, then click "Forgot password?".',
+      resetEmailSentNotice: 'Password reset completed.',
+      enterEmailForReset: 'Enter your account email address first.',
+      resetTitle: 'Reset Password',
+      resetSubtitle: 'Enter your email and the one-time reset code issued by your workspace admin.',
+      resetCodeLabel: 'Admin Reset Code *',
+      resetCodePlaceholder: 'e.g., A1B2C3D4',
+      newPasswordLabel: 'New Password *',
+      resetSubmit: 'Set New Password',
+      resettingPassword: 'Updating password...',
+      resetSuccessNotice: 'Password updated! Sign in now with your new password.',
+      backToSignIn: 'Back to Sign In',
+      resetAdminHint: 'Need a code? Ask your workspace administrator to generate a temporary reset code from the Admin Portal (/admin).',
     },
     dashboard: {
       addProduct: 'Add Product',
@@ -1211,6 +1239,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       providerNoPassword: 'Password change is unavailable for this sign-in provider.',
       manageProfileBtn: 'Manage Profile & Password',
       invalidImageFile: 'Please choose a valid JPEG, PNG, or WebP image file.',
+      forgotPasswordHint: 'Forgot current password? Ask your admin to issue a reset code on /admin.',
     },
     business: {
       yourBusinessName: 'Add your business name',
@@ -1265,11 +1294,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       accessDeniedDesc: 'This portal (/admin) is restricted to authorized administrators. Sign in with an admin account to view user counts and login timestamps.',
       backToDashboard: 'Back to Dashboard',
       adminBadge: 'ADMIN',
+      resetCodeBtn: 'Reset Code',
+      generatingResetCode: 'Creating...',
+      resetCodeColumn: 'Recovery',
+      resetCodeBannerTitle: 'One-Time Password Reset Code',
+      resetCodeExpiresNote: 'Expires in 15 minutes · Share securely with the user',
+      copyCode: 'Copy Code',
+      codeCopied: 'Copied',
     },
     authErrors: {
       initFailed: 'Unable to initialize your private workspace.',
-      permissionDenied: 'Permission denied by database rules. Please try signing out and signing in again.',
-      operationNotAllowed: 'Email/Password sign-in is not enabled in Firebase Authentication.',
+      permissionDenied: 'Permission denied by server security rules. Please try signing out and signing in again.',
+      operationNotAllowed: 'Email/Password sign-in is disabled on this server.',
       emailInUse: 'An account with this email already exists. Try signing in instead.',
       invalidEmail: 'Enter a valid email address.',
       weakPassword: 'Password must be at least 6 characters.',
@@ -1389,9 +1425,19 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       showPassword: 'পাসওয়ার্ড দেখুন',
       hidePassword: 'পাসওয়ার্ড লুকান',
       forgotPassword: 'পাসওয়ার্ড ভুলে গেছেন?',
-      sendingResetLink: 'রিসেট লিংক পাঠানো হচ্ছে...',
-      resetEmailSentNotice: 'আপনার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। নতুন পাসওয়ার্ড সেট করতে Inbox বা Spam ফোল্ডার চেক করুন।',
-      enterEmailForReset: 'প্রথমে উপরের ঘরে আপনার অ্যাকাউন্টের ইমেইল লিখুন, তারপর "পাসওয়ার্ড ভুলে গেছেন?" চাপুন।',
+      sendingResetLink: 'রিসেট হচ্ছে...',
+      resetEmailSentNotice: 'পাসওয়ার্ড সফলভাবে রিসেট হয়েছে।',
+      enterEmailForReset: 'প্রথমে উপরের ঘরে আপনার অ্যাকাউন্টের ইমেইল লিখুন।',
+      resetTitle: 'পাসওয়ার্ড রিসেট করুন',
+      resetSubtitle: 'আপনার ইমেইল এবং অ্যাডমিন থেকে প্রাপ্ত ওয়ান-টাইম রিসেট কোড দিয়ে নতুন পাসওয়ার্ড সেট করুন।',
+      resetCodeLabel: 'অ্যাডমিন রিসেট কোড *',
+      resetCodePlaceholder: 'যেমন: A1B2C3D4',
+      newPasswordLabel: 'নতুন পাসওয়ার্ড *',
+      resetSubmit: 'নতুন পাসওয়ার্ড সেট করুন',
+      resettingPassword: 'আপডেট হচ্ছে...',
+      resetSuccessNotice: 'পাসওয়ার্ড আপডেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।',
+      backToSignIn: 'সাইন ইনে ফিরে যান',
+      resetAdminHint: 'রিসেট কোড প্রয়োজন? অ্যাডমিনকে বলুন /admin পোর্টাল থেকে একটি অস্থায়ী রিসেট কোড তৈরি করে দিতে।',
     },
     dashboard: {
       addProduct: 'পণ্য যোগ করুন',
@@ -1860,6 +1906,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       providerNoPassword: 'এই সাইন-ইন মাধ্যমের জন্য পাসওয়ার্ড পরিবর্তন প্রযোজ্য নয়।',
       manageProfileBtn: 'প্রোফাইল ও পাসওয়ার্ড',
       invalidImageFile: 'অনুগ্রহ করে একটি সঠিক JPEG, PNG বা WebP ছবি নির্বাচন করুন।',
+      forgotPasswordHint: 'বর্তমান পাসওয়ার্ড ভুলে গেলে অ্যাডমিনের কাছ থেকে রিসেট কোড নিন।',
     },
     business: {
       yourBusinessName: 'আপনার ব্যবসার নাম যোগ করুন',
@@ -1914,11 +1961,18 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       accessDeniedDesc: 'এই পোর্টাল (/admin) শুধুমাত্র অনুমোদিত অ্যাডমিনদের জন্য সংরক্ষিত। ইউজার সংখ্যা ও লগইন সময় দেখতে অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন ইন করুন।',
       backToDashboard: 'ড্যাশবোর্ডে ফিরে যান',
       adminBadge: 'ADMIN',
+      resetCodeBtn: 'রিসেট কোড',
+      generatingResetCode: 'তৈরি হচ্ছে...',
+      resetCodeColumn: 'রিসেট কোড',
+      resetCodeBannerTitle: 'ওয়ান-টাইম পাসওয়ার্ড রিসেট কোড',
+      resetCodeExpiresNote: '১৫ মিনিট মেয়াদ · ব্যবহারকারীর সাথে নিরাপদে শেয়ার করুন',
+      copyCode: 'কোড কপি',
+      codeCopied: 'কপি হয়েছে',
     },
     authErrors: {
       initFailed: 'আপনার প্রাইভেট ওয়ার্কস্পেস চালু করা যায়নি।',
-      permissionDenied: 'ডেটাবেজ নিরাপত্তার কারণে অনুমতি পাওয়া যায়নি। অনুগ্রহ করে আবার সাইন ইন করুন।',
-      operationNotAllowed: 'Firebase Authentication-এ Email/Password সাইন-ইন চালু করা নেই।',
+      permissionDenied: 'সার্ভার নিরাপত্তার কারণে অনুমতি পাওয়া যায়নি। অনুগ্রহ করে আবার সাইন ইন করুন।',
+      operationNotAllowed: 'এই সার্ভারে ইমেইল/পাসওয়ার্ড সাইন-ইন বন্ধ রয়েছে।',
       emailInUse: 'এই ইমেইল দিয়ে ইতোমধ্যেই একটি অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে সাইন ইন করুন।',
       invalidEmail: 'সঠিক ইমেইল ঠিকানা লিখুন।',
       weakPassword: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
@@ -1943,6 +1997,7 @@ const VALIDATION_BN_MAP: Record<string, string> = {
   'New password must be different from your current password.':
     'নতুন পাসওয়ার্ড অবশ্যই বর্তমান পাসওয়ার্ড থেকে আলাদা হতে হবে।',
   'Name must be 120 characters or fewer.': 'নাম সর্বোচ্চ ১২০ অক্ষরের মধ্যে হতে হবে।',
+  'Enter the reset code provided by your admin.': 'অ্যাডমিনের দেওয়া রিসেট কোড লিখুন।',
 };
 
 export function translateValidationMessage(

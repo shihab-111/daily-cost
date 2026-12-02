@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Send, Truck } from 'lucide-react';
-import { Customer, PathaoDeliveryType, PathaoItemType, PathaoParcel } from '../../types';
+import { AppUser, Customer, PathaoDeliveryType, PathaoItemType, PathaoParcel } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
-import { dbService } from '../../lib/firebase/db';
-import { PathaoServerStatus, PathaoStoreOption } from '../../lib/services/pathaoService';
+import { dbService, PathaoServerStatus, PathaoStoreOption } from '../../lib/api/db';
 import { pathaoParcelSchema } from '../../lib/validators/schemas';
 import { BD_DISTRICTS, generateSafeId, toLocalBdPhone11 } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
 
 interface PathaoDispatchModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   customer?: Customer | null;
   editingParcel?: PathaoParcel | null;
   onClose: () => void;

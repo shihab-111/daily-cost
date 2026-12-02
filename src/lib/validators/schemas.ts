@@ -383,6 +383,22 @@ export const changePasswordSchema = z
     path: ['newPassword'],
   });
 
+export const resetPasswordWithCodeSchema = z
+  .object({
+    email: z.string().trim().email('Enter a valid email address.').max(254),
+    resetCode: z
+      .string()
+      .trim()
+      .min(4, 'Enter the reset code provided by your admin.')
+      .max(32),
+    newPassword: z.string().min(6, 'Password must be at least 6 characters.').max(128),
+    confirmPassword: z.string().min(1, 'Please confirm your new password.').max(128),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;
 export type ProductFormValues = z.infer<typeof productSchema>;
 export type CustomerFormValues = z.infer<typeof customerSchema>;

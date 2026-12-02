@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
 import { Truck } from 'lucide-react';
-import { Customer, CustomerNumberOption, CustomerOrderStatus } from '../../types';
+import { AppUser, Customer, CustomerNumberOption, CustomerOrderStatus } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { useProducts, useSettings } from '../../hooks/useBusinessData';
-import { dbService } from '../../lib/firebase/db';
+import { dbService } from '../../lib/api/db';
 import { customerSchema } from '../../lib/validators/schemas';
 import {
   BD_DISTRICTS,
@@ -20,7 +19,7 @@ import { Button, Input, Modal, Select } from '../ui';
 
 interface CustomerModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   editingCustomer: Customer | null;
   nextSerialNumber?: number;
   onClose: () => void;

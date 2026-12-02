@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { User } from 'firebase/auth';
 import { ArrowDownLeft, ArrowUpRight, Plus, Trash2 } from 'lucide-react';
-import { CurrencyCode, LoanDirection, PersonalLoan } from '../../types';
+import { AppUser, CurrencyCode, LoanDirection, PersonalLoan } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSettings } from '../../hooks/useBusinessData';
-import { dbService } from '../../lib/firebase/db';
+import { dbService } from '../../lib/api/db';
 import { PersonalLoanFormValues, personalLoanSchema } from '../../lib/validators/schemas';
 import { convertToBdt, formatMoney, getTodayDhakaDate } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
@@ -42,7 +41,7 @@ function createEmptyRow(
 
 interface PersonalLoanModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   editingLoan: PersonalLoan | null;
   defaultDirection?: LoanDirection;
   knownNames?: string[];

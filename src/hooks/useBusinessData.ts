@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import { EXPENSE_CATEGORY_LABELS } from '../lib/utils';
 import {
   ActivityLog,
   AppMode,
+  AppUser,
   BusinessPartner,
   Customer,
   CustomerReceipt,
@@ -17,7 +17,7 @@ import {
   UserSettings,
 } from '../types';
 
-export function useExpenses(user: User | null, enabled: boolean) {
+export function useExpenses(user: AppUser | null, enabled: boolean) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function useExpenses(user: User | null, enabled: boolean) {
 }
 
 export function useExpenseCategories(
-  user: User | null,
+  user: AppUser | null,
   enabled: boolean,
   mode?: AppMode
 ) {

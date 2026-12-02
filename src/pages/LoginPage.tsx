@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import {
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   LogIn,
   LogOut,
@@ -14,7 +15,11 @@ import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { translateValidationMessage } from '../lib/i18n';
 import { EKTALLY_LOGO_URL } from '../lib/utils';
-import { loginSchema, registerSchema } from '../lib/validators/schemas';
+import {
+  loginSchema,
+  registerSchema,
+  resetPasswordWithCodeSchema,
+} from '../lib/validators/schemas';
 import { Button } from '../components/ui';
 import { LanguageToggle } from '../components/ui/LanguageToggle';
 import { PWAInstallButton } from '../components/ui/PWAControls';
@@ -33,24 +38,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
     authError,
     loginWithEmail,
     registerWithEmail,
-    sendPasswordReset,
+    resetPasswordWithCode,
     logout,
     clearError,
   } = useAuth();
   const { language, t } = useLanguage();
 
-  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>(initialMode);
   const [displayName, setDisplayName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [resetCode, setResetCode] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
   const [formError, setFormError] = useState<string | null>(null);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
-  const [sendingReset, setSendingReset] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [mobileAuthOpen, setMobileAuthOpen] = useState(initialMode === 'register');
 
@@ -90,33 +95,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
     return <Navigate to="/" replace />;
   }
 
-  const switchAuthTab = (next: 'login' | 'register') => {
+  const switchAuthTab = (next: 'login' | 'register' | 'reset') => {
     setMode(next);
     setFormError(null);
     setResetNotice(null);
     clearError();
   };
 
-  const handleForgotPassword = async () => {
+  const handleOpenResetMode = () => {
     setFormError(null);
     setResetNotice(null);
     clearError();
-    if (!email.trim()) {
-      setFormError(t.login.enterEmailForReset);
-      document.getElementById('auth-email')?.focus();
-      return;
-    }
-    setSendingReset(true);
-    try {
-      await sendPasswordReset(email);
-      setResetNotice(t.login.resetEmailSentNotice);
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : t.authErrors.invalidEmail
-      );
-    } finally {
-      setSendingReset(false);
-    }
+    setPassword('');
+    setConfirmPassword('');
+    setResetCode('');
+    setMode('reset');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -144,7 +137,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
       } finally {
         setSubmitting(false);
       }
-    } else {
+    } else if (mode === 'register') {
       const parsed = registerSchema.safeParse({
         displayName,
         businessName,
@@ -172,6 +165,42 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
         );
       } catch {
         // authError handled by context
+      } finally {
+        setSubmitting(false);
+      }
+    } else {
+      const parsed = resetPasswordWithCodeSchema.safeParse({
+        email,
+        resetCode,
+        newPassword: password,
+        confirmPassword,
+      });
+      if (!parsed.success) {
+        setFormError(
+          translateValidationMessage(
+            parsed.error.issues[0]?.message,
+            language,
+            t.authErrors.invalidCredential
+          )
+        );
+        return;
+      }
+      setSubmitting(true);
+      try {
+        await resetPasswordWithCode(
+          parsed.data.email,
+          parsed.data.resetCode,
+          parsed.data.newPassword
+        );
+        setPassword('');
+        setConfirmPassword('');
+        setResetCode('');
+        setMode('login');
+        setResetNotice(t.login.resetSuccessNotice);
+      } catch (err) {
+        setFormError(
+          err instanceof Error && err.message ? err.message : t.authErrors.invalidCredential
+        );
       } finally {
         setSubmitting(false);
       }
@@ -275,14 +304,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
           )}
           <div className="mb-3 sm:mb-5 pr-9 lg:pr-0">
             <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-[#4ade80] mb-1 sm:mb-2">
-              {mode === 'login' ? <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <UserPlus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
+              {mode === 'login' ? (
+                <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              ) : mode === 'register' ? (
+                <UserPlus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              ) : (
+                <KeyRound className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              )}
               <span>{t.login.workspaceTag}</span>
             </div>
             <h2 className="text-lg sm:text-xl font-semibold text-zinc-100 tracking-tight">
-              {mode === 'login' ? t.login.signInTitle : t.login.registerTitle}
+              {mode === 'login'
+                ? t.login.signInTitle
+                : mode === 'register'
+                ? t.login.registerTitle
+                : t.login.resetTitle}
             </h2>
             <p className="hidden sm:block text-xs text-zinc-400 mt-1 leading-relaxed">
-              {t.login.authSubtitle}
+              {mode === 'reset' ? t.login.resetSubtitle : t.login.authSubtitle}
             </p>
           </div>
 
@@ -406,16 +445,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1 sm:mb-1.5">
                     <label htmlFor="auth-password" className="block text-xs font-medium text-zinc-300">
-                      {t.login.password}
+                      {mode === 'reset' ? t.login.newPasswordLabel : t.login.password}
                     </label>
                     {mode === 'login' && (
                       <button
                         type="button"
-                        onClick={handleForgotPassword}
-                        disabled={sendingReset || submitting}
+                        onClick={handleOpenResetMode}
+                        disabled={submitting}
                         className="text-[11px] font-medium text-[#4ade80] hover:text-[#86efac] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                       >
-                        {sendingReset ? t.login.sendingResetLink : t.login.forgotPassword}
+                        {t.login.forgotPassword}
                       </button>
                     )}
                   </div>
@@ -445,7 +484,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
                   </div>
                 </div>
 
-                {mode === 'register' && (
+                {mode === 'reset' && (
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div>
+                      <label htmlFor="reset-code" className="block text-xs font-medium text-zinc-300 mb-1 sm:mb-1.5">
+                        {t.login.resetCodeLabel}
+                      </label>
+                      <input
+                        id="reset-code"
+                        type="text"
+                        required
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value.toUpperCase())}
+                        placeholder={t.login.resetCodePlaceholder}
+                        className="w-full px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-0 text-base sm:text-sm font-mono tracking-wider bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-600 focus:outline-none focus:border-[#22c55e]"
+                      />
+                    </div>
+                    <p className="text-[11px] text-zinc-400 leading-relaxed">
+                      {t.login.resetAdminHint}
+                    </p>
+                  </div>
+                )}
+
+                {(mode === 'register' || mode === 'reset') && (
                   <div>
                     <label htmlFor="reg-confirm" className="block text-xs font-medium text-zinc-300 mb-1 sm:mb-1.5">
                       {t.login.confirmPassword}
@@ -479,11 +543,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
                   {submitting
                     ? mode === 'login'
                       ? t.login.signingIn
-                      : t.login.creatingWorkspace
+                      : mode === 'register'
+                      ? t.login.creatingWorkspace
+                      : t.login.resettingPassword
                     : mode === 'login'
                     ? t.login.signInWithEmail
-                    : t.login.createPrivateAccount}
+                    : mode === 'register'
+                    ? t.login.createPrivateAccount
+                    : t.login.resetSubmit}
                 </Button>
+
+                {mode === 'reset' && (
+                  <button
+                    type="button"
+                    onClick={() => switchAuthTab('login')}
+                    className="w-full text-center text-xs font-medium text-zinc-400 hover:text-zinc-100 py-1 cursor-pointer"
+                  >
+                    {t.login.backToSignIn}
+                  </button>
+                )}
               </form>
             </div>
           )}

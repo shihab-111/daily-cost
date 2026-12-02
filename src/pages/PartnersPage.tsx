@@ -12,7 +12,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useBusinessPartners, useSettings } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import {
   convertToBdt,
   exportBusinessPartnersCsv,

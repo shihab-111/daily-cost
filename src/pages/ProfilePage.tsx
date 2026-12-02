@@ -12,7 +12,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../context/LanguageContext';
 import { useMode } from '../context/ModeContext';
 import { useSettings } from '../hooks/useBusinessData';
-import { processAvatarImage } from '../lib/firebase/storage';
+import { processAvatarImage } from '../lib/api/storage';
 import { translateValidationMessage } from '../lib/i18n';
 import { changePasswordSchema, userProfileSchema } from '../lib/validators/schemas';
 import { DashboardShell } from '../components/layout/DashboardShell';
@@ -27,7 +27,6 @@ export const ProfilePage: React.FC = () => {
     canChangePassword,
     updateMyProfile,
     changeMyPassword,
-    sendPasswordReset,
   } = useAuth();
   const { language, t } = useLanguage();
   const { activeBusiness } = useMode();
@@ -49,7 +48,6 @@ export const ProfilePage: React.FC = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
-  const [sendingResetLink, setSendingResetLink] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -174,23 +172,6 @@ export const ProfilePage: React.FC = () => {
       });
     } finally {
       setSavingPassword(false);
-    }
-  };
-
-  const handleSendPasswordReset = async () => {
-    if (!user?.email) return;
-    setPasswordMsg(null);
-    setSendingResetLink(true);
-    try {
-      await sendPasswordReset(user.email);
-      setPasswordMsg({ type: 'ok', text: t.login.resetEmailSentNotice });
-    } catch (err) {
-      setPasswordMsg({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to send password reset email.',
-      });
-    } finally {
-      setSendingResetLink(false);
     }
   };
 
@@ -374,24 +355,12 @@ export const ProfilePage: React.FC = () => {
               <>
                 <div className="space-y-4">
                   <div className="space-y-1.5 max-w-md">
-                    <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="profile-current-password"
-                        className="block text-xs font-medium text-zinc-300"
-                      >
-                        {t.profile.currentPasswordLabel}
-                      </label>
-                      {user?.email && (
-                        <button
-                          type="button"
-                          onClick={handleSendPasswordReset}
-                          disabled={sendingResetLink || savingPassword}
-                          className="text-[11px] font-medium text-[#4ade80] hover:text-[#86efac] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                        >
-                          {sendingResetLink ? t.login.sendingResetLink : t.login.forgotPassword}
-                        </button>
-                      )}
-                    </div>
+                    <label
+                      htmlFor="profile-current-password"
+                      className="block text-xs font-medium text-zinc-300"
+                    >
+                      {t.profile.currentPasswordLabel}
+                    </label>
                     <div className="relative">
                       <input
                         id="profile-current-password"
@@ -498,7 +467,10 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-xs text-zinc-500">{t.profile.passwordHint}</p>
+                  <div className="space-y-0.5">
+                    <p className="text-xs text-zinc-500">{t.profile.passwordHint}</p>
+                    <p className="text-[11px] text-zinc-500">{t.profile.forgotPasswordHint}</p>
+                  </div>
                   <Button
                     type="submit"
                     className="w-full sm:w-auto min-h-[44px] sm:min-h-0"

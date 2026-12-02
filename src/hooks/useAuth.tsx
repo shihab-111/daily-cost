@@ -1,89 +1,23 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { UserProfileData } from '../types';
-import { auth } from '../lib/firebase/client';
+import { AppUser, UserProfileData } from '../types';
 import {
   changeUserPassword,
-  hasPasswordProvider,
+  emitAuthSession,
+  getCurrentAuthUser,
   registerWithUserEmail,
-  sendUserPasswordResetEmail,
+  resetUserPasswordWithCode,
+  restoreAuthSession,
   signInWithUserEmail,
   signOutUser,
-  updateUserAuthProfile,
-} from '../lib/firebase/auth';
-import { dbService } from '../lib/firebase/db';
-import { processAvatarImage } from '../lib/firebase/storage';
-
-const PENDING_PROFILE_PREFIX = 'ektally_pending_profile_';
-
-interface PendingProfileDefaults {
-  businessName?: string;
-  ownerName?: string;
-}
-
-function savePendingProfile(uid: string, defaults: PendingProfileDefaults) {
-  try {
-    window.localStorage.setItem(`${PENDING_PROFILE_PREFIX}${uid}`, JSON.stringify(defaults));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function peekPendingProfile(uid: string): PendingProfileDefaults | undefined {
-  try {
-    const raw = window.localStorage.getItem(`${PENDING_PROFILE_PREFIX}${uid}`);
-    if (!raw) return undefined;
-    return JSON.parse(raw) as PendingProfileDefaults;
-  } catch {
-    return undefined;
-  }
-}
-
-function clearPendingProfile(uid: string) {
-  try {
-    window.localStorage.removeItem(`${PENDING_PROFILE_PREFIX}${uid}`);
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function formatReadableError(err: unknown, fallback: string, permissionMsg: string): string {
-  const msg = err instanceof Error ? err.message : String(err || '');
-  if (msg.startsWith('{')) {
-    try {
-      const parsed = JSON.parse(msg) as { error?: string };
-      if (parsed?.error) {
-        if (parsed.error.toLowerCase().includes('permission')) {
-          return permissionMsg;
-        }
-        return parsed.error;
-      }
-    } catch {
-      // fall through
-    }
-  }
-  return msg || fallback;
-}
-
-function isNetworkOrOfflineError(err: unknown): boolean {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return true;
-  }
-  const code = ((err as { code?: string })?.code || '').toLowerCase();
-  const msg = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
-  return (
-    code.includes('unavailable') ||
-    code.includes('network') ||
-    msg.includes('offline') ||
-    msg.includes('unavailable') ||
-    msg.includes('network') ||
-    msg.includes('failed to get document')
-  );
-}
+  subscribeAuthSession,
+} from '../lib/api/auth';
+import { ApiError } from '../lib/api/client';
+import { dbService } from '../lib/api/db';
+import { processAvatarImage } from '../lib/api/storage';
 
 interface AuthContextValue {
-  user: User | null;
+  user: AppUser | null;
   userProfile: UserProfileData | null;
   profileDisplayName: string;
   profilePhotoUrl: string;
@@ -106,7 +40,7 @@ interface AuthContextValue {
     photoUrl?: string;
   }) => Promise<void>;
   changeMyPassword: (currentPassword: string, newPassword: string) => Promise<void>;
-  sendPasswordReset: (email: string) => Promise<void>;
+  resetPasswordWithCode: (email: string, resetCode: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
   clearError: () => void;
 }
@@ -115,123 +49,84 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { language, t } = useLanguage();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
-  const [, setProfileRevision] = useState(0);
   const [authLoading, setAuthLoading] = useState(true);
   const [verifyingTenant, setVerifyingTenant] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const pendingOnlineSyncRef = useRef<{
-    user: User;
-    defaults?: PendingProfileDefaults;
-  } | null>(null);
 
-  const hydrateTenant = useCallback(
-    async (nextUser: User, defaults?: PendingProfileDefaults) => {
+  const hydrateWorkspace = useCallback(
+    async (
+      nextUser: AppUser,
+      adminStatus: boolean,
+      defaults?: { businessName?: string; ownerName?: string }
+    ) => {
       setVerifyingTenant(true);
       try {
-        const isOnline = typeof navigator === 'undefined' || navigator.onLine;
+        await dbService.bootstrapWorkspace(nextUser, defaults);
+        setUser(nextUser);
         setIsAuthorized(true);
-        const resolvedDefaults = defaults || peekPendingProfile(nextUser.uid);
-
-        if (!isOnline) {
-          pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
-          const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
-          setIsAdmin(adminStatus);
-          setAuthError(null);
-          return;
-        }
-
-        try {
-          await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
-          clearPendingProfile(nextUser.uid);
-          pendingOnlineSyncRef.current = null;
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : '';
-          if (msg.toLowerCase().includes('permission')) {
-            await nextUser.getIdToken(true);
-            await dbService.bootstrapWorkspace(nextUser, resolvedDefaults);
-            clearPendingProfile(nextUser.uid);
-            pendingOnlineSyncRef.current = null;
-          } else if (isNetworkOrOfflineError(err)) {
-            pendingOnlineSyncRef.current = { user: nextUser, defaults: resolvedDefaults };
-          } else {
-            throw err;
-          }
-        }
-
-        const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
-        if (!pendingOnlineSyncRef.current) {
-          void dbService.recordUserLogin(nextUser, resolvedDefaults).catch(() => undefined);
-        }
         setIsAdmin(adminStatus);
         setAuthError(null);
       } catch (err) {
-        if (isNetworkOrOfflineError(err)) {
-          pendingOnlineSyncRef.current = { user: nextUser, defaults };
-          const adminStatus = await dbService.checkIsAdmin(nextUser).catch(() => false);
-          setIsAuthorized(true);
-          setIsAdmin(adminStatus);
-          setAuthError(null);
-        } else {
-          setIsAuthorized(false);
-          setIsAdmin(false);
-          setAuthError(
-            formatReadableError(err, t.authErrors.initFailed, t.authErrors.permissionDenied)
-          );
-        }
+        setIsAuthorized(false);
+        setIsAdmin(false);
+        setAuthError(
+          err instanceof Error && err.message ? err.message : t.authErrors.initFailed
+        );
       } finally {
         setVerifyingTenant(false);
         setAuthLoading(false);
       }
     },
-    [t.authErrors.initFailed, t.authErrors.permissionDenied]
+    [t.authErrors.initFailed]
   );
 
   useEffect(() => {
-    const handleOnline = () => {
-      const pending = pendingOnlineSyncRef.current;
-      if (!pending || auth.currentUser?.uid !== pending.user.uid) return;
+    let active = true;
 
-      void (async () => {
-        try {
-          await dbService.bootstrapWorkspace(pending.user, pending.defaults);
-          clearPendingProfile(pending.user.uid);
-          pendingOnlineSyncRef.current = null;
-          const adminStatus = await dbService.checkIsAdmin(pending.user).catch(() => false);
-          setIsAdmin(adminStatus);
-          void dbService.recordUserLogin(pending.user, pending.defaults).catch(() => undefined);
-        } catch {
-          // Keep pending for next online retry
-        }
-      })();
-    };
-
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
-  }, []);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-
-      if (!nextUser) {
-        pendingOnlineSyncRef.current = null;
+    const unsub = subscribeAuthSession((session) => {
+      if (!active) return;
+      if (!session.user) {
+        setUser(null);
         setUserProfile(null);
         setIsAuthorized(false);
         setIsAdmin(false);
-        setAuthLoading(false);
         setVerifyingTenant(false);
-        return;
+        setAuthLoading(false);
+      } else {
+        setUser(session.user);
+        setIsAdmin(session.isAdmin);
       }
-
-      await hydrateTenant(nextUser);
     });
 
-    return () => unsub();
-  }, [hydrateTenant]);
+    restoreAuthSession()
+      .then(async (session) => {
+        if (!active) return;
+        if (!session.user) {
+          setUser(null);
+          setIsAuthorized(false);
+          setIsAdmin(false);
+          setAuthLoading(false);
+          return;
+        }
+        await hydrateWorkspace(session.user, session.isAdmin);
+      })
+      .catch(() => {
+        if (!active) return;
+        setUser(null);
+        setIsAuthorized(false);
+        setIsAdmin(false);
+        setAuthLoading(false);
+      });
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [hydrateWorkspace]);
 
   useEffect(() => {
     if (!user || !isAuthorized) {
@@ -241,9 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsub = dbService.subscribeUserProfile(
       user,
       (profile) => setUserProfile(profile),
-      () => {
-        // Non-fatal fallback to Firebase Auth fields
-      }
+      () => undefined
     );
     return () => unsub();
   }, [user, isAuthorized]);
@@ -251,9 +144,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const mapAuthError = useCallback(
     (err: unknown, fallback: string): string => {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/operation-not-allowed') {
-        return t.authErrors.operationNotAllowed;
-      }
       if (code === 'auth/email-already-in-use') {
         return t.authErrors.emailInUse;
       }
@@ -263,9 +153,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (code === 'auth/weak-password') {
         return t.authErrors.weakPassword;
       }
-      if (code === 'auth/too-many-requests') {
-        return t.authErrors.tooManyRequests;
-      }
       if (
         code === 'auth/invalid-credential' ||
         code === 'auth/wrong-password' ||
@@ -273,15 +160,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ) {
         return t.authErrors.invalidCredential;
       }
-      if (
-        code === 'auth/network-request-failed' ||
-        (typeof navigator !== 'undefined' && !navigator.onLine)
-      ) {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
         return language === 'bn'
-          ? 'প্রথমবার লগইন বা অ্যাকাউন্ট তৈরি করতে ইন্টারনেট সংযোগ প্রয়োজন। একবার লগইন করার পর অফলাইনেও অ্যাপ ব্যবহার করা যাবে।'
-          : 'An internet connection is required for initial sign-in or registration. Once signed in, EkTally works offline.';
+          ? 'সার্ভারের সাথে সংযোগ করতে ইন্টারনেট সংযোগ প্রয়োজন।'
+          : 'An internet connection is required to connect to your server.';
       }
-      return formatReadableError(err, fallback, t.authErrors.permissionDenied);
+      if (err instanceof ApiError && err.message) {
+        return err.message;
+      }
+      return err instanceof Error && err.message ? err.message : fallback;
     },
     [language, t.authErrors]
   );
@@ -289,35 +176,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWithEmail = useCallback(
     async (email: string, password: string, rememberMe: boolean) => {
       setAuthError(null);
-      dbService.markFreshLoginAttempt();
       try {
-        await signInWithUserEmail(email, password, rememberMe);
+        const session = await signInWithUserEmail(email, password, rememberMe);
+        await hydrateWorkspace(session.user, session.isAdmin);
       } catch (err) {
         dbService.clearSessionLoginMarker();
         setAuthError(mapAuthError(err, t.authErrors.signInFailed));
         throw err;
       }
     },
-    [mapAuthError, t.authErrors.signInFailed]
+    [hydrateWorkspace, mapAuthError, t.authErrors.signInFailed]
   );
 
   const registerWithEmail = useCallback(
     async (email: string, password: string, displayName: string, businessName: string) => {
       setAuthError(null);
-      dbService.markFreshLoginAttempt();
       try {
-        const cred = await registerWithUserEmail(
-          email,
-          password,
-          displayName,
-          (uid) => {
-            savePendingProfile(uid, {
-              businessName,
-              ownerName: displayName,
-            });
-          }
-        );
-        await hydrateTenant(cred.user, {
+        const session = await registerWithUserEmail(email, password, displayName, businessName);
+        await hydrateWorkspace(session.user, session.isAdmin, {
           businessName,
           ownerName: displayName,
         });
@@ -327,12 +203,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw err;
       }
     },
-    [hydrateTenant, mapAuthError, t.authErrors.registerFailed]
+    [hydrateWorkspace, mapAuthError, t.authErrors.registerFailed]
   );
 
   const updateMyProfile = useCallback(
     async (input: { displayName: string; photoFile?: File | null; photoUrl?: string }) => {
-      const currentUser = auth.currentUser;
+      const currentUser = getCurrentAuthUser() || user;
       if (!currentUser) {
         throw new Error('You must be signed in to update your profile.');
       }
@@ -342,7 +218,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       let resolvedPhotoUrl =
-        input.photoUrl !== undefined ? input.photoUrl : userProfile?.photoUrl ?? currentUser.photoURL ?? '';
+        input.photoUrl !== undefined
+          ? input.photoUrl
+          : userProfile?.photoUrl ?? currentUser.photoURL ?? '';
 
       if (input.photoFile) {
         resolvedPhotoUrl = await processAvatarImage(input.photoFile);
@@ -356,6 +234,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         Boolean(userProfile)
       );
 
+      const updatedUser: AppUser = {
+        ...currentUser,
+        displayName: cleanName,
+        photoURL: resolvedPhotoUrl,
+      };
+      setUser(updatedUser);
+      emitAuthSession({ user: updatedUser, isAdmin });
       setUserProfile((prev) => ({
         id: currentUser.uid,
         userId: currentUser.uid,
@@ -364,36 +249,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAt: prev?.createdAt,
         updatedAt: prev?.updatedAt,
       }));
-
-      try {
-        await updateUserAuthProfile(currentUser, {
-          displayName: cleanName,
-          photoURL: resolvedPhotoUrl,
-        });
-      } catch {
-        // Non-fatal offline or URL length fallback; Firestore profile remains authoritative
-      }
-
-      setProfileRevision((prev) => prev + 1);
     },
-    [userProfile]
+    [isAdmin, user, userProfile]
   );
 
   const changeMyPassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
-      const currentUser = auth.currentUser;
-      if (!currentUser) {
+      if (!user) {
         throw new Error('You must be signed in to change your password.');
       }
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        throw new Error(
-          language === 'bn'
-            ? 'পাসওয়ার্ড পরিবর্তন করতে ইন্টারনেট সংযোগ প্রয়োজন।'
-            : 'An internet connection is required to change your password.'
-        );
-      }
       try {
-        await changeUserPassword(currentUser, currentPassword, newPassword);
+        await changeUserPassword(currentPassword, newPassword);
       } catch (err) {
         const code = (err as { code?: string })?.code || '';
         if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
@@ -401,80 +267,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             language === 'bn' ? 'বর্তমান পাসওয়ার্ড সঠিক নয়।' : 'Current password is incorrect.'
           );
         }
-        if (code === 'auth/requires-recent-login') {
-          throw new Error(
-            language === 'bn'
-              ? 'নিরাপত্তার জন্য আবার সাইন ইন করে পাসওয়ার্ড পরিবর্তন করুন।'
-              : 'For security, please sign out and sign in again before changing your password.'
-          );
-        }
         if (code === 'auth/weak-password') {
           throw new Error(t.authErrors.weakPassword);
-        }
-        if (code === 'auth/too-many-requests') {
-          throw new Error(t.authErrors.tooManyRequests);
         }
         throw new Error(mapAuthError(err, 'Unable to update password.'));
       }
     },
-    [language, mapAuthError, t.authErrors.tooManyRequests, t.authErrors.weakPassword]
+    [language, mapAuthError, t.authErrors.weakPassword, user]
   );
 
-  const sendPasswordReset = useCallback(
-    async (email: string) => {
-      const cleanEmail = email.trim();
-      if (!cleanEmail) {
-        throw new Error(
-          language === 'bn'
-            ? 'পাসওয়ার্ড রিসেট লিংক পেতে আগে আপনার ইমেইল লিখুন।'
-            : 'Please enter your email address first.'
-        );
-      }
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        throw new Error(
-          language === 'bn'
-            ? 'পাসওয়ার্ড রিসেট ইমেইল পাঠাতে ইন্টারনেট সংযোগ প্রয়োজন।'
-            : 'An internet connection is required to send a password reset email.'
-        );
-      }
-      try {
-        await sendUserPasswordResetEmail(cleanEmail);
-      } catch (err) {
-        const code = (err as { code?: string })?.code || '';
-        if (code === 'auth/invalid-email') {
-          throw new Error(t.authErrors.invalidEmail);
-        }
-        if (code === 'auth/user-not-found') {
-          throw new Error(
-            language === 'bn'
-              ? 'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।'
-              : 'No account found with this email address.'
-          );
-        }
-        if (code === 'auth/too-many-requests') {
-          throw new Error(t.authErrors.tooManyRequests);
-        }
-        throw new Error(
-          mapAuthError(
-            err,
-            language === 'bn'
-              ? 'পাসওয়ার্ড রিসেট ইমেইল পাঠানো যায়নি।'
-              : 'Unable to send password reset email.'
-          )
-        );
-      }
+  const resetPasswordWithCode = useCallback(
+    async (email: string, resetCode: string, newPassword: string) => {
+      await resetUserPasswordWithCode(email, resetCode, newPassword);
     },
-    [language, mapAuthError, t.authErrors.invalidEmail, t.authErrors.tooManyRequests]
+    []
   );
 
   const logout = useCallback(async () => {
-    const currentUid = auth.currentUser?.uid;
+    const currentUid = user?.uid;
     setAuthError(null);
     setIsAdmin(false);
+    setIsAuthorized(false);
     setUserProfile(null);
     dbService.clearSessionLoginMarker(currentUid);
     await signOutUser();
-  }, []);
+    setUser(null);
+  }, [user?.uid]);
 
   const clearError = useCallback(() => setAuthError(null), []);
 
@@ -485,7 +303,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     t.nav.workspaceOwner;
 
   const profilePhotoUrl = userProfile?.photoUrl ?? user?.photoURL ?? '';
-  const canChangePassword = hasPasswordProvider(user);
 
   return (
     <AuthContext.Provider
@@ -494,7 +311,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         userProfile,
         profileDisplayName,
         profilePhotoUrl,
-        canChangePassword,
+        canChangePassword: Boolean(user),
         authLoading,
         verifyingTenant,
         isAuthorized,
@@ -504,7 +321,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         registerWithEmail,
         updateMyProfile,
         changeMyPassword,
-        sendPasswordReset,
+        resetPasswordWithCode,
         logout,
         clearError,
       }}

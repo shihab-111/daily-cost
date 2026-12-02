@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { User } from 'firebase/auth';
 import { ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import {
   AppMode,
+  AppUser,
   CurrencyCode,
   Expense,
   ExpenseCategory,
@@ -12,8 +12,8 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { useMode } from '../../context/ModeContext';
 import { useExpenseCategories } from '../../hooks/useBusinessData';
-import { dbService, StagedAssetInput } from '../../lib/firebase/db';
-import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/firebase/storage';
+import { dbService, StagedAssetInput } from '../../lib/api/db';
+import { processImageAsset, tryUploadToStorageOrFallback } from '../../lib/api/storage';
 import { expenseCategorySchema, expenseSchema } from '../../lib/validators/schemas';
 import {
   BUSINESS_EXPENSE_CATEGORIES,
@@ -30,7 +30,7 @@ import { Button, Input, Modal, Select } from '../ui';
 
 interface ExpenseModalProps {
   open: boolean;
-  user: User;
+  user: AppUser;
   defaultCurrency: CurrencyCode;
   editingExpense: Expense | null;
   onClose: () => void;

@@ -1,8 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AppMode, BusinessProfile } from '../types';
 import { useAuth } from '../hooks/useAuth';
-import { dbService } from '../lib/firebase/db';
-import { getDefaultBusinessId } from '../lib/services/businessService';
+import { dbService, getDefaultBusinessId } from '../lib/api/db';
 import { businessProfileSchema } from '../lib/validators/schemas';
 
 const MODE_STORAGE_KEY = 'bd_ledger_active_mode';

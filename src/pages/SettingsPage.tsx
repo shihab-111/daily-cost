@@ -22,7 +22,7 @@ import {
   useProducts,
   useSettings,
 } from '../hooks/useBusinessData';
-import { dbService } from '../lib/firebase/db';
+import { dbService } from '../lib/api/db';
 import {
   exportExpensesCsv,
   exportPersonalLoansCsv,
