@@ -612,7 +612,7 @@ class ApiBusinessAdapter implements BusinessDataAdapter {
     onError: (err: Error) => void
   ): () => void {
     const sub: Subscriber<K> = { uid: user.uid, key, onData, onError };
-    this.subscribers.add(sub as Subscriber<keyof WorkspaceSnapshot>);
+    this.subscribers.add(sub as unknown as Subscriber<keyof WorkspaceSnapshot>);
     this.ensurePollingStarted();
 
     const cached = this.cacheByUid.get(user.uid);
@@ -625,7 +625,7 @@ class ApiBusinessAdapter implements BusinessDataAdapter {
     }
 
     return () => {
-      this.subscribers.delete(sub as Subscriber<keyof WorkspaceSnapshot>);
+      this.subscribers.delete(sub as unknown as Subscriber<keyof WorkspaceSnapshot>);
       this.maybeStopPolling();
     };
   }
@@ -1526,14 +1526,14 @@ class ApiBusinessAdapter implements BusinessDataAdapter {
     onError: (err: Error) => void
   ): () => void {
     const sub: AdminSubscriber<K> = { key, onData, onError };
-    this.adminSubscribers.add(sub as AdminSubscriber<keyof AdminSnapshot>);
+    this.adminSubscribers.add(sub as unknown as AdminSubscriber<keyof AdminSnapshot>);
 
     this.loadAdminOverview(true)
       .then((snap) => onData(snap[key]))
       .catch((err) => onError(err instanceof Error ? err : new Error(String(err))));
 
     return () => {
-      this.adminSubscribers.delete(sub as AdminSubscriber<keyof AdminSnapshot>);
+      this.adminSubscribers.delete(sub as unknown as AdminSubscriber<keyof AdminSnapshot>);
     };
   }
 

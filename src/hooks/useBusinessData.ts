@@ -109,7 +109,7 @@ export function useExpenseCategories(
   };
 }
 
-export function useProducts(user: User | null, enabled: boolean) {
+export function useProducts(user: AppUser | null, enabled: boolean) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -139,7 +139,7 @@ export function useProducts(user: User | null, enabled: boolean) {
   return { products, loading, error };
 }
 
-export function useCustomers(user: User | null, enabled: boolean) {
+export function useCustomers(user: AppUser | null, enabled: boolean) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -169,7 +169,7 @@ export function useCustomers(user: User | null, enabled: boolean) {
   return { customers, loading, error };
 }
 
-export function useBusinessPartners(user: User | null, enabled: boolean) {
+export function useBusinessPartners(user: AppUser | null, enabled: boolean) {
   const [partners, setPartners] = useState<BusinessPartner[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -199,7 +199,7 @@ export function useBusinessPartners(user: User | null, enabled: boolean) {
   return { partners, loading, error };
 }
 
-export function usePersonalLoans(user: User | null, enabled: boolean) {
+export function usePersonalLoans(user: AppUser | null, enabled: boolean) {
   const [loans, setLoans] = useState<PersonalLoan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -229,7 +229,7 @@ export function usePersonalLoans(user: User | null, enabled: boolean) {
   return { loans, loading, error };
 }
 
-export function usePathaoParcels(user: User | null, enabled: boolean) {
+export function usePathaoParcels(user: AppUser | null, enabled: boolean) {
   const [parcels, setParcels] = useState<PathaoParcel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -259,7 +259,7 @@ export function usePathaoParcels(user: User | null, enabled: boolean) {
   return { parcels, loading, error };
 }
 
-export function useSettings(user: User | null, enabled: boolean) {
+export function useSettings(user: AppUser | null, enabled: boolean) {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -279,7 +279,7 @@ export function useSettings(user: User | null, enabled: boolean) {
   return { settings, error };
 }
 
-export function useActivityLogs(user: User | null, enabled: boolean) {
+export function useActivityLogs(user: AppUser | null, enabled: boolean) {
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -304,7 +304,7 @@ export function useActivityLogs(user: User | null, enabled: boolean) {
   return { logs, loading };
 }
 
-export function useReceiptTemplate(user: User | null, enabled: boolean) {
+export function useReceiptTemplate(user: AppUser | null, enabled: boolean) {
   const [template, setTemplate] = useState<ReceiptTemplate | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -324,7 +324,7 @@ export function useReceiptTemplate(user: User | null, enabled: boolean) {
   return { template, error };
 }
 
-export function useCustomerReceipts(user: User | null, enabled: boolean) {
+export function useCustomerReceipts(user: AppUser | null, enabled: boolean) {
   const [receipts, setReceipts] = useState<CustomerReceipt[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
