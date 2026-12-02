@@ -232,7 +232,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full w-[260px] bg-[#121214] border-r border-[#27272a] shrink-0">
+    <div className="flex flex-col h-full w-[260px] bg-[#121214] border-r border-[#27272a] shrink-0 overflow-hidden">
       <div className="h-14 px-4 flex items-center justify-between border-b border-[#27272a] shrink-0">
         <NavLink
           to="/"
@@ -381,7 +381,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         )}
       </div>
 
-      <nav className="flex-1 px-3 py-3 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
+      <nav className="flex-1 min-h-0 px-3 py-3 space-y-1 overflow-y-auto" aria-label="Primary Navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -484,9 +484,9 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex overflow-x-clip">
       {!fullScreenDesktop && (
-        <aside className="hidden lg:block h-screen sticky top-0 shrink-0 no-print">
+        <aside className="hidden lg:block h-[100dvh] sticky top-0 self-start shrink-0 no-print">
           {sidebarContent}
         </aside>
       )}
@@ -507,7 +507,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
         <header className="h-14 bg-[#121214] border-b border-[#27272a] px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3 sticky top-0 z-30 no-print">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
             <button

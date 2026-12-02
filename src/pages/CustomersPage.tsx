@@ -438,7 +438,7 @@ export const CustomersPage: React.FC = () => {
         </div>
       }
     >
-      <div className="w-full max-w-none p-3 sm:p-5 lg:px-6 lg:py-6 space-y-4 sm:space-y-5 overflow-x-hidden">
+      <div className="w-full max-w-none p-3 sm:p-5 lg:px-6 lg:py-6 space-y-4 sm:space-y-5 overflow-x-clip">
         {actionError && (
           <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
             <span>{actionError}</span>
