@@ -6,7 +6,6 @@ import { dbService, StagedAssetInput } from '../../lib/api/db';
 import {
   createThumbFromDataUrl,
   processImageAsset,
-  tryUploadToStorageOrFallback,
 } from '../../lib/api/storage';
 import { productSchema } from '../../lib/validators/schemas';
 import { generateSku, PRODUCT_CATEGORIES } from '../../lib/utils';
@@ -105,19 +104,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
       const next: StagedAssetInput[] = [];
       for (const file of Array.from(files).slice(0, remaining)) {
         const processed = await processImageAsset(file);
-        const resolvedUrl = await tryUploadToStorageOrFallback(
-          `users/${user.uid}/products/${Date.now()}_${processed.fileName}`,
-          file,
-          processed.dataUrl
-        );
         next.push({
           fileName: processed.fileName,
           mimeType: processed.mimeType,
           caption: '',
           width: processed.width,
           height: processed.height,
-          sizeBytes: resolvedUrl.length,
-          dataUrl: resolvedUrl,
+          sizeBytes: processed.sizeBytes,
+          dataUrl: processed.dataUrl,
           thumbDataUrl: processed.thumbDataUrl,
           isExisting: false,
         });

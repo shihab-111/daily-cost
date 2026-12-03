@@ -6,10 +6,6 @@ export function setInMemorySessionToken(token: string | null): void {
   inMemoryBearerToken = token || null;
 }
 
-export function getInMemorySessionToken(): string | null {
-  return inMemoryBearerToken;
-}
-
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -56,7 +52,7 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
   return payload as T;
 }
 
-export function toAppTimestamp(value: unknown): AppTimestamp | undefined {
+function toAppTimestamp(value: unknown): AppTimestamp | undefined {
   if (!value) return undefined;
   if (
     typeof value === 'object' &&

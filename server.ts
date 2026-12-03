@@ -16,10 +16,11 @@ const isSocketPipe = Boolean(rawPort && Number.isNaN(Number(rawPort)));
 const PORT: number | string = rawPort ? (isSocketPipe ? rawPort : Number(rawPort)) : 3000;
 const distDirPath = path.resolve(__dirname, 'dist');
 const hasBuiltDist = fs.existsSync(path.join(distDirPath, 'index.html'));
+const isDevLifecycle = process.env.npm_lifecycle_event === 'dev';
 const isProduction =
   process.env.NODE_ENV === 'production' ||
   path.basename(__filename) === 'server.js' ||
-  (process.env.npm_lifecycle_event === 'start' && hasBuiltDist);
+  (!isDevLifecycle && hasBuiltDist);
 const DEFAULT_PATHAO_BASE_URL = (
   process.env.PATHAO_BASE_URL || 'https://api-hermes.pathao.com'
 ).replace(/\/+$/, '');
@@ -267,6 +268,11 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
   app.use(express.json({ limit: '10mb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -538,6 +544,9 @@ async function startServer() {
           immutable: true,
         })
       );
+      app.use('/assets', (_req, res) => {
+        res.status(404).end();
+      });
     }
 
     app.use(

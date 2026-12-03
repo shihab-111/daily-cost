@@ -16,7 +16,6 @@ import { dbService, StagedAssetInput } from '../../lib/api/db';
 import {
   createThumbFromDataUrl,
   processImageAsset,
-  tryUploadToStorageOrFallback,
 } from '../../lib/api/storage';
 import { expenseCategorySchema, expenseSchema } from '../../lib/validators/schemas';
 import {
@@ -427,18 +426,13 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
       const next: StagedAssetInput[] = [];
       for (const file of Array.from(files).slice(0, remaining)) {
         const processed = await processImageAsset(file);
-        const resolvedUrl = await tryUploadToStorageOrFallback(
-          `users/${user.uid}/receipts/${Date.now()}_${processed.fileName}`,
-          file,
-          processed.dataUrl
-        );
         next.push({
           fileName: processed.fileName,
           mimeType: processed.mimeType,
           width: processed.width,
           height: processed.height,
-          sizeBytes: resolvedUrl.length,
-          dataUrl: resolvedUrl,
+          sizeBytes: processed.sizeBytes,
+          dataUrl: processed.dataUrl,
           thumbDataUrl: processed.thumbDataUrl,
           isExisting: false,
         });

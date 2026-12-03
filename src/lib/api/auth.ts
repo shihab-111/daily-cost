@@ -19,10 +19,6 @@ export function getCurrentAuthUser(): AppUser | null {
   return currentSession.user;
 }
 
-export function getCurrentIsAdmin(): boolean {
-  return currentSession.isAdmin;
-}
-
 export function emitAuthSession(next: { user: AppUser | null; isAdmin: boolean }): void {
   currentSession = next;
   for (const listener of authListeners) {

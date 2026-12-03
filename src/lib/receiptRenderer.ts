@@ -44,7 +44,7 @@ function isDarkHex(hex: string): boolean {
   return luminance < 0.52;
 }
 
-export async function renderReceiptToCanvas(
+async function renderReceiptToCanvas(
   receipt: CustomerReceiptFormValues
 ): Promise<HTMLCanvasElement> {
   const isThermal = receipt.paperStyle === 'pos_thermal';

@@ -1,4 +1,4 @@
-export interface ProcessedImageAsset {
+interface ProcessedImageAsset {
   fileName: string;
   mimeType: 'image/jpeg' | 'image/webp' | 'image/png';
   width: number;
@@ -151,15 +151,4 @@ export async function createThumbFromDataUrl(dataUrl: string): Promise<string> {
     img.onerror = () => resolve('');
     img.src = dataUrl;
   });
-}
-
-/**
- * Returns the compressed image data URL directly for server storage on cPanel.
- */
-export async function tryUploadToStorageOrFallback(
-  _storagePath: string,
-  _file: File,
-  fallbackDataUrl: string
-): Promise<string> {
-  return fallbackDataUrl;
 }

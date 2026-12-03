@@ -84,7 +84,11 @@ function isHttpsRequest(req: express.Request): boolean {
     .split(',')[0]
     .trim()
     .toLowerCase();
-  return proto === 'https';
+  if (proto === 'https') return true;
+  const ssl = String(req.headers['x-forwarded-ssl'] || req.headers['front-end-https'] || '')
+    .trim()
+    .toLowerCase();
+  return ssl === 'on' || ssl === 'true' || ssl === '1';
 }
 
 export function setSessionCookie(

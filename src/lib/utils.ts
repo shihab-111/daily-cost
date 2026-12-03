@@ -105,16 +105,6 @@ export function resolveActivityLogMode(
   return 'business';
 }
 
-export function generateCategoryKey(label: string): string {
-  const slug = label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .slice(0, 32);
-  const rand = Math.random().toString(36).slice(2, 7);
-  return `cat_${slug || 'item'}_${rand}`;
-}
-
 export function resolveCategoryLabel(
   key: string,
   labelMap?: Record<string, string>
