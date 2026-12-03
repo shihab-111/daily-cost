@@ -4,7 +4,6 @@ import {
   AppUser,
   Customer,
   CustomerNumberOption,
-  CustomerOrderItem,
   CustomerOrderStatus,
 } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
@@ -17,62 +16,12 @@ import {
   CUSTOMER_NUMBER_OPTIONS,
   convertToBdt,
   formatMoney,
-  generateSafeId,
+  getCustomerOrderItems,
   getTodayDhakaDate,
-  normalizeCustomerOrderItems,
   PRODUCT_SIZE_PRESETS,
   resolveCustomerPayment,
 } from '../../lib/utils';
 import { Button, Input, Modal, Select } from '../ui';
-
-interface OrderItemDraft {
-  rowKey: string;
-  productId: string;
-  sku: string;
-  productName: string;
-  productSize: string;
-  quantity: string;
-  unitPrice: string;
-}
-
-function createEmptyItemDraft(): OrderItemDraft {
-  return {
-    rowKey: generateSafeId('itm'),
-    productId: '',
-    sku: '',
-    productName: '',
-    productSize: '',
-    quantity: '1',
-    unitPrice: '',
-  };
-}
-
-function toOrderItemDraft(item: CustomerOrderItem): OrderItemDraft {
-  return {
-    rowKey: item.id || generateSafeId('itm'),
-    productId: item.productId || '',
-    sku: item.sku || '',
-    productName: item.productName || '',
-    productSize: item.productSize || '',
-    quantity: item.quantity > 0 ? String(item.quantity) : '1',
-    unitPrice: item.unitPrice > 0 ? String(item.unitPrice) : '',
-  };
-}
-
-function computeDraftSubtotal(drafts: OrderItemDraft[]): number {
-  const sum = drafts.reduce((acc, row) => {
-    const qty = Math.max(0, Number(row.quantity) || 0);
-    const price = Math.max(0, Number(row.unitPrice) || 0);
-    return acc + qty * price;
-  }, 0);
-  return Math.round(sum * 100) / 100;
-}
-
-function computeOrderTotalFromDrafts(drafts: OrderItemDraft[], deliveryStr: string): number {
-  const subtotal = computeDraftSubtotal(drafts);
-  const delivery = Math.max(0, Number(deliveryStr) || 0);
-  return Math.round((subtotal + delivery) * 100) / 100;
-}
 
 interface CustomerModalProps {
   open: boolean;
@@ -81,6 +30,36 @@ interface CustomerModalProps {
   nextSerialNumber?: number;
   onClose: () => void;
   onSavedAndSendPathao?: (customer: Customer) => void;
+}
+
+interface OrderProductDraft {
+  id: string;
+  productName: string;
+  productSize: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+function createEmptyProductDraft(index: number): OrderProductDraft {
+  return {
+    id: `item_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+    productName: '',
+    productSize: '',
+    quantity: '1',
+    unitPrice: '',
+  };
+}
+
+function computeSubtotalFromDrafts(rows: OrderProductDraft[]): number {
+  return (
+    Math.round(
+      rows.reduce(
+        (sum, row) =>
+          sum + Math.max(0, Number(row.quantity) || 0) * Math.max(0, Number(row.unitPrice) || 0),
+        0
+      ) * 100
+    ) / 100
+  );
 }
 
 export const CustomerModal: React.FC<CustomerModalProps> = ({
@@ -111,7 +90,9 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const [storeName, setStoreName] = useState('');
   const [merchantOrderId, setMerchantOrderId] = useState('');
   const [itemWeight, setItemWeight] = useState('0.5');
-  const [orderItems, setOrderItems] = useState<OrderItemDraft[]>(() => [createEmptyItemDraft()]);
+  const [productRows, setProductRows] = useState<OrderProductDraft[]>([
+    createEmptyProductDraft(1),
+  ]);
   const [deliveryCharge, setDeliveryCharge] = useState('');
   const [paidAmount, setPaidAmount] = useState('');
   const [dueAmount, setDueAmount] = useState('');
@@ -160,12 +141,22 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           ? String(editingCustomer.itemWeight)
           : '0.5'
       );
-      const normalized = normalizeCustomerOrderItems(editingCustomer);
-      setOrderItems(
-        normalized.length > 0
-          ? normalized.map(toOrderItemDraft)
-          : [createEmptyItemDraft()]
-      );
+
+      const existingItems = getCustomerOrderItems(editingCustomer);
+      if (existingItems.length > 0) {
+        setProductRows(
+          existingItems.map((it, idx) => ({
+            id: it.id || `item_${idx + 1}`,
+            productName: it.productName || '',
+            productSize: it.productSize || '',
+            quantity: it.quantity > 0 ? String(it.quantity) : '1',
+            unitPrice: it.unitPrice > 0 ? String(it.unitPrice) : '',
+          }))
+        );
+      } else {
+        setProductRows([createEmptyProductDraft(1)]);
+      }
+
       setDeliveryCharge(
         editingCustomer.deliveryCharge !== undefined && editingCustomer.deliveryCharge > 0
           ? String(editingCustomer.deliveryCharge)
@@ -201,7 +192,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       setStoreName('');
       setMerchantOrderId('');
       setItemWeight('0.5');
-      setOrderItems([createEmptyItemDraft()]);
+      setProductRows([createEmptyProductDraft(1)]);
       setDeliveryCharge('');
       setPaidAmount('');
       setDueAmount('');
@@ -213,21 +204,12 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   }, [open, editingCustomer, nextSerialNumber]);
 
   const computedTotalQty = useMemo(
-    () =>
-      orderItems.reduce((sum, row) => {
-        const hasContent =
-          row.productName.trim() !== '' ||
-          row.productSize.trim() !== '' ||
-          (Number(row.unitPrice) || 0) > 0;
-        if (!hasContent) return sum;
-        return sum + Math.max(0, Number(row.quantity) || 0);
-      }, 0),
-    [orderItems]
+    () => productRows.reduce((sum, r) => sum + Math.max(0, Number(r.quantity) || 0), 0),
+    [productRows]
   );
-
   const computedProductSubtotal = useMemo(
-    () => computeDraftSubtotal(orderItems),
-    [orderItems]
+    () => computeSubtotalFromDrafts(productRows),
+    [productRows]
   );
   const numericDeliveryCharge = Math.max(0, Number(deliveryCharge) || 0);
   const computedOrderTotal =
@@ -265,31 +247,23 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
     }
   };
 
-  const updateOrderItemsAndSync = (nextItems: OrderItemDraft[]) => {
-    setOrderItems(nextItems);
-    syncPaymentForOrderTotal(
-      computeOrderTotalFromDrafts(nextItems, deliveryCharge),
-      orderStatus,
-      paidAmount
-    );
-  };
-
-  const handleItemFieldChange = (
-    index: number,
-    patch: Partial<OrderItemDraft>,
-    recalcPayment = false
+  const handleProductRowUpdate = (
+    rowId: string,
+    patch: Partial<OrderProductDraft>,
+    recalculateTotals = false
   ) => {
-    const nextItems = orderItems.map((row, idx) =>
-      idx === index ? { ...row, ...patch } : row
+    const nextRows = productRows.map((row) =>
+      row.id === rowId ? { ...row, ...patch } : row
     );
-    if (recalcPayment) {
-      updateOrderItemsAndSync(nextItems);
-    } else {
-      setOrderItems(nextItems);
+    setProductRows(nextRows);
+    if (recalculateTotals) {
+      const nextTotal =
+        Math.round((computeSubtotalFromDrafts(nextRows) + numericDeliveryCharge) * 100) / 100;
+      syncPaymentForOrderTotal(nextTotal, orderStatus, paidAmount);
     }
   };
 
-  const handleInventoryPickForRow = (index: number, productId: string) => {
+  const handleRowInventoryPick = (rowId: string, productId: string) => {
     if (!productId) return;
     const picked = businessProducts.find((p) => p.id === productId);
     if (!picked) return;
@@ -299,44 +273,38 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       settings?.usdToBdtRate || 120
     );
     const nextPriceStr = String(Math.round(priceInBdt * 100) / 100);
-    const currentRow = orderItems[index];
+    const currentRow = productRows.find((r) => r.id === rowId);
     const nextQtyStr =
       !currentRow?.quantity || Number(currentRow.quantity) <= 0 ? '1' : currentRow.quantity;
-
-    handleItemFieldChange(
-      index,
+    handleProductRowUpdate(
+      rowId,
       {
-        productId: picked.id,
-        sku: picked.sku,
         productName: picked.name,
-        quantity: nextQtyStr,
         unitPrice: nextPriceStr,
+        quantity: nextQtyStr,
       },
       true
     );
   };
 
   const handleAddProductRow = () => {
-    if (orderItems.length >= 30) return;
-    setOrderItems((prev) => [...prev, createEmptyItemDraft()]);
+    setProductRows((prev) => [...prev, createEmptyProductDraft(prev.length + 1)]);
   };
 
-  const handleRemoveProductRow = (index: number) => {
-    if (orderItems.length <= 1) {
-      updateOrderItemsAndSync([createEmptyItemDraft()]);
-      return;
-    }
-    const nextItems = orderItems.filter((_, idx) => idx !== index);
-    updateOrderItemsAndSync(nextItems);
+  const handleRemoveProductRow = (rowId: string) => {
+    if (productRows.length <= 1) return;
+    const nextRows = productRows.filter((r) => r.id !== rowId);
+    setProductRows(nextRows);
+    const nextTotal =
+      Math.round((computeSubtotalFromDrafts(nextRows) + numericDeliveryCharge) * 100) / 100;
+    syncPaymentForOrderTotal(nextTotal, orderStatus, paidAmount);
   };
 
   const handleDeliveryChargeChange = (val: string) => {
     setDeliveryCharge(val);
-    syncPaymentForOrderTotal(
-      computeOrderTotalFromDrafts(orderItems, val),
-      orderStatus,
-      paidAmount
-    );
+    const nextTotal =
+      Math.round((computedProductSubtotal + Math.max(0, Number(val) || 0)) * 100) / 100;
+    syncPaymentForOrderTotal(nextTotal, orderStatus, paidAmount);
   };
 
   const handleOrderStatusChange = (nextStatus: CustomerOrderStatus) => {
@@ -426,56 +394,44 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const saveCustomerRecord = async (sendToPathao: boolean) => {
     setErrorMsg(null);
 
-    const preparedItems: CustomerOrderItem[] = orderItems
+    const normalizedItems = productRows
       .map((row) => ({
-        id: row.rowKey,
-        ...(row.productId ? { productId: row.productId } : {}),
-        ...(row.sku ? { sku: row.sku } : {}),
+        id: row.id,
         productName: row.productName.trim(),
         productSize: row.productSize.trim(),
         quantity: Math.max(0, Number(row.quantity) || 0),
-        unitPrice: Math.max(0, Math.round((Number(row.unitPrice) || 0) * 100) / 100),
+        unitPrice: Math.max(0, Number(row.unitPrice) || 0),
       }))
       .filter(
-        (it) =>
-          Boolean(it.productName) ||
-          Boolean(it.productSize) ||
-          it.unitPrice > 0
+        (row) => row.productName !== '' || row.productSize !== '' || row.unitPrice > 0
       );
 
-    const totalItemQty = preparedItems.reduce((sum, it) => sum + Math.max(0, it.quantity), 0);
-    const itemsSubtotal =
-      Math.round(
-        preparedItems.reduce(
-          (sum, it) => sum + Math.max(0, it.quantity) * Math.max(0, it.unitPrice),
-          0
-        ) * 100
-      ) / 100;
-
-    const uniqueNames: string[] = [];
-    const uniqueSizes: string[] = [];
-    const seenNames = new Set<string>();
-    const seenSizes = new Set<string>();
-    for (const it of preparedItems) {
-      if (it.productName && !seenNames.has(it.productName.toLowerCase())) {
-        seenNames.add(it.productName.toLowerCase());
-        uniqueNames.push(it.productName);
-      }
-      if (it.productSize && !seenSizes.has(it.productSize.toLowerCase())) {
-        seenSizes.add(it.productSize.toLowerCase());
-        uniqueSizes.push(it.productSize);
-      }
-    }
-
-    const summaryName = uniqueNames.join(', ').slice(0, 160);
-    const summarySize = uniqueSizes.join(', ').slice(0, 40);
-    const summaryQty = preparedItems.length > 0 ? Math.max(0, totalItemQty) : 1;
-    const summaryUnitPrice =
-      preparedItems.length === 1
-        ? preparedItems[0].unitPrice
+    const totalItemQty = normalizedItems.reduce((sum, it) => sum + it.quantity, 0);
+    const itemsSubtotal = computeSubtotalFromDrafts(
+      normalizedItems.map((it) => ({
+        id: it.id || '',
+        productName: it.productName,
+        productSize: it.productSize,
+        quantity: String(it.quantity),
+        unitPrice: String(it.unitPrice),
+      }))
+    );
+    const aggregateProductName = normalizedItems
+      .map((it) => it.productName)
+      .filter(Boolean)
+      .join(', ')
+      .slice(0, 160);
+    const aggregateProductSize = normalizedItems
+      .map((it) => it.productSize)
+      .filter(Boolean)
+      .join(', ')
+      .slice(0, 40);
+    const aggregateUnitPrice =
+      normalizedItems.length === 1
+        ? normalizedItems[0].unitPrice
         : totalItemQty > 0
         ? Math.round((itemsSubtotal / totalItemQty) * 100) / 100
-        : 0;
+        : normalizedItems[0]?.unitPrice || 0;
 
     const parsed = customerSchema.safeParse({
       serialNumber: serialNumber === '' ? Math.max(1, nextSerialNumber) : serialNumber,
@@ -492,11 +448,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       storeName,
       merchantOrderId,
       itemWeight: itemWeight === '' ? 0.5 : itemWeight,
-      items: preparedItems,
-      productName: summaryName,
-      productSize: summarySize,
-      quantity: summaryQty,
-      unitPrice: summaryUnitPrice,
+      productName: aggregateProductName,
+      productSize: aggregateProductSize,
+      quantity: normalizedItems.length > 0 ? totalItemQty : 1,
+      unitPrice: aggregateUnitPrice,
+      items: normalizedItems,
       deliveryCharge: deliveryCharge === '' ? 0 : deliveryCharge,
       paidAmount: paidAmount === '' ? 0 : paidAmount,
       dueAmount: dueAmount === '' ? 0 : dueAmount,
@@ -543,11 +499,11 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
           storeName: parsed.data.storeName,
           merchantOrderId: parsed.data.merchantOrderId,
           itemWeight: parsed.data.itemWeight,
-          items: parsed.data.items,
           productName: parsed.data.productName,
           productSize: parsed.data.productSize,
           quantity: parsed.data.quantity,
           unitPrice: parsed.data.unitPrice,
+          items: parsed.data.items,
           deliveryCharge: parsed.data.deliveryCharge,
           paidAmount: parsed.data.paidAmount,
           dueAmount: parsed.data.dueAmount,
@@ -584,9 +540,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
   const isFullDueSelected =
     orderStatus === 'due' && previewPaid <= 0.001 && (previewDue > 0 || effectiveBillTotal > 0);
   const isPartialSelected = previewDue > 0.001 && previewPaid > 0.001;
-  const hasAnyItemOrAmount =
-    orderItems.some((row) => row.productName.trim() !== '' || (Number(row.unitPrice) || 0) > 0) ||
-    computedOrderTotal > 0;
+  const hasAnyProductText = productRows.some((r) => r.productName.trim().length > 0);
 
   return (
     <Modal
@@ -594,21 +548,21 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
       onClose={onClose}
       fullScreen
       title={editingCustomer ? 'Edit Customer & Order' : 'Add Customer & Order'}
-      subtitle="Save customer details and add one or multiple products, sizes, quantities, delivery fee, and Paid/Due Tk."
+      subtitle="Save customer contact, location, and one or multiple products with individual size, qty & Tk price."
     >
       <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
           <div className="w-full max-w-[1600px] mx-auto space-y-5">
             {errorMsg && (
-              <div className="border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 rounded-lg p-3 text-xs text-red-700 dark:text-red-300">
+              <div className="border border-red-500/30 bg-red-500/10 rounded-lg p-3 text-xs text-red-300">
                 {errorMsg}
               </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
               {/* Column 1: Serial, Date, Customer & Delivery Address */}
-              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a]">
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3 rounded-xl bg-[#09090b] border border-[#27272a]">
                   <Input
                     label={t.customers.serialNoLabel}
                     type="number"
@@ -706,27 +660,27 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               </section>
 
               {/* Column 2: Multi-Product Items, Weight & Delivery Charge */}
-              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#27272a]">
-                  <h3 className="text-xs font-semibold text-emerald-600 dark:text-[#4ade80] tracking-wide">
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272a]">
+                  <h3 className="text-xs font-semibold text-[#4ade80] tracking-wide">
                     {t.customers.orderSectionTitle}
                   </h3>
                   {computedOrderTotal > 0 && (
-                    <span className="text-xs font-mono tabular-nums text-zinc-800 dark:text-zinc-200 break-words">
+                    <span className="text-xs font-mono tabular-nums text-zinc-200 break-words">
                       {computedProductSubtotal > 0 && numericDeliveryCharge > 0 ? (
                         <>
-                          <span className="text-zinc-500 dark:text-zinc-400">
+                          <span className="text-zinc-400">
                             {formatMoney(computedProductSubtotal, 'BDT')} +{' '}
                             {formatMoney(numericDeliveryCharge, 'BDT')} ={' '}
                           </span>
-                          <strong className="text-emerald-600 dark:text-[#4ade80]">
+                          <strong className="text-[#4ade80]">
                             {formatMoney(computedOrderTotal, 'BDT')}
                           </strong>
                         </>
                       ) : (
                         <>
                           {t.customers.orderTotalLabel}:{' '}
-                          <strong className="text-emerald-600 dark:text-[#4ade80]">
+                          <strong className="text-[#4ade80]">
                             {formatMoney(computedOrderTotal, 'BDT')}
                           </strong>
                         </>
@@ -735,168 +689,162 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                   )}
                 </div>
 
-                {/* Multi-Product Items Builder */}
+                {/* Dynamic Multi-Product List */}
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                      {t.customers.orderItemsTitle} ({orderItems.length})
-                    </span>
-                    {computedTotalQty > 0 && (
-                      <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
-                        {t.customers.totalQtyLabel}: {computedTotalQty} ·{' '}
-                        {t.customers.itemsSubtotalLabel}:{' '}
-                        <strong className="text-zinc-800 dark:text-zinc-200">
+                  {productRows.map((row, idx) => {
+                    const lineQty = Math.max(0, Number(row.quantity) || 0);
+                    const lineUnit = Math.max(0, Number(row.unitPrice) || 0);
+                    const lineTotal = Math.round(lineQty * lineUnit * 100) / 100;
+
+                    return (
+                      <div
+                        key={row.id}
+                        className="p-3 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3 min-w-0"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold font-mono text-[#4ade80]">
+                            {t.customers.productRowPrefix} #{idx + 1}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {lineTotal > 0 && (
+                              <span className="text-[11px] font-mono tabular-nums text-zinc-300">
+                                {formatMoney(lineTotal, 'BDT')}
+                              </span>
+                            )}
+                            {productRows.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveProductRow(row.id)}
+                                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 rounded-md cursor-pointer"
+                                title={t.customers.removeProductRow}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>{t.customers.removeProductRow}</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {businessProducts.length > 0 && (
+                          <Select
+                            label={t.customers.quickPickProduct}
+                            value=""
+                            onChange={(e) => handleRowInventoryPick(row.id, e.target.value)}
+                          >
+                            <option value="">{t.customers.selectFromInventory}</option>
+                            {businessProducts.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
+                              </option>
+                            ))}
+                          </Select>
+                        )}
+
+                        <Input
+                          label={t.customers.productNameLabel}
+                          maxLength={160}
+                          value={row.productName}
+                          onChange={(e) =>
+                            handleProductRowUpdate(row.id, { productName: e.target.value })
+                          }
+                          placeholder="e.g. Premium Cotton Panjabi"
+                        />
+
+                        <div className="space-y-1.5">
+                          <Input
+                            label={t.customers.productSizeLabel}
+                            maxLength={40}
+                            value={row.productSize}
+                            onChange={(e) =>
+                              handleProductRowUpdate(row.id, { productSize: e.target.value })
+                            }
+                            placeholder="e.g. L, XL, 42, Free Size"
+                          />
+                          <div className="flex flex-wrap gap-1.5">
+                            {PRODUCT_SIZE_PRESETS.map((sz) => {
+                              const active =
+                                row.productSize.trim().toLowerCase() === sz.toLowerCase();
+                              return (
+                                <button
+                                  key={sz}
+                                  type="button"
+                                  onClick={() =>
+                                    handleProductRowUpdate(row.id, {
+                                      productSize: active ? '' : sz,
+                                    })
+                                  }
+                                  className={`px-2 py-1 min-h-[32px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
+                                    active
+                                      ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
+                                      : 'bg-[#121214] text-zinc-300 border-[#27272a] hover:border-zinc-500'
+                                  }`}
+                                >
+                                  {sz}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <Input
+                            label={t.customers.quantityLabel}
+                            type="number"
+                            min="0"
+                            step="1"
+                            value={row.quantity}
+                            onChange={(e) =>
+                              handleProductRowUpdate(
+                                row.id,
+                                { quantity: e.target.value },
+                                true
+                              )
+                            }
+                            placeholder="1"
+                            className="font-mono"
+                          />
+                          <Input
+                            label={t.customers.tkPerProductLabel}
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={row.unitPrice}
+                            onChange={(e) =>
+                              handleProductRowUpdate(
+                                row.id,
+                                { unitPrice: e.target.value },
+                                true
+                              )
+                            }
+                            placeholder="e.g. 1000"
+                            className="font-mono"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    onClick={handleAddProductRow}
+                    className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#22c55e]/50 bg-[#22c55e]/5 hover:bg-[#22c55e]/10 text-xs font-semibold text-[#4ade80] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 shrink-0" />
+                    <span>{t.customers.addProductRow}</span>
+                  </button>
+
+                  {productRows.length > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#09090b] border border-[#27272a] text-xs font-mono tabular-nums">
+                      <span className="text-zinc-400">
+                        {t.customers.totalQtyWord}: <strong className="text-zinc-100">{computedTotalQty}</strong>
+                      </span>
+                      <span className="text-zinc-400">
+                        {t.customers.productsSubtotal}:{' '}
+                        <strong className="text-[#4ade80]">
                           {formatMoney(computedProductSubtotal, 'BDT')}
                         </strong>
                       </span>
-                    )}
-                  </div>
-
-                  <div className="space-y-3">
-                    {orderItems.map((row, idx) => {
-                      const rowLineTotal =
-                        Math.round(
-                          Math.max(0, Number(row.quantity) || 0) *
-                            Math.max(0, Number(row.unitPrice) || 0) *
-                            100
-                        ) / 100;
-
-                      return (
-                        <div
-                          key={row.rowKey}
-                          className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#22c55e]/15 border border-emerald-200 dark:border-[#22c55e]/30 text-[11px] font-mono font-semibold text-emerald-700 dark:text-[#4ade80]">
-                                {t.customers.productItemPrefix} #{idx + 1}
-                              </span>
-                              {rowLineTotal > 0 && (
-                                <span className="text-[11px] font-mono tabular-nums text-zinc-600 dark:text-zinc-300">
-                                  {t.customers.itemLineTotalLabel}:{' '}
-                                  <strong className="text-emerald-600 dark:text-[#4ade80]">
-                                    {formatMoney(rowLineTotal, 'BDT')}
-                                  </strong>
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveProductRow(idx)}
-                              aria-label={`${t.customers.removeProductBtn} ${t.customers.productItemPrefix} ${idx + 1}`}
-                              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>
-                                {orderItems.length > 1
-                                  ? t.customers.removeProductBtn
-                                  : t.customers.clearItemBtn}
-                              </span>
-                            </button>
-                          </div>
-
-                          {businessProducts.length > 0 && (
-                            <Select
-                              label={t.customers.quickPickProduct}
-                              value={row.productId}
-                              onChange={(e) => handleInventoryPickForRow(idx, e.target.value)}
-                            >
-                              <option value="">{t.customers.selectFromInventory}</option>
-                              {businessProducts.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name} ({p.sku}) — {formatMoney(p.sellingPrice, p.currency)}
-                                </option>
-                              ))}
-                            </Select>
-                          )}
-
-                          <Input
-                            label={t.customers.productNameLabel}
-                            maxLength={160}
-                            value={row.productName}
-                            onChange={(e) =>
-                              handleItemFieldChange(idx, { productName: e.target.value })
-                            }
-                            placeholder="e.g. Premium Cotton Panjabi"
-                          />
-
-                          <div className="space-y-2">
-                            <Input
-                              label={t.customers.productSizeLabel}
-                              maxLength={40}
-                              value={row.productSize}
-                              onChange={(e) =>
-                                handleItemFieldChange(idx, { productSize: e.target.value })
-                              }
-                              placeholder="e.g. L, XL, 42, Free Size"
-                            />
-                            <div className="flex flex-wrap gap-1.5">
-                              {PRODUCT_SIZE_PRESETS.map((sz) => {
-                                const active =
-                                  row.productSize.trim().toLowerCase() === sz.toLowerCase();
-                                return (
-                                  <button
-                                    key={sz}
-                                    type="button"
-                                    onClick={() =>
-                                      handleItemFieldChange(idx, { productSize: active ? '' : sz })
-                                    }
-                                    className={`px-2 py-1 min-h-[32px] sm:min-h-0 text-[11px] font-medium rounded-md border transition-colors cursor-pointer ${
-                                      active
-                                        ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                                        : 'bg-zinc-50 dark:bg-[#121214] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
-                                    }`}
-                                  >
-                                    {sz}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <Input
-                              label={t.customers.quantityLabel}
-                              type="number"
-                              min="0"
-                              step="1"
-                              value={row.quantity}
-                              onChange={(e) =>
-                                handleItemFieldChange(idx, { quantity: e.target.value }, true)
-                              }
-                              placeholder="1"
-                              className="font-mono"
-                            />
-                            <Input
-                              label={t.customers.tkPerProductLabel}
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={row.unitPrice}
-                              onChange={(e) =>
-                                handleItemFieldChange(idx, { unitPrice: e.target.value }, true)
-                              }
-                              placeholder="e.g. 1000"
-                              className="font-mono"
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {orderItems.length < 30 && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      className="w-full min-h-[40px] border-dashed"
-                      onClick={handleAddProductRow}
-                    >
-                      <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
-                      <span>{t.customers.addAnotherProductBtn}</span>
-                    </Button>
+                    </div>
                   )}
                 </div>
 
@@ -947,7 +895,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                           className={`px-2.5 py-1 min-h-[34px] sm:min-h-0 text-[11px] font-mono font-medium rounded-md border transition-colors cursor-pointer ${
                             active
                               ? 'bg-[#22c55e] text-zinc-950 border-[#22c55e] font-semibold'
-                              : 'bg-white dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-[#27272a] hover:border-zinc-500'
+                              : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-500'
                           }`}
                         >
                           {fee === 0 ? '৳0 (Free)' : `৳${fee}`}
@@ -959,17 +907,17 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               </section>
 
               {/* Column 3: Payment Details, Order Status, Booked Date & Notes */}
-              <section className="lg:col-span-4 rounded-xl bg-zinc-50 dark:bg-[#18181b]/60 border border-zinc-200 dark:border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
+              <section className="lg:col-span-4 rounded-xl bg-[#18181b]/60 border border-[#27272a] p-4 sm:p-5 space-y-4 min-w-0">
                 {/* Paid Tk & Due Tk Payment Details */}
-                <div className="p-3.5 rounded-xl bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-3 min-w-0">
+                <div className="p-3.5 rounded-xl bg-[#09090b] border border-[#27272a] space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    <span className="text-xs font-semibold text-zinc-200">
                       {t.customers.paymentDetailsTitle}
                     </span>
                     {effectiveBillTotal > 0 && (
-                      <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                      <span className="text-[11px] font-mono tabular-nums text-zinc-400">
                         {t.customers.orderTotalLabel}:{' '}
-                        <strong className="text-zinc-900 dark:text-zinc-100">
+                        <strong className="text-zinc-100">
                           {formatMoney(effectiveBillTotal, 'BDT')}
                         </strong>
                       </span>
@@ -982,8 +930,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('full_paid')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isFullPaidSelected
-                          ? 'bg-emerald-50 dark:bg-[#22c55e]/15 border-emerald-500 dark:border-[#22c55e] text-emerald-700 dark:text-[#4ade80]'
-                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
+                          ? 'bg-[#22c55e]/15 border-[#22c55e] text-[#4ade80]'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.fullPaidBtn}
@@ -993,8 +941,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('partial')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isPartialSelected
-                          ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300'
-                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
+                          ? 'bg-amber-500/15 border-amber-500 text-amber-300'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.partialPaidBtn}
@@ -1004,8 +952,8 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                       onClick={() => handleQuickPaymentPreset('full_due')}
                       className={`px-2.5 py-2 min-h-[38px] text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                         isFullDueSelected
-                          ? 'bg-red-50 dark:bg-red-500/15 border-red-400 dark:border-red-500 text-red-700 dark:text-red-400'
-                          : 'bg-zinc-50 dark:bg-[#121214] border-zinc-200 dark:border-[#27272a] text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500'
+                          ? 'bg-red-500/15 border-red-500 text-red-400'
+                          : 'bg-[#121214] border-[#27272a] text-zinc-300 hover:border-zinc-500'
                       }`}
                     >
                       {t.customers.fullDueBtn}
@@ -1068,7 +1016,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 </Select>
 
                 {orderStatus === 'booked' && (
-                  <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30">
+                  <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
                     <Input
                       label={t.customers.bookedDateLabel}
                       type="date"
@@ -1081,7 +1029,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-300">
                     {t.customers.orderDetailsLabel}
                   </label>
                   <textarea
@@ -1090,24 +1038,24 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     value={orderDetails}
                     onChange={(e) => setOrderDetails(e.target.value)}
                     placeholder="Color, courier note, advance paid, or special order details..."
-                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                   />
                 </div>
 
-                {editingCustomer && hasAnyItemOrAmount && (
-                  <label className="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer select-none pt-1">
+                {editingCustomer && (hasAnyProductText || computedOrderTotal > 0) && (
+                  <label className="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none pt-1">
                     <input
                       type="checkbox"
                       checked={recordAsNewOrder}
                       onChange={(e) => setRecordAsNewOrder(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-[#27272a] bg-white dark:bg-[#09090b] accent-[#22c55e] shrink-0"
+                      className="mt-0.5 w-4 h-4 rounded border-[#27272a] bg-[#09090b] accent-[#22c55e] shrink-0"
                     />
                     <span>{t.customers.recordNewOrderLabel}</span>
                   </label>
                 )}
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  <label className="block text-xs font-medium text-zinc-300">
                     {t.customers.specialInstructionLabel}
                   </label>
                   <textarea
@@ -1116,7 +1064,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="SpecialInstruction / preferred courier or delivery notes..."
-                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-white dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
+                    className="w-full min-w-0 px-3 py-2 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e]"
                   />
                 </div>
               </section>
@@ -1125,7 +1073,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
         </div>
 
         {/* Sticky Footer Bar */}
-        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-zinc-200 dark:border-[#27272a] bg-white dark:bg-[#121214] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
+        <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-t border-[#27272a] bg-[#121214] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3">
           <Button
             type="button"
             variant="ghost"
@@ -1143,7 +1091,7 @@ export const CustomerModal: React.FC<CustomerModalProps> = ({
               disabled={saving}
               onClick={() => void saveCustomerRecord(true)}
             >
-              <Truck className="w-4 h-4 text-emerald-600 dark:text-[#4ade80] shrink-0" />
+              <Truck className="w-4 h-4 text-[#4ade80] shrink-0" />
               <span>{t.customers.saveAndSendPathaoBtn}</span>
             </Button>
           )}

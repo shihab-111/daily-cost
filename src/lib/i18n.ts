@@ -5,6 +5,9 @@ export interface TranslationStrings {
     english: string;
     bangla: string;
     languageLabel: string;
+    themeLabel: string;
+    darkMode: string;
+    lightMode: string;
     verifyingWorkspace: string;
     signOut: string;
     exportCsv: string;
@@ -30,13 +33,6 @@ export interface TranslationStrings {
     errorTitle: string;
     errorDesc: string;
     reloadApp: string;
-    themeLabel: string;
-    lightMode: string;
-    darkMode: string;
-    switchToLight: string;
-    switchToDark: string;
-    appearanceTitle: string;
-    appearanceDesc: string;
   };
   nav: {
     overview: string;
@@ -262,14 +258,6 @@ export interface TranslationStrings {
     locationDistrictLabel: string;
     locationAddressLabel: string;
     orderSectionTitle: string;
-    orderItemsTitle: string;
-    addAnotherProductBtn: string;
-    removeProductBtn: string;
-    clearItemBtn: string;
-    productItemPrefix: string;
-    itemsSubtotalLabel: string;
-    itemLineTotalLabel: string;
-    totalQtyLabel: string;
     quickPickProduct: string;
     selectFromInventory: string;
     productNameLabel: string;
@@ -330,6 +318,11 @@ export interface TranslationStrings {
     applyPayBtn: string;
     fullScreenBtn: string;
     exitFullScreenBtn: string;
+    addProductRow: string;
+    removeProductRow: string;
+    productsSubtotal: string;
+    productRowPrefix: string;
+    totalQtyWord: string;
   };
   partners: {
     pageTitle: string;
@@ -669,6 +662,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       english: 'EN',
       bangla: 'বাংলা',
       languageLabel: 'Website language',
+      themeLabel: 'Appearance theme',
+      darkMode: 'Dark',
+      lightMode: 'Light',
       verifyingWorkspace: 'Verifying private workspace...',
       signOut: 'Sign Out',
       exportCsv: 'Export CSV',
@@ -694,13 +690,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       errorTitle: 'Something went wrong',
       errorDesc: 'An unexpected error occurred while rendering this view. Reload to recover.',
       reloadApp: 'Reload Application',
-      themeLabel: 'Appearance theme',
-      lightMode: 'White',
-      darkMode: 'Dark',
-      switchToLight: 'Switch to White Mode',
-      switchToDark: 'Switch to Dark Mode',
-      appearanceTitle: 'Appearance & Theme Mode',
-      appearanceDesc: 'Switch smoothly between Dark Mode and crisp White Mode across all PC & mobile screens.',
     },
     nav: {
       overview: 'Overview',
@@ -915,7 +904,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       savedCustomers: 'Saved BD Customers',
       recordedOrders: 'Recorded Customer Orders',
       lifetimeValue: 'Lifetime Customer Value',
-      searchPlaceholder: 'Search by customer name, serial #, product name, phone, or location...',
+      searchPlaceholder: 'Search serial (#), customer name, product name, or phone...',
       showingOf: 'Showing',
       customersWord: 'customers',
       noCustomersTitle: 'No Customers Saved Yet',
@@ -932,14 +921,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       locationDistrictLabel: 'Location (District)',
       locationAddressLabel: 'Full Delivery Location / Address',
       orderSectionTitle: 'Order & Product Details',
-      orderItemsTitle: 'Products in This Order',
-      addAnotherProductBtn: '+ Add Another Product',
-      removeProductBtn: 'Remove',
-      clearItemBtn: 'Clear',
-      productItemPrefix: 'Product',
-      itemsSubtotalLabel: 'Products Subtotal',
-      itemLineTotalLabel: 'Line Total',
-      totalQtyLabel: 'Total Qty',
       quickPickProduct: 'Pick from Inventory (Optional)',
       selectFromInventory: 'Select a saved product to auto-fill...',
       productNameLabel: 'Product Name',
@@ -1000,6 +981,11 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       applyPayBtn: 'Apply',
       fullScreenBtn: 'Full Screen',
       exitFullScreenBtn: 'Exit Full Screen',
+      addProductRow: 'Add Another Product',
+      removeProductRow: 'Remove',
+      productsSubtotal: 'Products Subtotal',
+      productRowPrefix: 'Product',
+      totalQtyWord: 'Total Qty',
     },
     partners: {
       pageTitle: 'Business Partners & Investment',
@@ -1352,6 +1338,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       english: 'EN',
       bangla: 'বাংলা',
       languageLabel: 'ওয়েবসাইটের ভাষা',
+      themeLabel: 'থিম মোড',
+      darkMode: 'ডার্ক',
+      lightMode: 'হোয়াইট',
       verifyingWorkspace: 'প্রাইভেট ওয়ার্কস্পেস যাচাই করা হচ্ছে...',
       signOut: 'সাইন আউট',
       exportCsv: 'CSV ডাউনলোড',
@@ -1377,13 +1366,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       errorTitle: 'একটি সমস্যা হয়েছে',
       errorDesc: 'পৃষ্ঠাটি লোড করতে গিয়ে একটি অনাকাঙ্ক্ষিত ত্রুটি ঘটেছে। পুনরায় লোড করুন।',
       reloadApp: 'অ্যাপ পুনরায় লোড করুন',
-      themeLabel: 'থিম মোড',
-      lightMode: 'সাদা',
-      darkMode: 'ডার্ক',
-      switchToLight: 'সাদা (লাইট) মোড চালু করুন',
-      switchToDark: 'ডার্ক মোড চালু করুন',
-      appearanceTitle: 'অ্যাপিয়ারেন্স ও থিম মোড',
-      appearanceDesc: 'পিসি এবং মোবাইল সব স্ক্রিনে ডার্ক মোড ও সাদা (হোয়াইট) মোডের মধ্যে পরিবর্তন করুন।',
     },
     nav: {
       overview: 'ওভারভিউ',
@@ -1597,7 +1579,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       savedCustomers: 'সংরক্ষিত কাস্টমার',
       recordedOrders: 'মোট অর্ডার',
       lifetimeValue: 'মোট কাস্টমার লেনদেন',
-      searchPlaceholder: 'কাস্টমারের নাম, সিরিয়াল নম্বর (#), পণ্যের নাম বা মোবাইল দিয়ে খুঁজুন...',
+      searchPlaceholder: 'সিরিয়াল (#), কাস্টমারের নাম, পণ্যের নাম বা মোবাইল খুঁজুন...',
       showingOf: 'দেখানো হচ্ছে',
       customersWord: 'জন কাস্টমার',
       noCustomersTitle: 'এখনো কোনো কাস্টমার সংরক্ষণ করা হয়নি',
@@ -1614,14 +1596,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       locationDistrictLabel: 'লোকেশন (জেলা)',
       locationAddressLabel: 'সম্পূর্ণ ডেলিভারি লোকেশন / ঠিকানা',
       orderSectionTitle: 'অর্ডার ও পণ্যের বিবরণ',
-      orderItemsTitle: 'এই অর্ডারের পণ্যসমূহ',
-      addAnotherProductBtn: '+ আরেকটি পণ্য যোগ করুন',
-      removeProductBtn: 'বাদ দিন',
-      clearItemBtn: 'মুছুন',
-      productItemPrefix: 'পণ্য',
-      itemsSubtotalLabel: 'পণ্যের মোট দাম',
-      itemLineTotalLabel: 'মোট',
-      totalQtyLabel: 'মোট পিস',
       quickPickProduct: 'স্টক থেকে পণ্য বাছাই করুন (ঐচ্ছিক)',
       selectFromInventory: 'অটো-ফিল করতে পণ্য নির্বাচন করুন...',
       productNameLabel: 'পণ্যের নাম',
@@ -1682,6 +1656,11 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       applyPayBtn: 'জমা করুন',
       fullScreenBtn: 'ফুল স্ক্রিন',
       exitFullScreenBtn: 'স্বাভাবিক ভিউ',
+      addProductRow: 'আরও পণ্য যোগ করুন',
+      removeProductRow: 'মুছুন',
+      productsSubtotal: 'পণ্যের মোট দাম',
+      productRowPrefix: 'পণ্য',
+      totalQtyWord: 'মোট পিস',
     },
     partners: {
       pageTitle: 'বিজনেস পার্টনার ও বিনিয়োগ',

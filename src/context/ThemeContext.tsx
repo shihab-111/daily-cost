@@ -1,82 +1,71 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type ThemeMode = 'dark' | 'light';
-
-const THEME_STORAGE_KEY = 'ektally_theme';
-
-export function getSavedTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') {
-      return stored;
-    }
-  } catch {
-    // Ignore storage read errors in restricted frames
-  }
-  return document.documentElement.classList.contains('light') ? 'light' : 'dark';
-}
-
-function applyThemeToDocument(theme: ThemeMode): void {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  if (theme === 'dark') {
-    root.classList.add('dark');
-    root.classList.remove('light');
-  } else {
-    root.classList.remove('dark');
-    root.classList.add('light');
-  }
-  root.style.colorScheme = theme;
-
-  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', theme === 'dark' ? '#050507' : '#f8fafc');
-  }
-  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-  if (colorSchemeMeta) {
-    colorSchemeMeta.setAttribute('content', theme);
-  }
-}
 
 interface ThemeContextValue {
   theme: ThemeMode;
   isDark: boolean;
-  setTheme: (next: ThemeMode) => void;
+  setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
 }
 
+const STORAGE_KEY = 'ektally_theme';
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      return saved;
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return 'dark';
+}
+
+function applyThemeToDocument(theme: ThemeMode) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.remove('dark', 'light');
+  root.classList.add(theme);
+  root.style.colorScheme = theme;
+
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute('content', theme);
+  }
+
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', theme === 'light' ? '#ffffff' : '#050507');
+  }
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>(() => getSavedTheme());
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
     applyThemeToDocument(theme);
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      // Ignore storage write errors
+      // ignore storage quota errors
     }
   }, [theme]);
 
-  const setTheme = useCallback((next: ThemeMode) => {
+  const setTheme = (next: ThemeMode) => {
     setThemeState(next);
-  }, []);
+  };
 
-  const toggleTheme = useCallback(() => {
+  const toggleTheme = () => {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+  };
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        isDark: theme === 'dark',
-        setTheme,
-        toggleTheme,
-      }}
-    >
+    <ThemeContext.Provider value={{ theme, isDark: theme === 'dark', setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -85,7 +74,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
   if (!ctx) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error('useTheme must be used inside ThemeProvider');
   }
   return ctx;
 }

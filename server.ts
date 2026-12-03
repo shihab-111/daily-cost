@@ -545,6 +545,14 @@ async function startServer() {
         index: false,
         setHeaders: (res, filePath) => {
           const base = path.basename(filePath);
+          if (base === 'manifest.webmanifest') {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          } else if (base === 'sw.js' || base === 'registerSW.js') {
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            if (base === 'sw.js') {
+              res.setHeader('Service-Worker-Allowed', '/');
+            }
+          }
           if (
             base === 'index.html' ||
             base === 'sw.js' ||

@@ -218,12 +218,6 @@ export function isValidBdPhone(raw: string): boolean {
 
 export function toLocalBdPhone11(raw: string): string {
   const digits = String(raw || '').replace(/\D/g, '');
-  if (digits.startsWith('008801') && digits.length === 15) {
-    return digits.slice(4);
-  }
-  if (digits.startsWith('88001') && digits.length === 14) {
-    return digits.slice(3);
-  }
   if (digits.startsWith('8801') && digits.length === 13) {
     return digits.slice(2);
   }
@@ -331,21 +325,22 @@ export function generateSku(category = 'PRD'): string {
   return `BD-${code}-${num}`;
 }
 
-function triggerBlobDownload(blob: Blob, filename: string) {
+export function triggerBlobDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', filename);
+  link.download = filename;
   link.rel = 'noopener';
   link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
+  // Delay cleanup so iOS Safari and Android Chrome finish reading the Blob before revocation
   window.setTimeout(() => {
-    link.remove();
-  }, 1500);
-  window.setTimeout(() => {
+    if (link.parentNode) {
+      link.parentNode.removeChild(link);
+    }
     URL.revokeObjectURL(url);
-  }, 60000);
+  }, 25000);
 }
 
 function downloadCsv(filename: string, headers: string[], rows: Array<Array<string | number>>) {
@@ -376,7 +371,7 @@ function downloadPathaoStandardCsv(
     ...rows.map((r) => r.map(escapeMinimal).join(',')),
   ].join('\n');
 
-  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
   triggerBlobDownload(blob, filename);
 }
 
@@ -698,46 +693,42 @@ export function formatCustomerOrderStatusLabel(
   }
 }
 
-export function normalizeCustomerOrderItems(
-  customer: Pick<
-    Customer,
-    'items' | 'productName' | 'productSize' | 'quantity' | 'unitPrice'
-  >
+export function getCustomerOrderItems(
+  customer: Pick<Customer, 'items' | 'productName' | 'productSize' | 'quantity' | 'unitPrice'>
 ): CustomerOrderItem[] {
   if (Array.isArray(customer.items) && customer.items.length > 0) {
-    const cleaned = customer.items
+    const normalized = customer.items
       .map((item) => ({
-        ...(item.id ? { id: String(item.id).trim().slice(0, 64) } : {}),
-        ...(item.productId ? { productId: String(item.productId).trim().slice(0, 128) } : {}),
-        ...(item.sku ? { sku: String(item.sku).trim().slice(0, 60) } : {}),
-        productName: String(item.productName || '').trim().slice(0, 160),
-        productSize: String(item.productSize || '').trim().slice(0, 40),
+        id: item.id,
+        productName: String(item.productName || '').trim(),
+        productSize: String(item.productSize || '').trim(),
         quantity: Math.max(0, Number(item.quantity) || 0),
-        unitPrice: Math.max(0, Math.round((Number(item.unitPrice) || 0) * 100) / 100),
+        unitPrice: Math.max(0, Number(item.unitPrice) || 0),
       }))
       .filter(
         (item) =>
-          Boolean(item.productName) ||
-          Boolean(item.productSize) ||
-          item.unitPrice > 0
+          item.productName !== '' ||
+          item.productSize !== '' ||
+          item.unitPrice > 0 ||
+          item.quantity > 0
       );
-    if (cleaned.length > 0) {
-      return cleaned;
+    if (normalized.length > 0) {
+      return normalized;
     }
   }
 
-  const legacyName = String(customer.productName || '').trim().slice(0, 160);
-  const legacySize = String(customer.productSize || '').trim().slice(0, 40);
+  const legacyName = String(customer.productName || '').trim();
+  const legacySize = String(customer.productSize || '').trim();
   const legacyQty = Math.max(0, Number(customer.quantity) || 0);
-  const legacyUnitPrice = Math.max(0, Math.round((Number(customer.unitPrice) || 0) * 100) / 100);
+  const legacyPrice = Math.max(0, Number(customer.unitPrice) || 0);
 
-  if (legacyName || legacySize || legacyUnitPrice > 0) {
+  if (legacyName || legacySize || legacyPrice > 0) {
     return [
       {
         productName: legacyName,
         productSize: legacySize,
         quantity: legacyQty > 0 ? legacyQty : 1,
-        unitPrice: legacyUnitPrice,
+        unitPrice: legacyPrice,
       },
     ];
   }
@@ -745,7 +736,7 @@ export function normalizeCustomerOrderItems(
   return [];
 }
 
-export function getCustomerOrderSummary(
+export function getCustomerOrderTotals(
   customer: Pick<
     Customer,
     'items' | 'productName' | 'productSize' | 'quantity' | 'unitPrice' | 'deliveryCharge'
@@ -753,70 +744,60 @@ export function getCustomerOrderSummary(
 ): {
   items: CustomerOrderItem[];
   totalQuantity: number;
-  itemsSubtotal: number;
+  productSubtotal: number;
   deliveryCharge: number;
   orderTotal: number;
-  productNamesText: string;
-  productSizesText: string;
-  itemsDescription: string;
+  hasItems: boolean;
 } {
-  const items = normalizeCustomerOrderItems(customer);
-  const totalQuantity = items.reduce((sum, it) => sum + Math.max(0, it.quantity), 0);
-  const itemsSubtotal =
+  const items = getCustomerOrderItems(customer);
+  const totalQuantity = items.reduce((sum, it) => sum + Math.max(0, Number(it.quantity) || 0), 0);
+  const productSubtotal =
     Math.round(
       items.reduce(
-        (sum, it) => sum + Math.max(0, it.quantity) * Math.max(0, it.unitPrice),
+        (sum, it) => sum + Math.max(0, Number(it.quantity) || 0) * Math.max(0, Number(it.unitPrice) || 0),
         0
       ) * 100
     ) / 100;
-  const deliveryCharge = Math.max(
-    0,
-    Math.round((Number(customer.deliveryCharge) || 0) * 100) / 100
-  );
-  const orderTotal = Math.round((itemsSubtotal + deliveryCharge) * 100) / 100;
-
-  const uniqueNames: string[] = [];
-  const uniqueSizes: string[] = [];
-  const seenNames = new Set<string>();
-  const seenSizes = new Set<string>();
-
-  for (const it of items) {
-    if (it.productName && !seenNames.has(it.productName.toLowerCase())) {
-      seenNames.add(it.productName.toLowerCase());
-      uniqueNames.push(it.productName);
-    }
-    if (it.productSize && !seenSizes.has(it.productSize.toLowerCase())) {
-      seenSizes.add(it.productSize.toLowerCase());
-      uniqueSizes.push(it.productSize);
-    }
-  }
-
-  const itemsDescription = items
-    .map((it) => {
-      const label = it.productName || 'Item';
-      const sizePart = it.productSize ? ` (${it.productSize})` : '';
-      const qtyPart = it.quantity > 0 ? ` × ${it.quantity}` : '';
-      const pricePart = it.unitPrice > 0 ? ` @ ৳${it.unitPrice}` : '';
-      return `${label}${sizePart}${qtyPart}${pricePart}`;
-    })
-    .join('; ');
+  const deliveryCharge = Math.max(0, Number(customer.deliveryCharge) || 0);
+  const orderTotal = Math.round((productSubtotal + deliveryCharge) * 100) / 100;
 
   return {
     items,
     totalQuantity,
-    itemsSubtotal,
+    productSubtotal,
     deliveryCharge,
     orderTotal,
-    productNamesText: uniqueNames.join(', '),
-    productSizesText: uniqueSizes.join(', '),
-    itemsDescription,
+    hasItems: items.length > 0,
   };
+}
+
+export function formatCustomerOrderItemsSummary(
+  customer: Pick<
+    Customer,
+    'items' | 'productName' | 'productSize' | 'quantity' | 'unitPrice' | 'orderDetails'
+  >
+): string {
+  const items = getCustomerOrderItems(customer);
+  const itemsDesc = items
+    .map((it, idx) => {
+      const namePart = it.productName || `Item ${idx + 1}`;
+      const sizePart = it.productSize ? ` (Size: ${it.productSize})` : '';
+      const qtyPart = it.quantity > 0 ? ` x${it.quantity}` : '';
+      const pricePart = it.unitPrice > 0 ? ` @Tk${it.unitPrice}` : '';
+      const prefix = items.length > 1 ? `${idx + 1}) ` : '';
+      return `${prefix}${namePart}${sizePart}${qtyPart}${pricePart}`;
+    })
+    .join(' | ');
+
+  return [itemsDesc, customer.orderDetails?.trim()].filter(Boolean).join(' · ');
 }
 
 export function resolveCustomerPayment(
   customer: Pick<
     Customer,
     | 'items'
+    | 'productName'
+    | 'productSize'
     | 'quantity'
     | 'unitPrice'
     | 'deliveryCharge'
@@ -832,7 +813,7 @@ export function resolveCustomerPayment(
   isFullPaid: boolean;
   hasDue: boolean;
 } {
-  const currentOrderTotal = getCustomerOrderSummary(customer).orderTotal;
+  const currentOrderTotal = getCustomerOrderTotals(customer).orderTotal;
   const spentTotal = Math.max(0, Math.round((Number(customer.totalSpent) || 0) * 100) / 100);
   const baseTotal = currentOrderTotal > 0 ? currentOrderTotal : spentTotal;
 
@@ -896,9 +877,6 @@ const CUSTOMER_ORDERS_CSV_HEADERS = [
   'RecipientCity(*)',
   'RecipientZone(*)',
   'RecipientArea',
-  'Products',
-  'ProductSizes',
-  'ProductsSubtotal',
   'DeliveryCharge',
   'AmountToCollect(*)',
   'PaidTk',
@@ -915,7 +893,6 @@ export function exportCustomersOrdersCsv(
   latestParcelByCustomer: Record<string, PathaoParcel> = {},
   serialById: Record<string, number> = {}
 ) {
-  let totalProductsSubtotalSum = 0;
   let totalDeliveryChargeSum = 0;
   let totalAmountToCollectSum = 0;
   let totalPaidTkSum = 0;
@@ -929,27 +906,18 @@ export function exportCustomersOrdersCsv(
       (c.serialNumber && c.serialNumber > 0 ? c.serialNumber : idx + 1);
     const orderDate = c.orderDate?.trim() || c.lastOrderDate?.trim() || '';
     const bookedDate = c.bookedDate?.trim() || '';
-    const summary = getCustomerOrderSummary(c);
-    const hasOrderMeta =
-      summary.items.length > 0 || summary.orderTotal > 0 || (Number(c.totalSpent) || 0) > 0;
-    const qty =
-      summary.items.length > 0
-        ? Math.max(1, Math.round(summary.totalQuantity || 1))
-        : hasOrderMeta
-        ? Math.max(1, Math.round(Number(c.quantity) || 1))
-        : 0;
-    const deliveryCharge = summary.deliveryCharge;
-    const currentOrderTotal = summary.orderTotal;
+    const totals = getCustomerOrderTotals(c);
+    const qty = Math.max(1, Math.round(totals.totalQuantity || Number(c.quantity) || 1));
+    const deliveryCharge = totals.deliveryCharge;
+    const currentOrderTotal = totals.orderTotal;
     const amountToCollect = Math.round(
       currentOrderTotal > 0 ? currentOrderTotal : c.totalSpent || 0
     );
-    const customerTotalSpent =
-      Math.round(
-        (Number(c.totalSpent) > 0 ? Number(c.totalSpent) : amountToCollect) * 100
-      ) / 100;
+    const customerTotalSpent = Math.round(
+      (Number(c.totalSpent) > 0 ? Number(c.totalSpent) : amountToCollect) * 100
+    ) / 100;
     const payment = resolveCustomerPayment(c);
 
-    totalProductsSubtotalSum += summary.itemsSubtotal;
     totalDeliveryChargeSum += Math.round(deliveryCharge);
     totalAmountToCollectSum += amountToCollect;
     totalPaidTkSum += payment.paidAmount;
@@ -958,20 +926,7 @@ export function exportCustomersOrdersCsv(
     totalQuantitySum += qty;
 
     const parcel = latestParcelByCustomer[c.id];
-    const productsCol =
-      summary.items.length > 0
-        ? summary.items
-            .map(
-              (it) =>
-                `${it.productName || 'Item'}${it.productSize ? ` (${it.productSize})` : ''} x${
-                  it.quantity > 0 ? it.quantity : 1
-                }`
-            )
-            .join(' | ')
-        : c.productName?.trim() || '';
-    const itemDesc = [summary.itemsDescription, c.orderDetails?.trim()]
-      .filter(Boolean)
-      .join(' · ');
+    const itemDesc = formatCustomerOrderItemsSummary(c);
 
     return [
       serialNumber,
@@ -987,9 +942,6 @@ export function exportCustomersOrdersCsv(
       c.district?.trim() || 'Dhaka',
       c.zone?.trim() || '',
       c.area?.trim() || '',
-      productsCol,
-      summary.productSizesText,
-      Math.round(summary.itemsSubtotal * 100) / 100,
       Math.round(deliveryCharge),
       amountToCollect,
       Math.round(payment.paidAmount * 100) / 100,
@@ -1017,9 +969,6 @@ export function exportCustomersOrdersCsv(
       '',
       '',
       '',
-      '',
-      '',
-      Math.round(totalProductsSubtotalSum * 100) / 100,
       Math.round(totalDeliveryChargeSum),
       Math.round(totalAmountToCollectSum),
       Math.round(totalPaidTkSum * 100) / 100,

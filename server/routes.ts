@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 import { z } from 'zod';
 import {
-  type AuthedRequest,
+  AuthedRequest,
   clearSessionCookie,
   createSessionForUser,
   enforceCsrfHeader,
@@ -33,7 +33,7 @@ import {
   readDirectoryEntries,
   readTenantLedger,
   saveTenantBlob,
-  type TenantLedgerData,
+  TenantLedgerData,
 } from './storage.ts';
 
 const BUSINESS_EXPENSE_CATEGORIES: Record<string, string> = {
@@ -105,68 +105,52 @@ function resolveExpensePaymentServer(input: {
   return { paidAmount: paid, dueAmount: due, paymentStatus };
 }
 
-function normalizeCustomerItemsServer(customer: {
-  items?: Array<{
-    id?: string;
-    productId?: string;
-    sku?: string;
-    productName?: string;
-    productSize?: string;
-    quantity?: number;
-    unitPrice?: number;
-  }>;
-  productName?: unknown;
-  productSize?: unknown;
-  quantity?: unknown;
-  unitPrice?: unknown;
-}) {
-  if (Array.isArray(customer.items) && customer.items.length > 0) {
-    const cleaned = customer.items
-      .slice(0, 30)
-      .map((item) => ({
-        ...(item.id ? { id: String(item.id).trim().slice(0, 64) } : {}),
-        ...(item.productId ? { productId: String(item.productId).trim().slice(0, 128) } : {}),
-        ...(item.sku ? { sku: String(item.sku).trim().slice(0, 60) } : {}),
-        productName: String(item.productName || '').trim().slice(0, 160),
-        productSize: String(item.productSize || '').trim().slice(0, 40),
-        quantity: Math.max(0, Math.min(99999, Number(item.quantity) || 0)),
-        unitPrice: clampMoney(item.unitPrice),
-      }))
-      .filter(
-        (item) =>
-          Boolean(item.productName) ||
-          Boolean(item.productSize) ||
-          item.unitPrice > 0
-      );
-    if (cleaned.length > 0) return cleaned;
+function getCustomerOrderTotalsServer(customer: Record<string, unknown>) {
+  const rawItems = Array.isArray(customer.items) ? customer.items : [];
+  const normalizedItems = rawItems
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+    .map((entry) => ({
+      productName: String(entry.productName || '').trim(),
+      productSize: String(entry.productSize || '').trim(),
+      quantity: Math.max(0, Math.min(99999, Number(entry.quantity) || 0)),
+      unitPrice: clampMoney(entry.unitPrice),
+    }))
+    .filter(
+      (item) =>
+        item.productName !== '' ||
+        item.productSize !== '' ||
+        item.unitPrice > 0 ||
+        item.quantity > 0
+    );
+
+  const deliveryCharge = Math.max(0, Number(customer.deliveryCharge) || 0);
+  if (normalizedItems.length > 0) {
+    const productSubtotal =
+      Math.round(
+        normalizedItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0) * 100
+      ) / 100;
+    const totalQuantity = normalizedItems.reduce((sum, item) => sum + item.quantity, 0);
+    return {
+      items: normalizedItems,
+      totalQuantity,
+      productSubtotal,
+      orderTotal: Math.round((productSubtotal + deliveryCharge) * 100) / 100,
+    };
   }
 
-  const legacyName = String(customer.productName || '').trim().slice(0, 160);
-  const legacySize = String(customer.productSize || '').trim().slice(0, 40);
-  const legacyQty = Math.max(0, Math.min(99999, Number(customer.quantity) || 0));
-  const legacyUnitPrice = clampMoney(customer.unitPrice);
-
-  if (legacyName || legacySize || legacyUnitPrice > 0) {
-    return [
-      {
-        productName: legacyName,
-        productSize: legacySize,
-        quantity: legacyQty > 0 ? legacyQty : 1,
-        unitPrice: legacyUnitPrice,
-      },
-    ];
-  }
-  return [];
+  const qty = Math.max(0, Number(customer.quantity) || 0);
+  const unitPrice = Math.max(0, Number(customer.unitPrice) || 0);
+  const productSubtotal = Math.round(qty * unitPrice * 100) / 100;
+  return {
+    items: [],
+    totalQuantity: qty,
+    productSubtotal,
+    orderTotal: Math.round((productSubtotal + deliveryCharge) * 100) / 100,
+  };
 }
 
 function resolveCustomerPaymentServer(customer: Record<string, unknown>) {
-  const items = normalizeCustomerItemsServer(
-    customer as Parameters<typeof normalizeCustomerItemsServer>[0]
-  );
-  const itemsSubtotal =
-    Math.round(items.reduce((sum, it) => sum + it.quantity * it.unitPrice, 0) * 100) / 100;
-  const deliveryCharge = Math.max(0, Number(customer.deliveryCharge) || 0);
-  const currentOrderTotal = Math.round((itemsSubtotal + deliveryCharge) * 100) / 100;
+  const currentOrderTotal = getCustomerOrderTotalsServer(customer).orderTotal;
   const spentTotal = Math.max(0, Math.round((Number(customer.totalSpent) || 0) * 100) / 100);
   const baseTotal = currentOrderTotal > 0 ? currentOrderTotal : spentTotal;
 
@@ -1156,10 +1140,8 @@ export function createApiRouter(): express.Router {
           ? ledger.expenses.find((e) => e.id === expenseId)
           : undefined;
         const thumb =
-          receipts[0]?.thumbDataUrl ||
-          (receipts[0]?.isExisting ? String(existing?.receiptThumb || '') : '') ||
           receipts.find((r) => r.thumbDataUrl)?.thumbDataUrl ||
-          '';
+          (receipts.length > 0 ? String(existing?.receiptThumb || '') : '');
         const resolvedBusinessId =
           values.mode === 'business'
             ? (businessId !== undefined ? businessId : String(existing?.businessId || '')).slice(0, 128)
@@ -1430,10 +1412,8 @@ export function createApiRouter(): express.Router {
           ? ledger.products.find((p) => p.id === productId)
           : undefined;
         const thumb =
-          photos[0]?.thumbDataUrl ||
-          (photos[0]?.isExisting ? String(existing?.thumbnailUrl || '') : '') ||
           photos.find((p) => p.thumbDataUrl)?.thumbDataUrl ||
-          '';
+          (photos.length > 0 ? String(existing?.thumbnailUrl || '') : '');
         const resolvedBusinessId = (
           businessId !== undefined ? businessId : String(existing?.businessId || '')
         ).slice(0, 128);
@@ -1608,12 +1588,14 @@ export function createApiRouter(): express.Router {
           storeName: z.string().trim().max(120).default(''),
           merchantOrderId: z.string().trim().max(64).default(''),
           itemWeight: z.coerce.number().min(0.1).max(500).default(0.5),
+          productName: z.string().trim().max(160).default(''),
+          productSize: z.string().trim().max(40).default(''),
+          quantity: z.coerce.number().min(0).max(99999).default(1),
+          unitPrice: z.coerce.number().min(0).max(999999999).default(0),
           items: z
             .array(
               z.object({
                 id: z.string().trim().max(64).optional(),
-                productId: z.string().trim().max(128).optional(),
-                sku: z.string().trim().max(60).default(''),
                 productName: z.string().trim().max(160).default(''),
                 productSize: z.string().trim().max(40).default(''),
                 quantity: z.coerce.number().min(0).max(99999).default(1),
@@ -1621,11 +1603,7 @@ export function createApiRouter(): express.Router {
               })
             )
             .max(30)
-            .default([]),
-          productName: z.string().trim().max(160).default(''),
-          productSize: z.string().trim().max(40).default(''),
-          quantity: z.coerce.number().min(0).max(99999).default(1),
-          unitPrice: z.coerce.number().min(0).max(999999999).default(0),
+            .optional(),
           deliveryCharge: z.coerce.number().min(0).max(999999999).default(0),
           paidAmount: z.coerce.number().min(0).max(999999999).default(0),
           dueAmount: z.coerce.number().min(0).max(999999999).default(0),
@@ -1657,51 +1635,60 @@ export function createApiRouter(): express.Router {
           businessId !== undefined ? businessId : String(existing?.businessId || '')
         ).slice(0, 128);
 
-        const normalizedItems = normalizeCustomerItemsServer({
-          items: values.items,
-          productName: values.productName,
-          productSize: values.productSize,
-          quantity: values.quantity,
-          unitPrice: values.unitPrice,
-        });
-        const totalItemQty = normalizedItems.reduce((sum, it) => sum + it.quantity, 0);
-        const productSubtotal =
-          Math.round(
-            normalizedItems.reduce((sum, it) => sum + it.quantity * it.unitPrice, 0) * 100
-          ) / 100;
+        const sanitizedItems = (values.items || [])
+          .map((item, idx) => ({
+            id: (item.id || `item_${idx + 1}`).slice(0, 64),
+            productName: item.productName.trim().slice(0, 160),
+            productSize: item.productSize.trim().slice(0, 40),
+            quantity: Math.max(0, Math.min(99999, Number(item.quantity) || 0)),
+            unitPrice: clampMoney(item.unitPrice),
+          }))
+          .filter(
+            (item) =>
+              item.productName !== '' ||
+              item.productSize !== '' ||
+              item.unitPrice > 0 ||
+              item.quantity > 0
+          );
 
-        const summaryNameList: string[] = [];
-        const seenSummaryNames = new Set<string>();
-        const summarySizeList: string[] = [];
-        const seenSummarySizes = new Set<string>();
-        for (const it of normalizedItems) {
-          if (it.productName && !seenSummaryNames.has(it.productName.toLowerCase())) {
-            seenSummaryNames.add(it.productName.toLowerCase());
-            summaryNameList.push(it.productName);
+        const deliveryCharge = clampMoney(values.deliveryCharge);
+        let quantity = Math.max(0, Math.min(99999, Number(values.quantity) || 0));
+        let unitPrice = clampMoney(values.unitPrice);
+        let resolvedProductName = values.productName.trim().slice(0, 160);
+        let resolvedProductSize = values.productSize.trim().slice(0, 40);
+        let productSubtotal = Math.round(quantity * unitPrice * 100) / 100;
+
+        if (sanitizedItems.length > 0) {
+          quantity = sanitizedItems.reduce((sum, item) => sum + item.quantity, 0);
+          productSubtotal =
+            Math.round(
+              sanitizedItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0) * 100
+            ) / 100;
+          unitPrice =
+            sanitizedItems.length === 1
+              ? sanitizedItems[0].unitPrice
+              : quantity > 0
+              ? Math.round((productSubtotal / quantity) * 100) / 100
+              : sanitizedItems[0].unitPrice;
+          const namesSummary = sanitizedItems
+            .map((item) => item.productName)
+            .filter(Boolean)
+            .join(', ');
+          if (namesSummary) {
+            resolvedProductName = namesSummary.slice(0, 160);
           }
-          if (it.productSize && !seenSummarySizes.has(it.productSize.toLowerCase())) {
-            seenSummarySizes.add(it.productSize.toLowerCase());
-            summarySizeList.push(it.productSize);
+          const sizesSummary = sanitizedItems
+            .map((item) => item.productSize)
+            .filter(Boolean)
+            .join(', ');
+          if (sizesSummary) {
+            resolvedProductSize = sizesSummary.slice(0, 40);
           }
         }
 
-        const summaryProductName = (summaryNameList.join(', ') || values.productName.trim()).slice(0, 160);
-        const summaryProductSize = (summarySizeList.join(', ') || values.productSize.trim()).slice(0, 40);
-        const quantity =
-          normalizedItems.length > 0
-            ? Math.max(0, Math.min(99999, totalItemQty))
-            : Math.max(0, Math.min(99999, Number(values.quantity) || 0));
-        const unitPrice =
-          normalizedItems.length === 1
-            ? normalizedItems[0].unitPrice
-            : normalizedItems.length > 1 && totalItemQty > 0
-            ? clampMoney(productSubtotal / totalItemQty)
-            : clampMoney(values.unitPrice);
-
-        const deliveryCharge = clampMoney(values.deliveryCharge);
         const orderAmount = Math.round((productSubtotal + deliveryCharge) * 100) / 100;
         const hasOrderInfo = Boolean(
-          normalizedItems.length > 0 || summaryProductName || productSubtotal > 0 || deliveryCharge > 0
+          resolvedProductName || sanitizedItems.length > 0 || productSubtotal > 0 || deliveryCharge > 0
         );
         const shouldIncrementOrder = existing ? Boolean(recordOrder && hasOrderInfo) : hasOrderInfo;
 
@@ -1720,14 +1707,10 @@ export function createApiRouter(): express.Router {
 
         const baseOrders = existing ? Number(existing.totalOrders) || 0 : 0;
         const baseSpent = existing ? Number(existing.totalSpent) || 0 : 0;
-        let nextOrders = shouldIncrementOrder ? Math.min(999999, baseOrders + 1) : baseOrders;
-        let nextSpent = shouldIncrementOrder
+        const nextOrders = shouldIncrementOrder ? Math.min(999999, baseOrders + 1) : baseOrders;
+        const nextSpent = shouldIncrementOrder
           ? Math.min(999999999, Math.round((baseSpent + orderAmount) * 100) / 100)
           : baseSpent;
-        if (existing && !shouldIncrementOrder && hasOrderInfo && baseOrders <= 1) {
-          nextOrders = 1;
-          nextSpent = Math.min(999999999, orderAmount);
-        }
         const nextLastOrderDate = shouldIncrementOrder
           ? resolvedOrderDate
           : existing
@@ -1777,11 +1760,11 @@ export function createApiRouter(): express.Router {
           storeName: (values.storeName || '').trim().slice(0, 120),
           merchantOrderId: (values.merchantOrderId || '').trim().slice(0, 64),
           itemWeight,
-          items: normalizedItems,
-          productName: summaryProductName,
-          productSize: summaryProductSize,
+          productName: resolvedProductName,
+          productSize: resolvedProductSize,
           quantity,
           unitPrice,
+          items: sanitizedItems,
           deliveryCharge,
           paidAmount,
           dueAmount,

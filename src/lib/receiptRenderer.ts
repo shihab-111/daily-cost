@@ -1,5 +1,5 @@
 import { CustomerReceiptFormValues } from './validators/schemas';
-import { formatMoney, resolveReceiptLogoUrl } from './utils';
+import { formatMoney, resolveReceiptLogoUrl, triggerBlobDownload } from './utils';
 
 function loadLogoImage(src: string): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null);
@@ -477,25 +477,22 @@ export async function downloadReceiptAsPng(
     canvas.toBlob((b) => resolve(b), 'image/png')
   );
   if (blob) {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${receipt.receiptNumber}.png`;
-    link.rel = 'noopener';
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    window.setTimeout(() => link.remove(), 1500);
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    triggerBlobDownload(blob, `${receipt.receiptNumber}.png`);
     return;
   }
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataUrl;
   link.download = `${receipt.receiptNumber}.png`;
+  link.rel = 'noopener';
+  link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
-  window.setTimeout(() => link.remove(), 1500);
+  window.setTimeout(() => {
+    if (link.parentNode) {
+      link.parentNode.removeChild(link);
+    }
+  }, 15000);
 }
 
 export async function downloadReceiptAsPdf(
@@ -517,7 +514,8 @@ export async function downloadReceiptAsPdf(
       format: [mmWidth, mmHeight],
     });
     pdf.addImage(dataUrl, 'PNG', 0, 0, mmWidth, mmHeight, undefined, 'FAST');
-    pdf.save(`${receipt.receiptNumber}.pdf`);
+    const blob = pdf.output('blob');
+    triggerBlobDownload(blob, `${receipt.receiptNumber}.pdf`);
     return;
   }
 
@@ -541,5 +539,6 @@ export async function downloadReceiptAsPdf(
   }
   const offsetX = (pageWidth - renderW) / 2;
   pdf.addImage(dataUrl, 'PNG', offsetX, margin, renderW, renderH, undefined, 'FAST');
-  pdf.save(`${receipt.receiptNumber}.pdf`);
+  const blob = pdf.output('blob');
+  triggerBlobDownload(blob, `${receipt.receiptNumber}.pdf`);
 }

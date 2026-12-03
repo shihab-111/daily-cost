@@ -94,16 +94,10 @@ export const productSchema = z.object({
 
 export const customerOrderItemSchema = z.object({
   id: z.string().trim().max(64).optional(),
-  productId: z.string().trim().max(128).optional(),
-  sku: z.string().trim().max(60).default(''),
   productName: z.string().trim().max(160).default(''),
   productSize: z.string().trim().max(40).default(''),
   quantity: z.coerce.number().min(0, 'Quantity cannot be negative.').max(99999).default(1),
-  unitPrice: z.coerce
-    .number()
-    .min(0, 'Tk per product cannot be negative.')
-    .max(999999999)
-    .default(0),
+  unitPrice: z.coerce.number().min(0, 'Tk per product cannot be negative.').max(999999999).default(0),
 });
 
 export const customerSchema = z.object({
@@ -155,11 +149,11 @@ export const customerSchema = z.object({
     .min(0.1, 'Weight must be at least 0.1 kg.')
     .max(500, 'Weight cannot exceed 500 kg.')
     .default(0.5),
-  items: z.array(customerOrderItemSchema).max(30).default([]),
   productName: z.string().trim().max(160).default(''),
   productSize: z.string().trim().max(40).default(''),
   quantity: z.coerce.number().min(0, 'Quantity cannot be negative.').max(99999).default(1),
   unitPrice: z.coerce.number().min(0, 'Tk per product cannot be negative.').max(999999999).default(0),
+  items: z.array(customerOrderItemSchema).max(30).optional(),
   deliveryCharge: z.coerce.number().min(0, 'Delivery charge cannot be negative.').max(999999999).default(0),
   paidAmount: z.coerce.number().min(0, 'Paid Tk cannot be negative.').max(999999999).default(0),
   dueAmount: z.coerce.number().min(0, 'Due Tk cannot be negative.').max(999999999).default(0),

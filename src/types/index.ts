@@ -185,10 +185,8 @@ export type CustomerOrderStatus =
 
 export interface CustomerOrderItem {
   id?: string;
-  productId?: string;
-  sku?: string;
   productName: string;
-  productSize: string;
+  productSize?: string;
   quantity: number;
   unitPrice: number;
 }
@@ -212,11 +210,11 @@ export interface Customer {
   storeName?: string;
   merchantOrderId?: string;
   itemWeight?: number;
-  items?: CustomerOrderItem[];
   productName?: string;
   productSize?: string;
   quantity?: number;
   unitPrice?: number;
+  items?: CustomerOrderItem[];
   deliveryCharge?: number;
   paidAmount?: number;
   dueAmount?: number;

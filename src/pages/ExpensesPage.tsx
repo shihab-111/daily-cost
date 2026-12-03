@@ -468,7 +468,7 @@ export const ExpensesPage: React.FC = () => {
             disabled={filteredExpenses.length === 0}
             onClick={() => exportExpensesCsv(filteredExpenses, categoryLabels)}
           >
-            <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+            <Download className="w-3.5 h-3.5 text-[#4ade80]" />
             <span>{t.common.exportCsv}</span>
           </Button>
           <Button
@@ -487,12 +487,12 @@ export const ExpensesPage: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
         {actionError && (
-          <div className="rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-700 dark:text-red-300">
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 flex items-center justify-between gap-3 text-xs text-red-300">
             <span>{actionError}</span>
             <button
               type="button"
               onClick={() => setActionError(null)}
-              className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer shrink-0"
+              className="text-zinc-400 hover:text-zinc-100 cursor-pointer shrink-0"
             >
               {t.common.close}
             </button>
@@ -503,40 +503,40 @@ export const ExpensesPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <Card className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{t.expenses.totalExpense}</p>
-                <p className="text-xl font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 mt-1 truncate">
+                <p className="text-xs text-zinc-400">{t.expenses.totalExpense}</p>
+                <p className="text-xl font-bold font-mono tabular-nums text-zinc-100 mt-1 truncate">
                   {formatMoney(totalFilteredBdt, 'BDT')}
                 </p>
                 <p className="text-[11px] text-zinc-500 mt-0.5 font-mono tabular-nums">
                   {filteredExpenses.length} {t.expenses.entries}
                 </p>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-[#27272a] flex items-center justify-center shrink-0">
-                <Receipt className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
+              <div className="w-10 h-10 rounded-lg bg-zinc-900 border border-[#27272a] flex items-center justify-center shrink-0">
+                <Receipt className="w-4 h-4 text-zinc-300" />
               </div>
             </Card>
 
             <Card className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{t.expenses.totalPaid}</p>
-                <p className="text-xl font-bold font-mono tabular-nums text-emerald-600 dark:text-[#4ade80] mt-1 truncate">
+                <p className="text-xs text-zinc-400">{t.expenses.totalPaid}</p>
+                <p className="text-xl font-bold font-mono tabular-nums text-[#4ade80] mt-1 truncate">
                   {formatMoney(totalPaidFilteredBdt, 'BDT')}
                 </p>
                 <p className="text-[11px] text-zinc-500 mt-0.5 font-mono tabular-nums">
                   {paymentStatusCounts.paid} {t.expenses.statusPaid}
                 </p>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-[#22c55e]/10 border border-emerald-200 dark:border-[#22c55e]/30 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#4ade80]" />
+              <div className="w-10 h-10 rounded-lg bg-[#22c55e]/10 border border-[#22c55e]/30 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-4 h-4 text-[#4ade80]" />
               </div>
             </Card>
 
             <Card className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{t.expenses.totalDue}</p>
+                <p className="text-xs text-zinc-400">{t.expenses.totalDue}</p>
                 <p
                   className={`text-xl font-bold font-mono tabular-nums mt-1 truncate ${
-                    totalDueFilteredBdt > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-700 dark:text-zinc-300'
+                    totalDueFilteredBdt > 0 ? 'text-amber-400' : 'text-zinc-300'
                   }`}
                 >
                   {formatMoney(totalDueFilteredBdt, 'BDT')}
@@ -548,13 +548,13 @@ export const ExpensesPage: React.FC = () => {
               <div
                 className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${
                   totalDueFilteredBdt > 0
-                    ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30'
-                    : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-[#27272a]'
+                    ? 'bg-amber-500/10 border-amber-500/30'
+                    : 'bg-zinc-900 border-[#27272a]'
                 }`}
               >
                 <Clock
                   className={`w-4 h-4 ${
-                    totalDueFilteredBdt > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400 dark:text-zinc-500'
+                    totalDueFilteredBdt > 0 ? 'text-amber-400' : 'text-zinc-500'
                   }`}
                 />
               </div>
@@ -566,7 +566,7 @@ export const ExpensesPage: React.FC = () => {
         <Card className="p-3.5 sm:p-4 space-y-3.5 sm:space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
@@ -576,12 +576,12 @@ export const ExpensesPage: React.FC = () => {
                     ? t.expenses.searchBusiness
                     : t.expenses.searchPersonal
                 }
-                className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
+                className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 text-base sm:text-sm bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
               />
             </div>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0">
-              <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
+              <div className="flex items-center gap-1 p-1 bg-[#09090b] border border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
                 {(
                   [
                     { id: 'all', label: t.common.all },
@@ -598,7 +598,7 @@ export const ExpensesPage: React.FC = () => {
                     className={`px-2.5 min-h-[36px] sm:min-h-0 py-1 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
                       datePreset === p.id
                         ? 'bg-[#22c55e] text-zinc-950 font-semibold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                        : 'text-zinc-400 hover:text-zinc-100'
                     }`}
                   >
                     {p.label}
@@ -611,30 +611,30 @@ export const ExpensesPage: React.FC = () => {
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    className="w-full sm:w-auto px-2.5 py-2 sm:py-1 text-base sm:text-xs font-mono bg-zinc-50 dark:bg-[#09090b] border border-zinc-300 dark:border-[#27272a] rounded-md text-zinc-900 dark:text-zinc-100"
+                    className="w-full sm:w-auto px-2.5 py-2 sm:py-1 text-base sm:text-xs font-mono bg-[#09090b] border border-[#27272a] rounded-md text-zinc-100"
                   />
                   <span className="text-xs text-zinc-500 text-center sm:text-left">-</span>
                   <input
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    className="w-full sm:w-auto px-2.5 py-2 sm:py-1 text-base sm:text-xs font-mono bg-zinc-50 dark:bg-[#09090b] border border-zinc-300 dark:border-[#27272a] rounded-md text-zinc-900 dark:text-zinc-100"
+                    className="w-full sm:w-auto px-2.5 py-2 sm:py-1 text-base sm:text-xs font-mono bg-[#09090b] border border-[#27272a] rounded-md text-zinc-100"
                   />
                 </div>
               )}
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-3 border-t border-zinc-200 dark:border-[#27272a]">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-3 border-t border-[#27272a]">
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0">
-              <div className="flex items-center gap-1 p-1 bg-zinc-100 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
+              <div className="flex items-center gap-1 p-1 bg-[#09090b] border border-[#27272a] rounded-lg overflow-x-auto no-scrollbar max-w-full">
                 <button
                   type="button"
                   onClick={() => setCategoryFilter('all')}
                   className={`px-3 min-h-[36px] sm:min-h-0 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
                     categoryFilter === 'all'
-                      ? 'bg-white dark:bg-[#18181b] text-emerald-700 dark:text-[#4ade80] shadow-xs dark:shadow-none'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                      ? 'bg-[#18181b] text-[#4ade80]'
+                      : 'text-zinc-400 hover:text-zinc-100'
                   }`}
                 >
                   {mode === 'business' ? t.expenses.allBusiness : t.expenses.allPersonal}
@@ -646,8 +646,8 @@ export const ExpensesPage: React.FC = () => {
                     onClick={() => setCategoryFilter(cat.key)}
                     className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] sm:min-h-0 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
                       categoryFilter === cat.key
-                        ? 'bg-white dark:bg-[#18181b] text-emerald-700 dark:text-[#4ade80] shadow-xs dark:shadow-none'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                        ? 'bg-[#18181b] text-[#4ade80]'
+                        : 'text-zinc-400 hover:text-zinc-100'
                     }`}
                   >
                     {cat.photoUrl && (
@@ -671,20 +671,20 @@ export const ExpensesPage: React.FC = () => {
                 }}
                 className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   manageCatsOpen
-                    ? 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border-emerald-300 dark:border-[#22c55e]/40'
-                    : 'bg-zinc-50 dark:bg-[#09090b] text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-[#27272a] hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white'
+                    ? 'bg-[#22c55e]/15 text-[#4ade80] border-[#22c55e]/40'
+                    : 'bg-[#09090b] text-zinc-300 border-[#27272a] hover:border-zinc-600 hover:text-zinc-100'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#4ade80]" />
                 <span>
                   {manageCatsOpen ? t.expenses.doneManaging : t.expenses.manageCategories}
                 </span>
               </button>
             </div>
 
-            <div className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
+            <div className="text-xs font-mono tabular-nums text-zinc-400 shrink-0">
               {filteredExpenses.length} {t.expenses.entries} · {t.expenses.total}:{' '}
-              <span className="text-emerald-600 dark:text-[#4ade80] font-semibold">
+              <span className="text-[#4ade80] font-semibold">
                 {formatMoney(totalFilteredBdt, 'BDT')}
               </span>
             </div>
@@ -692,32 +692,32 @@ export const ExpensesPage: React.FC = () => {
 
           {/* Payment Status Filter Strip (Business Mode) */}
           {mode === 'business' && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-zinc-200 dark:border-[#27272a]">
+            <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#27272a]">
               {(
                 [
                   {
                     id: 'all',
                     label: t.expenses.filterAllStatus,
                     count: paymentStatusCounts.all,
-                    activeClass: 'bg-zinc-200 dark:bg-[#18181b] text-zinc-900 dark:text-zinc-100 border-zinc-400 dark:border-zinc-600',
+                    activeClass: 'bg-[#18181b] text-zinc-100 border-zinc-600',
                   },
                   {
                     id: 'paid',
                     label: t.expenses.statusPaid,
                     count: paymentStatusCounts.paid,
-                    activeClass: 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border-emerald-300 dark:border-[#22c55e]/40',
+                    activeClass: 'bg-[#22c55e]/15 text-[#4ade80] border-[#22c55e]/40',
                   },
                   {
                     id: 'partial',
                     label: t.expenses.statusPartial,
                     count: paymentStatusCounts.partial,
-                    activeClass: 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40',
+                    activeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
                   },
                   {
                     id: 'due',
                     label: t.expenses.statusDue,
                     count: paymentStatusCounts.due,
-                    activeClass: 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 border-red-300 dark:border-red-500/40',
+                    activeClass: 'bg-red-500/15 text-red-400 border-red-500/40',
                   },
                 ] as const
               ).map((item) => (
@@ -728,7 +728,7 @@ export const ExpensesPage: React.FC = () => {
                   className={`inline-flex items-center gap-1.5 px-3 min-h-[36px] sm:min-h-[30px] py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                     paymentFilter === item.id
                       ? item.activeClass
-                      : 'bg-zinc-50 dark:bg-[#09090b] text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-[#27272a] hover:text-zinc-900 dark:hover:text-zinc-200'
+                      : 'bg-[#09090b] text-zinc-400 border-[#27272a] hover:text-zinc-200'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -741,7 +741,7 @@ export const ExpensesPage: React.FC = () => {
           )}
 
           {manageCatsOpen && (
-            <div className="p-3.5 sm:p-4 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] space-y-4">
+            <div className="p-3.5 sm:p-4 rounded-lg bg-[#09090b] border border-[#27272a] space-y-4">
               <input
                 ref={quickCatFileRef}
                 type="file"
@@ -770,7 +770,7 @@ export const ExpensesPage: React.FC = () => {
                         onChange={(e) => handleNewCatPhoto(e.target.files)}
                       />
                       {newCategoryPhoto ? (
-                        <div className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-zinc-200 dark:border-[#27272a]">
+                        <div className="relative w-11 h-11 sm:w-10 sm:h-10 rounded-lg overflow-hidden border border-[#27272a]">
                           <img
                             src={newCategoryPhoto}
                             alt="Category preview"
@@ -792,7 +792,7 @@ export const ExpensesPage: React.FC = () => {
                           disabled={processingCatPhoto}
                           onClick={() => newCatFileRef.current?.click()}
                           title={t.expenses.uploadPhoto}
-                          className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-dashed border-zinc-300 dark:border-[#27272a] hover:border-[#22c55e] bg-white dark:bg-[#121214] flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] transition-colors cursor-pointer"
+                          className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-dashed border-[#27272a] hover:border-[#22c55e] bg-[#121214] flex items-center justify-center text-zinc-400 hover:text-[#4ade80] transition-colors cursor-pointer"
                         >
                           <ImagePlus className="w-4 h-4" />
                         </button>
@@ -800,7 +800,7 @@ export const ExpensesPage: React.FC = () => {
                     </div>
 
                     <div className="flex-1 min-w-0 sm:min-w-[180px] space-y-1">
-                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                      <label className="block text-[11px] font-medium text-zinc-400">
                         {t.expenses.category}
                       </label>
                       <input
@@ -809,13 +809,13 @@ export const ExpensesPage: React.FC = () => {
                         value={newCategoryName}
                         onChange={(e) => setNewCategoryName(e.target.value)}
                         placeholder={t.expenses.addCategoryPlaceholder}
-                        className="w-full px-3 py-2 sm:py-1.5 text-base sm:text-xs bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
+                        className="w-full px-3 py-2 sm:py-1.5 text-base sm:text-xs bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-500 focus:outline-none focus:border-[#22c55e]"
                       />
                     </div>
                   </div>
 
                   <div className="w-full sm:w-24 space-y-1">
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                    <label className="block text-[11px] font-medium text-zinc-400">
                       {t.expenses.quantity}
                     </label>
                     <input
@@ -825,12 +825,12 @@ export const ExpensesPage: React.FC = () => {
                       value={newCategoryQty}
                       onChange={(e) => setNewCategoryQty(e.target.value)}
                       placeholder="0"
-                      className="w-full px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono tabular-nums bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono tabular-nums bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-600 focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
 
                   <div className="w-full sm:w-32 space-y-1">
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                    <label className="block text-[11px] font-medium text-zinc-400">
                       {t.expenses.perPiecePrice}
                     </label>
                     <input
@@ -840,7 +840,7 @@ export const ExpensesPage: React.FC = () => {
                       value={newCategoryUnitPrice}
                       onChange={(e) => setNewCategoryUnitPrice(e.target.value)}
                       placeholder="0.00"
-                      className="w-full px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono tabular-nums bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-lg placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-[#22c55e]"
+                      className="w-full px-2.5 py-2 sm:py-1.5 text-base sm:text-xs font-mono tabular-nums bg-[#121214] text-zinc-100 border border-[#27272a] rounded-lg placeholder:text-zinc-600 focus:outline-none focus:border-[#22c55e]"
                     />
                   </div>
 
@@ -863,7 +863,7 @@ export const ExpensesPage: React.FC = () => {
                         disabled={catSaving}
                         onClick={handleRestoreDefaults}
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-emerald-600 dark:text-[#4ade80]" />
+                        <RotateCcw className="w-3.5 h-3.5 text-[#4ade80]" />
                         {t.expenses.restoreDefaults}
                       </Button>
                     )}
@@ -871,9 +871,9 @@ export const ExpensesPage: React.FC = () => {
                 </div>
 
                 {(Number(newCategoryQty) > 0 || Number(newCategoryUnitPrice) > 0) && (
-                  <p className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <p className="text-[11px] font-mono tabular-nums text-zinc-400">
                     {Number(newCategoryQty) || 0} × {formatMoney(Number(newCategoryUnitPrice) || 0, defaultCurrency)} ={' '}
-                    <span className="text-emerald-600 dark:text-[#4ade80] font-semibold">
+                    <span className="text-[#4ade80] font-semibold">
                       {formatMoney(
                         (Number(newCategoryQty) || 0) * (Number(newCategoryUnitPrice) || 0),
                         defaultCurrency
@@ -883,10 +883,10 @@ export const ExpensesPage: React.FC = () => {
                 )}
               </form>
 
-              {catError && <p className="text-xs text-red-600 dark:text-red-400">{catError}</p>}
+              {catError && <p className="text-xs text-red-400">{catError}</p>}
 
               {/* Editable Category Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-1 border-t border-zinc-200 dark:border-[#27272a]">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-1 border-t border-[#27272a]">
                 {modeCategories.map((cat) => {
                   const isEditing = editingCatId === cat.id;
                   const qty = Number(cat.quantity || 0);
@@ -897,12 +897,12 @@ export const ExpensesPage: React.FC = () => {
                     return (
                       <div
                         key={cat.id}
-                        className="p-3 bg-white dark:bg-[#18181b] border border-emerald-400 dark:border-[#22c55e]/50 rounded-lg space-y-2.5"
+                        className="p-3 bg-[#18181b] border border-[#22c55e]/50 rounded-lg space-y-2.5"
                       >
                         <div className="flex items-center gap-2.5">
                           <div className="shrink-0">
                             {editCatPhoto ? (
-                              <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-zinc-200 dark:border-[#27272a]">
+                              <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#27272a]">
                                 <img
                                   src={editCatPhoto}
                                   alt={editCatLabel}
@@ -923,7 +923,7 @@ export const ExpensesPage: React.FC = () => {
                                 type="button"
                                 onClick={() => editCatFileRef.current?.click()}
                                 title={t.expenses.uploadPhoto}
-                                className="w-11 h-11 rounded-lg border border-dashed border-zinc-300 dark:border-[#27272a] hover:border-[#22c55e] bg-zinc-50 dark:bg-[#09090b] flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] cursor-pointer"
+                                className="w-11 h-11 rounded-lg border border-dashed border-[#27272a] hover:border-[#22c55e] bg-[#09090b] flex items-center justify-center text-zinc-400 hover:text-[#4ade80] cursor-pointer"
                               >
                                 <ImagePlus className="w-4 h-4" />
                               </button>
@@ -935,12 +935,12 @@ export const ExpensesPage: React.FC = () => {
                               maxLength={60}
                               value={editCatLabel}
                               onChange={(e) => setEditCatLabel(e.target.value)}
-                              className="w-full px-2.5 py-1.5 sm:py-1 text-base sm:text-xs bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2.5 py-1.5 sm:py-1 text-base sm:text-xs bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                             />
                             <button
                               type="button"
                               onClick={() => editCatFileRef.current?.click()}
-                              className="text-[11px] text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
+                              className="text-[11px] text-[#4ade80] hover:underline cursor-pointer"
                             >
                               {editCatPhoto ? t.expenses.changePhoto : t.expenses.uploadPhoto}
                             </button>
@@ -949,7 +949,7 @@ export const ExpensesPage: React.FC = () => {
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-0.5">
+                            <label className="block text-[10px] text-zinc-400 mb-0.5">
                               {t.expenses.quantity}
                             </label>
                             <input
@@ -959,11 +959,11 @@ export const ExpensesPage: React.FC = () => {
                               value={editCatQty}
                               onChange={(e) => setEditCatQty(e.target.value)}
                               placeholder="0"
-                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-zinc-600 dark:text-zinc-400 mb-0.5">
+                            <label className="block text-[10px] text-zinc-400 mb-0.5">
                               {t.expenses.perPiecePrice}
                             </label>
                             <input
@@ -973,7 +973,7 @@ export const ExpensesPage: React.FC = () => {
                               value={editCatUnitPrice}
                               onChange={(e) => setEditCatUnitPrice(e.target.value)}
                               placeholder="0.00"
-                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                              className="w-full px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono tabular-nums bg-[#09090b] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                             />
                           </div>
                         </div>
@@ -982,7 +982,7 @@ export const ExpensesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setEditingCatId(null)}
-                            className="px-2.5 min-h-[36px] sm:min-h-0 py-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 rounded cursor-pointer"
+                            className="px-2.5 min-h-[36px] sm:min-h-0 py-1 text-xs text-zinc-400 hover:text-zinc-200 rounded cursor-pointer"
                           >
                             {t.expenses.cancelEdit}
                           </button>
@@ -1004,7 +1004,7 @@ export const ExpensesPage: React.FC = () => {
                   return (
                     <div
                       key={cat.id}
-                      className="flex items-center justify-between gap-2.5 p-2.5 bg-white dark:bg-[#121214] border border-zinc-200 dark:border-[#27272a] rounded-lg"
+                      className="flex items-center justify-between gap-2.5 p-2.5 bg-[#121214] border border-[#27272a] rounded-lg"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {cat.photoUrl ? (
@@ -1022,7 +1022,7 @@ export const ExpensesPage: React.FC = () => {
                                 },
                               ])
                             }
-                            className="w-10 h-10 rounded-md overflow-hidden border border-zinc-200 dark:border-[#27272a] shrink-0 cursor-pointer"
+                            className="w-10 h-10 rounded-md overflow-hidden border border-[#27272a] shrink-0 cursor-pointer"
                           >
                             <img
                               src={cat.photoUrl}
@@ -1041,22 +1041,22 @@ export const ExpensesPage: React.FC = () => {
                               quickCatFileRef.current?.click();
                             }}
                             title={t.expenses.uploadPhoto}
-                            className="w-10 h-10 rounded-md bg-zinc-50 dark:bg-[#09090b] border border-dashed border-zinc-300 dark:border-[#27272a] hover:border-[#22c55e] flex items-center justify-center text-zinc-400 dark:text-zinc-500 hover:text-emerald-600 dark:hover:text-[#4ade80] shrink-0 cursor-pointer"
+                            className="w-10 h-10 rounded-md bg-[#09090b] border border-dashed border-[#27272a] hover:border-[#22c55e] flex items-center justify-center text-zinc-500 hover:text-[#4ade80] shrink-0 cursor-pointer"
                           >
                             <Tag className="w-4 h-4" />
                           </button>
                         )}
                         <div className="min-w-0">
-                          <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          <div className="text-xs font-medium text-zinc-100 truncate">
                             {cat.label}
                           </div>
                           {(qty > 0 || unitPrice > 0) && (
-                            <div className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                            <div className="text-[11px] font-mono tabular-nums text-zinc-400 truncate mt-0.5">
                               {qty > 0 ? `${qty} pcs` : ''}
                               {qty > 0 && unitPrice > 0 ? ' · ' : ''}
                               {unitPrice > 0 ? `${formatMoney(unitPrice, defaultCurrency)}/pc` : ''}
                               {catTotal > 0 ? (
-                                <span className="text-emerald-600 dark:text-[#4ade80]">
+                                <span className="text-[#4ade80]">
                                   {' '}
                                   · {formatMoney(catTotal, defaultCurrency)}
                                 </span>
@@ -1075,7 +1075,7 @@ export const ExpensesPage: React.FC = () => {
                           }}
                           title={cat.photoUrl ? t.expenses.changePhoto : t.expenses.uploadPhoto}
                           aria-label={`${t.expenses.uploadPhoto} ${cat.label}`}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] rounded cursor-pointer"
+                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-[#4ade80] rounded cursor-pointer"
                         >
                           <ImagePlus className="w-3.5 h-3.5" />
                         </button>
@@ -1084,24 +1084,24 @@ export const ExpensesPage: React.FC = () => {
                           onClick={() => startEditingCategory(cat)}
                           title={t.expenses.editCategory}
                           aria-label={`${t.expenses.editCategory} ${cat.label}`}
-                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] rounded cursor-pointer"
+                          className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-[#4ade80] rounded cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         {confirmDeleteCatId === cat.id ? (
-                          <div className="inline-flex items-center gap-1.5 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded px-2 py-1">
+                          <div className="inline-flex items-center gap-1.5 bg-red-500/10 border border-red-500/30 rounded px-2 py-1">
                             <button
                               type="button"
                               disabled={catSaving}
                               onClick={() => void handleDeleteCategory(cat.id, cat.key)}
-                              className="text-[11px] font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                              className="text-[11px] font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                             >
                               {t.common.delete}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteCatId(null)}
-                              className="text-[11px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                              className="text-[11px] text-zinc-400 hover:text-zinc-200 cursor-pointer"
                             >
                               {t.common.no}
                             </button>
@@ -1112,7 +1112,7 @@ export const ExpensesPage: React.FC = () => {
                             onClick={() => setConfirmDeleteCatId(cat.id)}
                             aria-label={`${t.expenses.deleteCategoryTitle} ${cat.label}`}
                             title={t.expenses.deleteCategoryTitle}
-                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 rounded cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 text-zinc-400 hover:text-red-400 rounded cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1131,13 +1131,13 @@ export const ExpensesPage: React.FC = () => {
           {loading ? (
             <div className="p-6 space-y-3">
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-12 bg-zinc-200 dark:bg-zinc-900 rounded-lg animate-pulse" />
+                <div key={n} className="h-12 bg-zinc-900 rounded-lg animate-pulse" />
               ))}
             </div>
           ) : filteredExpenses.length === 0 ? (
             <div className="p-12 text-center">
-              <Receipt className="w-8 h-8 text-zinc-400 dark:text-zinc-600 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <Receipt className="w-8 h-8 text-zinc-600 mx-auto mb-3" />
+              <p className="text-sm font-semibold text-zinc-200">
                 {t.expenses.noExpensesTitle}
               </p>
               <p className="text-xs text-zinc-500 mt-1">
@@ -1158,7 +1158,7 @@ export const ExpensesPage: React.FC = () => {
           ) : (
             <>
               {/* Mobile Expense Cards */}
-              <div className="md:hidden divide-y divide-zinc-200 dark:divide-[#27272a]">
+              <div className="md:hidden divide-y divide-[#27272a]">
                 {filteredExpenses.map((exp) => {
                   const catItem = categoryMap[exp.category];
                   const expQty = Number(exp.quantity || 0);
@@ -1171,7 +1171,7 @@ export const ExpensesPage: React.FC = () => {
                     <div key={exp.id} className="p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                          <span className="font-mono tabular-nums text-zinc-400">
                             {exp.date} · {exp.paymentMethod}
                           </span>
                           {mode === 'business' && (
@@ -1179,10 +1179,10 @@ export const ExpensesPage: React.FC = () => {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border ${
                                   payment.paymentStatus === 'paid'
-                                    ? 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border-emerald-200 dark:border-[#22c55e]/30'
+                                    ? 'bg-[#22c55e]/15 text-[#4ade80] border-[#22c55e]/30'
                                     : payment.paymentStatus === 'partial'
-                                    ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
-                                    : 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/30'
+                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                    : 'bg-red-500/15 text-red-400 border-red-500/30'
                                 }`}
                               >
                                 {payment.paymentStatus === 'paid'
@@ -1195,11 +1195,11 @@ export const ExpensesPage: React.FC = () => {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="block text-sm font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+                          <span className="block text-sm font-mono tabular-nums font-semibold text-zinc-100">
                             {formatMoney(exp.amount, exp.currency)}
                           </span>
                           {mode === 'business' && payment.dueAmount > 0 && (
-                            <span className="block text-[11px] font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">
+                            <span className="block text-[11px] font-mono tabular-nums text-amber-400 mt-0.5">
                               {t.expenses.statusDue}: {formatMoney(payment.dueAmount, exp.currency)}
                             </span>
                           )}
@@ -1222,7 +1222,7 @@ export const ExpensesPage: React.FC = () => {
                                 },
                               ])
                             }
-                            className="w-10 h-10 rounded-md overflow-hidden border border-zinc-200 dark:border-[#27272a] shrink-0 cursor-pointer"
+                            className="w-10 h-10 rounded-md overflow-hidden border border-[#27272a] shrink-0 cursor-pointer"
                           >
                             <img
                               src={catItem.photoUrl}
@@ -1235,17 +1235,17 @@ export const ExpensesPage: React.FC = () => {
                           </button>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-snug">
+                          <p className="text-sm font-medium text-zinc-100 leading-snug">
                             {exp.title}
                           </p>
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 break-words">
-                            <span className="text-emerald-600 dark:text-[#4ade80]">
+                          <p className="text-xs text-zinc-400 mt-1 break-words">
+                            <span className="text-[#4ade80]">
                               {resolveCategoryLabel(exp.category, categoryLabels)}
                             </span>
                             {(expQty > 0 || expUnitPrice > 0) && (
                               <>
-                                <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span>
-                                <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
+                                <span className="mx-1.5 text-zinc-600">·</span>
+                                <span className="font-mono tabular-nums text-zinc-300">
                                   {expQty > 0 ? `${expQty} pcs` : ''}
                                   {expQty > 0 && expUnitPrice > 0 ? ' × ' : ''}
                                   {expUnitPrice > 0
@@ -1254,17 +1254,17 @@ export const ExpensesPage: React.FC = () => {
                                 </span>
                               </>
                             )}
-                            <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span>
+                            <span className="mx-1.5 text-zinc-600">·</span>
                             <span>{renderCategoryContext(exp)}</span>
                           </p>
                           {mode === 'business' && payment.dueAmount > 0 && (
-                            <p className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 mt-1">
-                              <span className="text-emerald-600 dark:text-[#4ade80]">
+                            <p className="text-[11px] font-mono tabular-nums text-zinc-400 mt-1">
+                              <span className="text-[#4ade80]">
                                 {t.expenses.statusPaid}:{' '}
                                 {formatMoney(payment.paidAmount, exp.currency)}
                               </span>
-                              <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span>
-                              <span className="text-amber-600 dark:text-amber-400">
+                              <span className="mx-1.5 text-zinc-600">·</span>
+                              <span className="text-amber-400">
                                 {t.expenses.statusDue}:{' '}
                                 {formatMoney(payment.dueAmount, exp.currency)}
                               </span>
@@ -1274,7 +1274,7 @@ export const ExpensesPage: React.FC = () => {
                       </div>
 
                       {mode === 'business' && isPaying && payment.dueAmount > 0 && (
-                        <div className="flex items-center gap-2 p-2 rounded-lg bg-zinc-50 dark:bg-[#09090b] border border-emerald-300 dark:border-[#22c55e]/40">
+                        <div className="flex items-center gap-2 p-2 rounded-lg bg-[#09090b] border border-[#22c55e]/40">
                           <input
                             type="number"
                             step="0.01"
@@ -1283,7 +1283,7 @@ export const ExpensesPage: React.FC = () => {
                             value={quickPayAmount}
                             onChange={(e) => setQuickPayAmount(e.target.value)}
                             placeholder={`${t.expenses.addPaymentPlaceholder} (max ${payment.dueAmount})`}
-                            className="flex-1 min-w-0 px-2.5 py-2 text-base sm:text-xs font-mono tabular-nums bg-white dark:bg-[#121214] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
+                            className="flex-1 min-w-0 px-2.5 py-2 text-base sm:text-xs font-mono tabular-nums bg-[#121214] text-zinc-100 border border-[#27272a] rounded-md focus:outline-none focus:border-[#22c55e]"
                           />
                           <Button
                             type="button"
@@ -1305,33 +1305,33 @@ export const ExpensesPage: React.FC = () => {
                               setQuickPayAmount('');
                             }}
                             aria-label={t.common.close}
-                            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                            className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center text-zinc-400 hover:text-zinc-200 cursor-pointer"
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-[#27272a]/70">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#27272a]/70">
                         <div className="flex items-center gap-2">
                           {exp.receiptCount > 0 && exp.receiptThumb ? (
                             <button
                               type="button"
                               onClick={() => openReceiptsLightbox(exp)}
-                              className="inline-flex items-center gap-2 min-h-[38px] text-xs text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-2 min-h-[38px] text-xs text-[#4ade80] hover:underline cursor-pointer"
                             >
                               <img
                                 src={exp.receiptThumb}
                                 alt="Receipt"
                                 referrerPolicy="no-referrer"
-                                className="w-8 h-8 rounded object-cover border border-zinc-200 dark:border-[#27272a]"
+                                className="w-8 h-8 rounded object-cover border border-[#27272a]"
                               />
                               <span className="font-mono tabular-nums">
                                 {exp.receiptCount} {t.expenses.receipt}
                               </span>
                             </button>
                           ) : (
-                            <span className="text-xs text-zinc-400 dark:text-zinc-600">—</span>
+                            <span className="text-xs text-zinc-600">—</span>
                           )}
                         </div>
 
@@ -1345,7 +1345,7 @@ export const ExpensesPage: React.FC = () => {
                                   setPayingExpenseId(isPaying ? null : exp.id);
                                   setQuickPayAmount(String(payment.dueAmount));
                                 }}
-                                className="min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-medium bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-lg cursor-pointer"
+                                className="min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-medium bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 rounded-lg cursor-pointer"
                               >
                                 <Wallet className="w-3.5 h-3.5" />
                                 <span>{t.expenses.addPayment}</span>
@@ -1354,7 +1354,7 @@ export const ExpensesPage: React.FC = () => {
                                 type="button"
                                 disabled={isUpdatingPay}
                                 onClick={() => handleMarkFullPaid(exp)}
-                                className="min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-medium bg-emerald-50 dark:bg-[#22c55e]/15 border border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80] hover:bg-emerald-100 dark:hover:bg-[#22c55e]/25 rounded-lg cursor-pointer"
+                                className="min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-medium bg-[#22c55e]/15 border border-[#22c55e]/30 text-[#4ade80] hover:bg-[#22c55e]/25 rounded-lg cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>{t.expenses.markFullPaid}</span>
@@ -1368,24 +1368,24 @@ export const ExpensesPage: React.FC = () => {
                               setModalOpen(true);
                             }}
                             aria-label={`Edit ${exp.title}`}
-                            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-[#4ade80] rounded-lg cursor-pointer"
+                            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center bg-[#09090b] border border-[#27272a] text-zinc-300 hover:text-[#4ade80] rounded-lg cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           {confirmDeleteId === exp.id ? (
-                            <div className="inline-flex items-center gap-2 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
+                            <div className="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-2.5 min-h-[40px]">
                               <button
                                 type="button"
                                 disabled={deletingExpenseId === exp.id}
                                 onClick={() => void handleDeleteExpense(exp)}
-                                className="text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                                className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                               >
                                 {t.common.no}
                               </button>
@@ -1395,7 +1395,7 @@ export const ExpensesPage: React.FC = () => {
                               type="button"
                               onClick={() => setConfirmDeleteId(exp.id)}
                               aria-label={`Delete ${exp.title}`}
-                              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center bg-zinc-50 dark:bg-[#09090b] border border-zinc-200 dark:border-[#27272a] text-zinc-600 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 rounded-lg cursor-pointer"
+                              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center bg-[#09090b] border border-[#27272a] text-zinc-300 hover:text-red-400 rounded-lg cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1411,7 +1411,7 @@ export const ExpensesPage: React.FC = () => {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-200 dark:border-[#27272a] bg-zinc-50 dark:bg-[#121214] text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <tr className="border-b border-[#27272a] bg-[#121214] text-xs font-medium text-zinc-400">
                     <th className="py-3 px-4">{t.expenses.date}</th>
                     <th className="py-3 px-4">{t.expenses.titleDetails}</th>
                     <th className="py-3 px-4 hidden md:table-cell">{t.expenses.payment}</th>
@@ -1423,7 +1423,7 @@ export const ExpensesPage: React.FC = () => {
                     <th className="py-3 px-4 text-right">{t.common.actions}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-[#27272a] text-sm">
+                <tbody className="divide-y divide-[#27272a] text-sm">
                   {filteredExpenses.map((exp) => {
                     const catItem = categoryMap[exp.category];
                     const expQty = Number(exp.quantity || 0);
@@ -1432,8 +1432,8 @@ export const ExpensesPage: React.FC = () => {
                     const isPaying = payingExpenseId === exp.id;
                     const isUpdatingPay = updatingPaymentId === exp.id;
                     return (
-                    <tr key={exp.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors">
-                      <td className="py-3 px-4 text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                    <tr key={exp.id} className="hover:bg-zinc-900/60 transition-colors">
+                      <td className="py-3 px-4 text-xs font-mono tabular-nums text-zinc-400 whitespace-nowrap">
                         {exp.date}
                       </td>
                       <td className="py-3 px-4 max-w-md">
@@ -1453,7 +1453,7 @@ export const ExpensesPage: React.FC = () => {
                                   },
                                 ])
                               }
-                              className="w-8 h-8 rounded-md overflow-hidden border border-zinc-200 dark:border-[#27272a] shrink-0 cursor-pointer"
+                              className="w-8 h-8 rounded-md overflow-hidden border border-[#27272a] shrink-0 cursor-pointer"
                             >
                               <img
                                 src={catItem.photoUrl}
@@ -1464,17 +1464,17 @@ export const ExpensesPage: React.FC = () => {
                             </button>
                           )}
                           <div className="min-w-0">
-                            <div className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                            <div className="font-medium text-zinc-100 truncate">
                               {exp.title}
                             </div>
-                            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                              <span className="text-emerald-600 dark:text-[#4ade80]">
+                            <div className="text-xs text-zinc-400 mt-0.5 truncate">
+                              <span className="text-[#4ade80]">
                                 {resolveCategoryLabel(exp.category, categoryLabels)}
                               </span>
                               {(expQty > 0 || expUnitPrice > 0) && (
                                 <>
-                                  <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span>
-                                  <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
+                                  <span className="mx-1.5 text-zinc-600">·</span>
+                                  <span className="font-mono tabular-nums text-zinc-300">
                                     {expQty > 0 ? `${expQty} pcs` : ''}
                                     {expQty > 0 && expUnitPrice > 0 ? ' × ' : ''}
                                     {expUnitPrice > 0
@@ -1483,13 +1483,13 @@ export const ExpensesPage: React.FC = () => {
                                   </span>
                                 </>
                               )}
-                              <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span>
+                              <span className="mx-1.5 text-zinc-600">·</span>
                               <span>{renderCategoryContext(exp)}</span>
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 hidden md:table-cell text-xs text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
+                      <td className="py-3 px-4 hidden md:table-cell text-xs text-zinc-300 whitespace-nowrap">
                         {exp.paymentMethod}
                       </td>
                       <td className="py-3 px-4">
@@ -1497,20 +1497,20 @@ export const ExpensesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openReceiptsLightbox(exp)}
-                            className="inline-flex items-center gap-2 text-xs text-emerald-600 dark:text-[#4ade80] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-2 text-xs text-[#4ade80] hover:underline cursor-pointer"
                           >
                             <img
                               src={exp.receiptThumb}
                               alt="Receipt"
                               referrerPolicy="no-referrer"
-                              className="w-8 h-8 rounded object-cover border border-zinc-200 dark:border-[#27272a]"
+                              className="w-8 h-8 rounded object-cover border border-[#27272a]"
                             />
                             <span className="font-mono tabular-nums">
                               {exp.receiptCount}
                             </span>
                           </button>
                         ) : (
-                          <span className="text-xs text-zinc-400 dark:text-zinc-600">—</span>
+                          <span className="text-xs text-zinc-600">—</span>
                         )}
                       </td>
                       {mode === 'business' && (
@@ -1519,10 +1519,10 @@ export const ExpensesPage: React.FC = () => {
                             <span
                               className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded border ${
                                 payment.paymentStatus === 'paid'
-                                  ? 'bg-emerald-50 dark:bg-[#22c55e]/15 text-emerald-700 dark:text-[#4ade80] border-emerald-200 dark:border-[#22c55e]/30'
+                                  ? 'bg-[#22c55e]/15 text-[#4ade80] border-[#22c55e]/30'
                                   : payment.paymentStatus === 'partial'
-                                  ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
-                                  : 'bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400 border-red-200 dark:border-red-500/30'
+                                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                  : 'bg-red-500/15 text-red-400 border-red-500/30'
                               }`}
                             >
                               {payment.paymentStatus === 'paid'
@@ -1533,11 +1533,11 @@ export const ExpensesPage: React.FC = () => {
                             </span>
                             {payment.dueAmount > 0 && (
                               <div className="text-[11px] font-mono tabular-nums space-x-2">
-                                <span className="text-emerald-600 dark:text-[#4ade80]">
+                                <span className="text-[#4ade80]">
                                   {t.expenses.statusPaid}:{' '}
                                   {formatMoney(payment.paidAmount, exp.currency)}
                                 </span>
-                                <span className="text-amber-600 dark:text-amber-400 font-medium">
+                                <span className="text-amber-400 font-medium">
                                   {t.expenses.statusDue}:{' '}
                                   {formatMoney(payment.dueAmount, exp.currency)}
                                 </span>
@@ -1553,7 +1553,7 @@ export const ExpensesPage: React.FC = () => {
                                   value={quickPayAmount}
                                   onChange={(e) => setQuickPayAmount(e.target.value)}
                                   placeholder={t.expenses.addPaymentPlaceholder}
-                                  className="w-28 px-2 py-1 text-xs font-mono tabular-nums bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 border border-emerald-400 dark:border-[#22c55e]/50 rounded focus:outline-none"
+                                  className="w-28 px-2 py-1 text-xs font-mono tabular-nums bg-[#09090b] text-zinc-100 border border-[#22c55e]/50 rounded focus:outline-none"
                                 />
                                 <button
                                   type="button"
@@ -1573,7 +1573,7 @@ export const ExpensesPage: React.FC = () => {
                                     setPayingExpenseId(null);
                                     setQuickPayAmount('');
                                   }}
-                                  className="p-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                                  className="p-1 text-zinc-400 hover:text-zinc-200 cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
                                 </button>
@@ -1582,7 +1582,7 @@ export const ExpensesPage: React.FC = () => {
                           </div>
                         </td>
                       )}
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-zinc-100 whitespace-nowrap">
                         {formatMoney(exp.amount, exp.currency)}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -1597,7 +1597,7 @@ export const ExpensesPage: React.FC = () => {
                                   setQuickPayAmount(String(payment.dueAmount));
                                 }}
                                 title={t.expenses.addPayment}
-                                className="px-2 py-1 text-xs font-medium bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded-md cursor-pointer"
+                                className="px-2 py-1 text-xs font-medium bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 rounded-md cursor-pointer"
                               >
                                 {t.expenses.addPayment}
                               </button>
@@ -1606,7 +1606,7 @@ export const ExpensesPage: React.FC = () => {
                                 disabled={isUpdatingPay}
                                 onClick={() => handleMarkFullPaid(exp)}
                                 title={t.expenses.markFullPaid}
-                                className="px-2 py-1 text-xs font-medium bg-emerald-50 dark:bg-[#22c55e]/15 border border-emerald-200 dark:border-[#22c55e]/30 text-emerald-700 dark:text-[#4ade80] hover:bg-emerald-100 dark:hover:bg-[#22c55e]/25 rounded-md cursor-pointer"
+                                className="px-2 py-1 text-xs font-medium bg-[#22c55e]/15 border border-[#22c55e]/30 text-[#4ade80] hover:bg-[#22c55e]/25 rounded-md cursor-pointer"
                               >
                                 {t.expenses.markFullPaid}
                               </button>
@@ -1619,24 +1619,24 @@ export const ExpensesPage: React.FC = () => {
                               setModalOpen(true);
                             }}
                             aria-label={`Edit ${exp.title}`}
-                            className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-[#4ade80] rounded-md cursor-pointer"
+                            className="p-1.5 text-zinc-400 hover:text-[#4ade80] rounded-md cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           {confirmDeleteId === exp.id ? (
-                            <div className="inline-flex items-center gap-1 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded px-2 py-0.5">
+                            <div className="inline-flex items-center gap-1 bg-red-500/10 border border-red-500/30 rounded px-2 py-0.5">
                               <button
                                 type="button"
                                 disabled={deletingExpenseId === exp.id}
                                 onClick={() => void handleDeleteExpense(exp)}
-                                className="text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:opacity-50 cursor-pointer"
+                                className="text-xs font-semibold text-red-400 hover:text-red-300 disabled:opacity-50 cursor-pointer"
                               >
                                 {t.common.delete}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                                className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                               >
                                 {t.common.no}
                               </button>
@@ -1646,7 +1646,7 @@ export const ExpensesPage: React.FC = () => {
                               type="button"
                               onClick={() => setConfirmDeleteId(exp.id)}
                               aria-label={`Delete ${exp.title}`}
-                              className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 rounded-md cursor-pointer"
+                              className="p-1.5 text-zinc-400 hover:text-red-400 rounded-md cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

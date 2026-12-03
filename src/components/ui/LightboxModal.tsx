@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { triggerBlobDownload } from '../../lib/utils';
 
 export interface LightboxImageItem {
   id: string;
@@ -43,20 +44,31 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
 
   if (!current) return null;
 
-  const handleDownload = () => {
-    const link = document.createElement('a');
-    link.href = current.dataUrl;
-    link.download = current.fileName || 'asset.jpg';
-    link.rel = 'noopener';
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    window.setTimeout(() => link.remove(), 1500);
+  const handleDownload = async () => {
+    const filename = current.fileName || 'asset.jpg';
+    try {
+      const response = await fetch(current.dataUrl);
+      const blob = await response.blob();
+      triggerBlobDownload(blob, filename);
+    } catch {
+      const link = document.createElement('a');
+      link.href = current.dataUrl;
+      link.download = filename;
+      link.rel = 'noopener';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      window.setTimeout(() => {
+        if (link.parentNode) {
+          link.parentNode.removeChild(link);
+        }
+      }, 15000);
+    }
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-3 sm:p-6 no-print"
+      className="keep-dark fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-3 sm:p-6 no-print"
       role="dialog"
       aria-modal="true"
       aria-label="Asset Viewer"
@@ -72,7 +84,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={handleDownload}
+            onClick={() => void handleDownload()}
             className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 text-xs font-medium bg-[#18181b] border border-[#27272a] hover:bg-zinc-800 rounded-lg cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#4ade80]" />

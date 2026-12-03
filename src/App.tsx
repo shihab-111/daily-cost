@@ -43,8 +43,8 @@ const ProfilePage = lazy(() =>
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 const RouteLoadingFallback: React.FC = () => (
-  <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] flex items-center justify-center">
-    <div className="w-6 h-6 border-2 border-zinc-300 dark:border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
+  <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+    <div className="w-6 h-6 border-2 border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
   </div>
 );
 
@@ -54,10 +54,10 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (authLoading || verifyingTenant) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] flex items-center justify-center">
-        <div className="flex items-center gap-3 px-5 py-3.5 bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-[#27272a] rounded-xl shadow-xs dark:shadow-none">
-          <div className="w-4 h-4 border-2 border-zinc-300 dark:border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
-          <span className="text-sm text-zinc-800 dark:text-zinc-200">{t.common.verifyingWorkspace}</span>
+      <div className="min-h-screen bg-[#09090b] flex items-center justify-center">
+        <div className="flex items-center gap-3 px-5 py-3.5 bg-[#18181b] border border-[#27272a] rounded-xl">
+          <div className="w-4 h-4 border-2 border-zinc-700 border-t-[#22c55e] rounded-full animate-spin" />
+          <span className="text-sm text-zinc-200">{t.common.verifyingWorkspace}</span>
         </div>
       </div>
     );
@@ -77,107 +77,107 @@ export default function App() {
         <LanguageProvider>
           <AuthProvider>
             <ModeProvider>
-            <BrowserRouter>
-              <Suspense fallback={<RouteLoadingFallback />}>
-                <Routes>
-                  <Route path="/login" element={<LoginPage initialMode="login" />} />
-                  <Route path="/register" element={<LoginPage initialMode="register" />} />
-                  <Route
-                    path="/"
-                    element={
-                      <ProtectedRoute>
-                        <DashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/expenses"
-                    element={
-                      <ProtectedRoute>
-                        <ExpensesPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/products"
-                    element={
-                      <ProtectedRoute>
-                        <ProductsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/customers"
-                    element={
-                      <ProtectedRoute>
-                        <CustomersPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/pathao"
-                    element={
-                      <ProtectedRoute>
-                        <PathaoPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/partners"
-                    element={
-                      <ProtectedRoute>
-                        <PartnersPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/loans"
-                    element={
-                      <ProtectedRoute>
-                        <LoansPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/receipts"
-                    element={
-                      <ProtectedRoute>
-                        <ReceiptsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/settings"
-                    element={
-                      <ProtectedRoute>
-                        <SettingsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/profile"
-                    element={
-                      <ProtectedRoute>
-                        <ProfilePage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/admin"
-                    element={
-                      <ProtectedRoute>
-                        <AdminPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </ModeProvider>
-        </AuthProvider>
-        <OfflineIndicator />
-      </LanguageProvider>
+              <BrowserRouter>
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <Routes>
+                    <Route path="/login" element={<LoginPage initialMode="login" />} />
+                    <Route path="/register" element={<LoginPage initialMode="register" />} />
+                    <Route
+                      path="/"
+                      element={
+                        <ProtectedRoute>
+                          <DashboardPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/expenses"
+                      element={
+                        <ProtectedRoute>
+                          <ExpensesPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/products"
+                      element={
+                        <ProtectedRoute>
+                          <ProductsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/customers"
+                      element={
+                        <ProtectedRoute>
+                          <CustomersPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/pathao"
+                      element={
+                        <ProtectedRoute>
+                          <PathaoPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/partners"
+                      element={
+                        <ProtectedRoute>
+                          <PartnersPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/loans"
+                      element={
+                        <ProtectedRoute>
+                          <LoansPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/receipts"
+                      element={
+                        <ProtectedRoute>
+                          <ReceiptsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/settings"
+                      element={
+                        <ProtectedRoute>
+                          <SettingsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/profile"
+                      element={
+                        <ProtectedRoute>
+                          <ProfilePage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin"
+                      element={
+                        <ProtectedRoute>
+                          <AdminPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </ModeProvider>
+          </AuthProvider>
+          <OfflineIndicator />
+        </LanguageProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

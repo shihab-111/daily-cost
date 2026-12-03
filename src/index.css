@@ -10,21 +10,21 @@
 
 @layer base {
   html {
-    color-scheme: light;
-    background-color: #f8fafc;
+    color-scheme: dark;
+    background-color: #050507;
     min-height: 100%;
     overflow-x: clip;
     overscroll-behavior: none;
   }
 
-  html.dark {
-    color-scheme: dark;
-    background-color: #050507;
+  html.light {
+    color-scheme: light;
+    background-color: #f8fafc;
   }
 
   body {
-    background-color: #f8fafc;
-    color: #18181b;
+    background-color: #050507;
+    color: #f4f4f5;
     font-family: var(--font-sans);
     min-height: 100%;
     margin: 0;
@@ -32,9 +32,9 @@
     overscroll-behavior: none;
   }
 
-  html.dark body {
-    background-color: #050507;
-    color: #f4f4f5;
+  html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
   }
 
   #root {
@@ -69,6 +69,169 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ============================================================================
+   White / Light Dual Mode Theme Tokens (Scoped outside #printable-receipt & .keep-dark)
+   ============================================================================ */
+html.light :is(.bg-\[\#050507\], .bg-\[\#09090b\]):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #f8fafc;
+}
+
+html.light .bg-\[\#0e0e11\]:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #f1f5f9;
+}
+
+html.light .bg-\[\#121214\]:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #ffffff;
+}
+
+html.light :is(.bg-\[\#18181b\], .bg-\[\#14171a\], .bg-zinc-900):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #f1f5f9;
+}
+
+html.light .bg-zinc-800:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #e2e8f0;
+}
+
+html.light .bg-\[\#09090b\]\/90:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html.light .bg-\[\#09090b\]\/60:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(248, 250, 252, 0.92);
+}
+
+html.light .bg-\[\#121214\]\/70:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+
+html.light :is(.bg-black\/75, .bg-black\/70):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+html.light :is(.border-\[\#27272a\], .border-zinc-800, .border-zinc-700):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  border-color: #cbd5e1;
+}
+
+html.light .border-\[\#27272a\]\/70:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  border-color: rgba(203, 213, 225, 0.85);
+}
+
+html.light .border-zinc-600:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  border-color: #94a3b8;
+}
+
+html.light .divide-\[\#27272a\] > :not(:last-child) {
+  border-color: #e2e8f0;
+}
+
+html.light .text-zinc-100:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #0f172a;
+}
+
+html.light .text-zinc-200:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #1e293b;
+}
+
+html.light :is(.text-zinc-300, .text-zinc-300\/90):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #334155;
+}
+
+html.light .text-zinc-400:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #475569;
+}
+
+html.light .text-zinc-500:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #64748b;
+}
+
+html.light .text-zinc-600:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #94a3b8;
+}
+
+html.light :is(.placeholder\:text-zinc-500, .placeholder\:text-zinc-600)::placeholder {
+  color: #94a3b8;
+}
+
+/* Crisp light-surface contrast for semantic colors */
+html.light .text-\[\#4ade80\]:not(.bg-\[\#22c55e\]):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #15803d;
+}
+
+html.light .text-\[\#86efac\]:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #166534;
+}
+
+html.light .border-\[\#4ade80\]\/20:not(#printable-receipt):not(#printable-receipt *) {
+  border-color: rgba(22, 163, 74, 0.28);
+}
+
+html.light .border-\[\#22c55e\]\/30:not(#printable-receipt):not(#printable-receipt *) {
+  border-color: rgba(22, 163, 74, 0.38);
+}
+
+html.light .border-\[\#22c55e\]\/40:not(#printable-receipt):not(#printable-receipt *) {
+  border-color: rgba(22, 163, 74, 0.45);
+}
+
+html.light :is(.text-amber-300, .text-amber-400):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #b45309;
+}
+
+html.light :is(.text-sky-200, .text-sky-300, .text-sky-400):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #0369a1;
+}
+
+html.light :is(.text-red-200, .text-red-300, .text-red-400):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #dc2626;
+}
+
+html.light :is(.text-orange-300, .text-orange-400):not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #c2410c;
+}
+
+html.light .text-emerald-300:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #047857;
+}
+
+/* Interactive hovers & cards in light mode */
+html.light .hover\:bg-\[\#18181b\]:hover:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #f1f5f9;
+}
+
+html.light .hover\:bg-zinc-800:hover:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #e2e8f0;
+}
+
+html.light .hover\:bg-zinc-900:hover:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  background-color: #f1f5f9;
+}
+
+html.light .hover\:text-zinc-100:hover:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #0f172a;
+}
+
+html.light .hover\:text-zinc-200:hover:not(#printable-receipt):not(#printable-receipt *):not(.keep-dark):not(.keep-dark *) {
+  color: #1e293b;
+}
+
+html.light .hover\:text-\[\#86efac\]:hover:not(#printable-receipt):not(#printable-receipt *) {
+  color: #166534;
+}
+
+html.light :is(.hover\:border-zinc-500, .hover\:border-zinc-600):hover:not(#printable-receipt):not(#printable-receipt *) {
+  border-color: #94a3b8;
+}
+
+html.light .bg-\[\#121214\].rounded-xl:not(#printable-receipt):not(.keep-dark) {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+}
+
+html.light select option {
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
 @media print {

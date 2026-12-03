@@ -2,44 +2,29 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#050507" />
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('ektally_theme');
-          var root = document.documentElement;
-          if (t === 'light') {
-            root.classList.remove('dark');
-            root.classList.add('light');
-            root.style.colorScheme = 'light';
-            var tc = document.querySelector('meta[name="theme-color"]');
-            if (tc) tc.setAttribute('content', '#f8fafc');
-          } else {
-            root.classList.add('dark');
-            root.classList.remove('light');
-            root.style.colorScheme = 'dark';
-          }
-        } catch (e) {}
-        try {
-          window.__ektallyDeferredPrompt = null;
-          window.addEventListener('beforeinstallprompt', function (e) {
-            e.preventDefault();
-            window.__ektallyDeferredPrompt = e;
-            window.dispatchEvent(new CustomEvent('ektally:pwa-prompt-ready'));
-          });
-          window.addEventListener('appinstalled', function () {
-            window.__ektallyDeferredPrompt = null;
-            window.dispatchEvent(new CustomEvent('ektally:pwa-installed'));
-          });
-        } catch (e) {}
-      })();
-    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="EkTally" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ektally_theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light');
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+          var cs = document.querySelector('meta[name="color-scheme"]');
+          if (cs) cs.setAttribute('content', theme);
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', theme === 'light' ? '#ffffff' : '#050507');
+        } catch (e) {}
+      })();
+    </script>
     <title>EkTally — BD Business &amp; Personal Ledger</title>
     <meta name="description" content="EkTally — Private multi-tenant Bangladesh business operations, personal expense tracker, inventory, and custom receipt generator." />
     <meta property="og:title" content="EkTally — BD Business &amp; Personal Ledger" />
@@ -53,7 +38,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-slate-50 dark:bg-[#050507] text-zinc-900 dark:text-zinc-100 antialiased selection:bg-[#22c55e]/25 selection:text-emerald-700 dark:selection:text-[#4ade80]">
+  <body class="antialiased selection:bg-[#22c55e]/25 selection:text-[#15803d] dark:selection:text-[#4ade80]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
