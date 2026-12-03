@@ -8,6 +8,8 @@ export interface TranslationStrings {
     themeLabel: string;
     darkMode: string;
     lightMode: string;
+    appearanceTitle: string;
+    appearanceDesc: string;
     verifyingWorkspace: string;
     signOut: string;
     exportCsv: string;
@@ -664,7 +666,9 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       languageLabel: 'Website language',
       themeLabel: 'Appearance theme',
       darkMode: 'Dark',
-      lightMode: 'Light',
+      lightMode: 'White',
+      appearanceTitle: 'Appearance & Offline App',
+      appearanceDesc: 'Switch between Dark Mode and White Mode for PC & mobile, or install EkTally as an offline app.',
       verifyingWorkspace: 'Verifying private workspace...',
       signOut: 'Sign Out',
       exportCsv: 'Export CSV',
@@ -1341,6 +1345,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
       themeLabel: 'থিম মোড',
       darkMode: 'ডার্ক',
       lightMode: 'হোয়াইট',
+      appearanceTitle: 'থিম ও অফলাইন অ্যাপ',
+      appearanceDesc: 'পিসি এবং মোবাইলের জন্য ডার্ক ও হোয়াইট মোডের মধ্যে পরিবর্তন করুন বা অফলাইন অ্যাপ ইনস্টল করুন।',
       verifyingWorkspace: 'প্রাইভেট ওয়ার্কস্পেস যাচাই করা হচ্ছে...',
       signOut: 'সাইন আউট',
       exportCsv: 'CSV ডাউনলোড',

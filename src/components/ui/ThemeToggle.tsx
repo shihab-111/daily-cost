@@ -7,14 +7,37 @@ import { cn } from '../../lib/utils';
 interface ThemeToggleProps {
   className?: string;
   compactMobile?: boolean;
+  variant?: 'segmented' | 'icon';
 }
 
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   className,
   compactMobile = false,
+  variant = 'segmented',
 }) => {
   const { theme, isDark, setTheme, toggleTheme } = useTheme();
   const { t } = useLanguage();
+
+  if (variant === 'icon' && !compactMobile) {
+    return (
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? `${t.common.themeLabel}: ${t.common.lightMode}` : `${t.common.themeLabel}: ${t.common.darkMode}`}
+        title={isDark ? t.common.lightMode : t.common.darkMode}
+        className={cn(
+          'min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#09090b]/90 border border-[#4ade80]/20 text-zinc-200 hover:text-zinc-100 transition-colors cursor-pointer shrink-0',
+          className
+        )}
+      >
+        {isDark ? (
+          <Sun className="w-4 h-4 text-amber-300" aria-hidden="true" />
+        ) : (
+          <Moon className="w-4 h-4 text-[#4ade80]" aria-hidden="true" />
+        )}
+      </button>
+    );
+  }
 
   if (compactMobile) {
     return (

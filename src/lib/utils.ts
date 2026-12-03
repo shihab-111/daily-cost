@@ -771,6 +771,34 @@ export function getCustomerOrderTotals(
   };
 }
 
+export function getCustomerOrderSummary(
+  customer: Pick<
+    Customer,
+    'items' | 'productName' | 'productSize' | 'quantity' | 'unitPrice' | 'deliveryCharge'
+  >
+): {
+  items: CustomerOrderItem[];
+  totalQuantity: number;
+  productSubtotal: number;
+  deliveryCharge: number;
+  orderTotal: number;
+  productNamesText: string;
+} {
+  const totals = getCustomerOrderTotals(customer);
+  const productNamesText = totals.items
+    .map((it) => it.productName.trim())
+    .filter(Boolean)
+    .join(', ');
+  return {
+    items: totals.items,
+    totalQuantity: totals.totalQuantity,
+    productSubtotal: totals.productSubtotal,
+    deliveryCharge: totals.deliveryCharge,
+    orderTotal: totals.orderTotal,
+    productNamesText,
+  };
+}
+
 export function formatCustomerOrderItemsSummary(
   customer: Pick<
     Customer,
